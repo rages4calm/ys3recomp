@@ -8,37 +8,36 @@ The opening fight, fire and blue projectiles are captured; Adol is alive with
 Power Ring, Crystal, Tablet and Plate Mail remain held; Plate Mail and Power Ring
 are equipped.
 
-Play now uses the qualified **86,229-identity** build on the frozen ABI29
-[`53bbeef`](https://github.com/rages4calm/pcenginerecomp/commit/53bbeefc5a2d99076c30171cd2868404b42e5ce6)
-toolkit. A fast five-room sweep closes **390 new native gaps**, promoting all
-**66,903 previously interpreted retirements** at their exact original source
-identities and counts. The five native windows retire **154,858,048 native /
-zero interpreted instructions / zero guards**.
+Play uses the qualified **87,014-identity** build on frozen ABI29
+[`5dc85af`](https://github.com/rages4calm/pcenginerecomp/commit/5dc85af120532465617937baa17c4732e019ecdd).
+The final combined build adds **785 original source identities**: the original
+767-key discovery batch plus 18 early-baseline corrections. Fresh new-binary
+captures witness **607 of those additions**; **178 remain unexercised**
+in this milestone. Emission and actual native execution are reported separately.
 
-Fresh isolated native, repeat and independent-reference runs agree on complete
-RAM, endpoint RGB, digital PCM and CORE/HOST, with only four execution-tier
-counters normalized. Native/repeat checkpoint bytes match exactly. Verified
-room-loader and living-only HP assists extend two tests to 1,200 frames; two
-others reach room transitions, and the fifth exercises death. These are assisted
-coverage tests, not complete-room or campaign claims.
+A new **22,570-frame cold opening** starts from authentic reset and uses retained
+literal controls without memory assists or imported checkpoints. Its own
+checkpoint supports nine assisted room tests (74, 75, 90, 95, 98, 111, 114, 120,
+128), each verified through TCP with isolated native, repeat and independent
+reference processes. This tests native coverage without replaying the historical campaign for discovery.
 
-The expanded package continues the prior build's checkpoints through audited
-same-SDK admission, then creates its own checkpoints with **zero guest
-advancement** and exact imported-state equality. Subsequent tests use ordinary
-own-package restores. Imported progression stays historical; this batch does
-not replay the cold route or the full 136-selector matrix.
+The cold opening, loader, room and separate audio windows total
+**868,784,338 fresh native / zero interpreted instructions /
+zero guards** in their primary native roles. Full source retirement maps, RAM,
+RGB, digital PCM and complete CORE/HOST agree with reference, normalizing only
+four execution-tier counters. Native/repeat checkpoint bytes match.
 
-Separate 600-frame paced native/reference audio checks pass from the safe
-pre-boss checkpoint. Each generates 442,281 fresh PCM frames, and the actual
-process-muted SDL device accepts at least **441,415 fresh nonzero frames**.
-No active overflow or unexpected clear occurs; planned stop-tail clears remain
+Across those captures, **47,491 native identities** are
+freshly witnessed; **39,523 emitted identities** remain
+unexercised. The old Tigre Mine story checkpoint stays bound to its historical
+B067 package. No new boss defeat, reward, campaign replay or full 136-room
+qualification is claimed. Unseen variants retain fallback.
+
+Separate 600-frame paced native/reference audio checks use the new package's
+own checkpoint. Hidden, process-muted SDL delivery accepts at least
+**441,441 fresh nonzero PCM frames** per role, with exact queue accounting
+and no observed active unexpected loss. Planned pause-tail clears remain
 explicit. Listening and hardware parity remain unqualified.
-
-The catalogue contains **86,229 emitted / 86,099 observed / 2,619 declared**
-identities, including 130 declared-only. This bounded milestone freshly witnesses
-**16,829 native identities** in the new binary; 69,400 emitted identities were not
-exercised here. The prior build's wider cold-route evidence remains separately
-bound and is not counted as fresh execution. Unseen variants retain fallback.
 
 Typed checkpoint diagnostics and upstream rendering helpers are available.
 Softness and persistence remain at zero; the original world view remains selected.
@@ -81,7 +80,7 @@ Keyboard controls remain available for pause, fullscreen and exit. The shared
 host's virtual-device checks cover mapping, hot-plugging and input release;
 physical-controller verification is separate.
 
-The build [ABI29 toolkit](https://github.com/rages4calm/pcenginerecomp/commit/53bbeefc5a2d99076c30171cd2868404b42e5ce6)
+The build [ABI29 toolkit](https://github.com/rages4calm/pcenginerecomp/commit/5dc85af120532465617937baa17c4732e019ecdd)
 provides mixed live-overlay and history preparation, feedback, shared emission
 and audited additive checkpoint continuation. It also supplies optional title
 adapters and operation-local verified-input reuse; game enhancements still need
@@ -92,28 +91,17 @@ ABI29 package is retained compactly for explicit rollback restoration.
 ## Audio and checkpoints
 
 Ordinary restore requires exact-build checkpoints and explicit reference capability.
-The new recovery-built package establishes a fresh cold baseline and restores
-only its own checkpoints. The adopted SDK includes the
-[issue 60 recovery-reader fix](https://github.com/rages4calm/pcenginerecomp/issues/60).
-The new preparation and cold baseline are qualified. Future audited additive
-extensions can use the same frozen SDK and supported continuation API; this
-milestone uses ordinary owning-package restores. A newer controller alone
-cannot admit older 2143123/62c706c packages. Historical cache-producer
-continuations keep their original scope. Original ABI28 captures remain source
-evidence; their checkpoints are never imported into ABI29.
+The selected package has a new short cold baseline and restores only its own
+checkpoints. Earlier SDK checkpoints remain with their original packages;
+the old campaign and B067 Tigre Mine progression are historical evidence.
+Future additive extensions may use the supported continuation API under the
+same frozen SDK/compiler/machine contract. ABI28 checkpoints are never imported.
 
-The new package's 120-frame native/repeat/reference forks execute 3,743,555
-instructions per run, with zero native fallback and zero guards. Native/repeat
-checkpoint bytes match exactly. Native/reference full CORE/HOST matches with only
-four execution-tier counters normalized; guards remain strict. Its 600-frame
-paced native/reference checks execute 18,728,072
-instructions each and generate 442,281 fresh PCM frames. The real SDL queue
-accepts at least 441,856 fresh nonzero frames, with zero observed active drops;
-planned pause tails are 388 native / 388 reference frames. These processes stay
-hidden and muted. Fresh typed comparisons and the three selected room cases
-pass; the prior full matrix remains historical evidence. Numerical PCM
-and bounded SDL delivery do not establish listening or
-hardware equivalence.
+Native/repeat/reference checkpoint comparisons cover complete CORE/HOST, with
+only the four execution-tier counters normalized for reference. Native/repeat
+checkpoint bytes match. All discovery tests stay hidden and muted; separate
+paced checks verify actual process-muted SDL delivery. Numerical PCM and bounded
+device delivery do not establish listening or hardware equivalence.
 
 The selected `nec-invalid` CD policy returns an invalid-command response with
 sense for unknown commands. It does not implement those operations. Historical
@@ -125,8 +113,8 @@ profile is not selected. Default synthesized Q remains in use for this disc.
 Requires Python 3.11+, CMake 3.20+, a C++20 compiler, Ninja and Git.
 
 ```sh
-git clone -c core.autocrlf=false https://github.com/rages4calm/pcenginerecomp .deps/pcenginerecomp-current66
-git -C .deps/pcenginerecomp-current66 checkout --detach 53bbeefc5a2d99076c30171cd2868404b42e5ce6
+git clone -c core.autocrlf=false https://github.com/rages4calm/pcenginerecomp .deps/pcenginerecomp-current68
+git -C .deps/pcenginerecomp-current68 checkout --detach 5dc85af120532465617937baa17c4732e019ecdd
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++
 cmake --build build --parallel 4
 ctest --test-dir build --output-on-failure

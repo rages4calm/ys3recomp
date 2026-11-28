@@ -155,11 +155,11 @@ class ManifestTests(unittest.TestCase):
     def test_published_identity_and_inputs(self):
         manifest = json.loads((ROOT / "toolchain.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["tool"]["runtime_abi"], 29)
-        self.assertEqual(manifest["tool"]["revision"], "53bbeefc5a2d99076c30171cd2868404b42e5ce6")
+        self.assertEqual(manifest["tool"]["revision"], "5dc85af120532465617937baa17c4732e019ecdd")
         self.assertEqual(manifest["tool"]["source_sha256"],
-                         "317daac84ef6c66bf5acaa3b8a682af04886f355a2465217f378857124b9d9b3")
+                         "274b5a01730e64a079819385bb97e42f4b03fef1b4145346eda67e6a5d262ee3")
         self.assertEqual(manifest["tool"]["source_files"], 138)
-        self.assertEqual(manifest["tool"]["checkout"], ".deps/pcenginerecomp-current66")
+        self.assertEqual(manifest["tool"]["checkout"], ".deps/pcenginerecomp-current68")
         for item in manifest["inputs"].values():
             self.assertRegex(item["sha256"], r"^[0-9a-f]{64}$")
             self.assertEqual(item["access"], "read-only")
@@ -169,7 +169,7 @@ class ManifestTests(unittest.TestCase):
         candidate = manifest["room135_native_expansion66"]
         self.assertEqual(candidate["revision"], "53bbeefc5a2d99076c30171cd2868404b42e5ce6")
         self.assertEqual(candidate["source_sha256"], "317daac84ef6c66bf5acaa3b8a682af04886f355a2465217f378857124b9d9b3")
-        self.assertEqual(candidate["selected_qualified_revision"], manifest["tool"]["revision"])
+        self.assertEqual(candidate["selected_qualified_revision"], "53bbeefc5a2d99076c30171cd2868404b42e5ce6")
         self.assertTrue(candidate["play_promoted"])
         self.assertEqual(candidate["fresh_witnessed_source_identities"], 71679)
         self.assertEqual(candidate["compiled_unexercised"], 14160)
@@ -183,6 +183,30 @@ class ManifestTests(unittest.TestCase):
         self.assertTrue(manifest["latest_toolkit_review"]["issue60_fix_in_current_consumer"])
         self.assertEqual(manifest["available_upstream_review"]["current_consumer_revision"], manifest["tool"]["revision"])
         self.assertTrue(manifest["available_upstream_review"]["consumer_adopted"])
+
+
+    def test_current_short_baseline_keeps_campaign_historical(self):
+        manifest = json.loads((ROOT / "toolchain.json").read_text(encoding="utf-8"))
+        current = manifest["native_expansion68"]
+        self.assertEqual(current["revision"], manifest["tool"]["revision"])
+        self.assertEqual(current["source_sha256"], manifest["tool"]["source_sha256"])
+        self.assertEqual(current["emitted"], 86229 + current["added_original_identities"])
+        self.assertGreaterEqual(current["added_original_identities"], 767)
+        self.assertEqual(current["original_discovery_identities"], 767)
+        self.assertEqual(current["fresh_native_witnesses"] + current["compiled_unexercised"], current["emitted"])
+        self.assertEqual(current["new_original_identities_freshly_witnessed"] + current["new_original_identities_unexercised"], current["added_original_identities"])
+        self.assertEqual(current["new_cold_baseline_frames"], 22570)
+        self.assertEqual(len(current["selectors"]), 9)
+        self.assertEqual(current["fresh_native_steps"], current["fresh_reference_interpreted_steps"])
+        self.assertEqual(current["fresh_native_interpreted_steps"], 0)
+        self.assertEqual(current["fresh_native_guard_misses"], 0)
+        for field in ("cross_sdk_checkpoint_import", "old_campaign_requalified", "full_matrix", "story_progression", "listening_or_hardware_qualified"):
+            self.assertFalse(current[field], field)
+        self.assertTrue(current["assisted"])
+        self.assertTrue(current["hidden"])
+        self.assertTrue(current["process_muted"])
+        self.assertTrue(manifest["previous_qualified_tool67"]["story_checkpoint_historical"])
+        self.assertEqual(manifest["native_expansion67"]["emitted"], 86229)
 
 
 class PublicationAuditTests(unittest.TestCase):

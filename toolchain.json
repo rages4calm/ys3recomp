@@ -2,12 +2,12 @@
   "schema": 1,
   "tool": {
     "repository": "https://github.com/rages4calm/pcenginerecomp",
-    "revision": "53bbeefc5a2d99076c30171cd2868404b42e5ce6",
-    "source_sha256": "317daac84ef6c66bf5acaa3b8a682af04886f355a2465217f378857124b9d9b3",
+    "revision": "5dc85af120532465617937baa17c4732e019ecdd",
+    "source_sha256": "274b5a01730e64a079819385bb97e42f4b03fef1b4145346eda67e6a5d262ee3",
     "source_files": 138,
-    "checkout": ".deps/pcenginerecomp-current66",
+    "checkout": ".deps/pcenginerecomp-current68",
     "runtime_abi": 29,
-    "source_policy": "Exact clean frozen ABI29 SDK. Qualified same-SDK B067 additive390-identity expansion; owning checkpoint transfers at zero fresh instructions, targeted80/93/101/109/127 native/repeat/reference and muted paced audio pass. Play selects B067. Imported B066 prefix remains historical, not fresh native work. No cold replay, fullmatrix, checkpoint rebinding, new story progress, listening or hardware claim."
+    "source_policy": "Frozen ABI29 SDK; new 22,570-frame authentic cold opening and nine assisted own-package room native/repeat/reference checks plus muted paced SDL audio pass. Old B067 story checkpoint and campaign remain historical. No cross-SDK checkpoint import, fullmatrix, story progression, listening or hardware claim."
   },
   "progression_label_correction": {
     "date": "2026-11-02",
@@ -5547,39 +5547,40 @@
     "issue60_fix_in_current_consumer": false
   },
   "latest_toolkit_review": {
-    "revision": "53bbeefc5a2d99076c30171cd2868404b42e5ce6",
-    "source_sha256": "317daac84ef6c66bf5acaa3b8a682af04886f355a2465217f378857124b9d9b3",
+    "revision": "5dc85af120532465617937baa17c4732e019ecdd",
+    "source_sha256": "274b5a01730e64a079819385bb97e42f4b03fef1b4145346eda67e6a5d262ee3",
     "source_files": 138,
     "runtime_abi": 29,
+    "consumer_adopted": true,
     "build_sdk_adopted": true,
     "play_promoted": true,
-    "selected_runtime_revision": "53bbeefc5a2d99076c30171cd2868404b42e5ce6",
+    "current_consumer_revision": "5dc85af120532465617937baa17c4732e019ecdd",
+    "selected_runtime_revision": "5dc85af120532465617937baa17c4732e019ecdd",
     "selected_runtime_abi": 29,
-    "runtime_and_CMake_byte_identical_to_B065": true,
-    "checkpoint_encoding_unchanged": true,
-    "sdk_source_review_sha256": "6d8f29981f1286edbb59f60f7141b6087ecc348613d2986657c47aefd29ccd77",
-    "issue59": "closed-fixed-retained",
-    "issue60": "closed-fixed-adopted",
+    "pull_request": 64,
     "issue60_fix_in_current_consumer": true,
-    "scope": "Public tested53bbeef SDK independently source-reviewed and adopted. Ys III fresh same-package cold, targeted17/74/135 including525-key closure/repeat, and process-muted paced audio pass. B065 full136 matrix remains historical separate package evidence."
-  },
-  "available_upstream_review": {
-    "revision": "53bbeefc5a2d99076c30171cd2868404b42e5ce6",
-    "source_sha256": "317daac84ef6c66bf5acaa3b8a682af04886f355a2465217f378857124b9d9b3",
-    "source_files": 138,
-    "runtime_abi": 29,
-    "pull_request": 63,
-    "consumer_adopted": true,
-    "current_consumer_revision": "53bbeefc5a2d99076c30171cd2868404b42e5ce6",
-    "current_discovery_pin_remains_frozen": true,
-    "qualification_source": "Published tested upstream PR63 and STATUS plus independent exact-source review. Upstream authored fixtures are separate from Ys III consumer proof.",
-    "upstream_python_tests": 2808,
-    "upstream_all_native_suites_passed": true,
-    "controller_only_old_consumer_admission": false,
     "new_baseline_required_for_adoption": true,
     "new_same_package_cold_baseline_completed": true,
-    "issue60": "closed-fixed-adopted",
-    "scope": "Latest tested reviewed SDK adopted and current Play package qualified. Optional indirect-vector analysis and explicit persistent-session seeds are available; consumer BRAM input stays unchanged. Shared authored tests do not establish retail campaign, listening or hardware qualification."
+    "controller_only_old_consumer_admission": false,
+    "scope": "New short cold and bounded room/audio consumer qualification only; historical campaign remains original-bound. Operation-local lowering reuse does not waive exact SDK identity."
+  },
+  "available_upstream_review": {
+    "revision": "5dc85af120532465617937baa17c4732e019ecdd",
+    "source_sha256": "274b5a01730e64a079819385bb97e42f4b03fef1b4145346eda67e6a5d262ee3",
+    "source_files": 138,
+    "runtime_abi": 29,
+    "consumer_adopted": true,
+    "build_sdk_adopted": true,
+    "play_promoted": true,
+    "current_consumer_revision": "5dc85af120532465617937baa17c4732e019ecdd",
+    "selected_runtime_revision": "5dc85af120532465617937baa17c4732e019ecdd",
+    "selected_runtime_abi": 29,
+    "pull_request": 64,
+    "issue60_fix_in_current_consumer": true,
+    "new_baseline_required_for_adoption": true,
+    "new_same_package_cold_baseline_completed": true,
+    "controller_only_old_consumer_admission": false,
+    "scope": "New short cold and bounded room/audio consumer qualification only; historical campaign remains original-bound. Operation-local lowering reuse does not waive exact SDK identity."
   },
   "native_expansion67": {
     "date": "2026-11-28",
@@ -5631,5 +5632,179 @@
       "process_muted": true,
       "hardware_or_listening_qualified": false
     }
+  },
+  "previous_qualified_tool67": {
+    "repository": "https://github.com/rages4calm/pcenginerecomp",
+    "revision": "53bbeefc5a2d99076c30171cd2868404b42e5ce6",
+    "source_sha256": "317daac84ef6c66bf5acaa3b8a682af04886f355a2465217f378857124b9d9b3",
+    "source_files": 138,
+    "checkout": ".deps/pcenginerecomp-current66",
+    "runtime_abi": 29,
+    "source_policy": "Exact clean frozen ABI29 SDK. Qualified same-SDK B067 additive390-identity expansion; owning checkpoint transfers at zero fresh instructions, targeted80/93/101/109/127 native/repeat/reference and muted paced audio pass. Play selects B067. Imported B066 prefix remains historical, not fresh native work. No cold replay, fullmatrix, checkpoint rebinding, new story progress, listening or hardware claim.",
+    "emitted": 86229,
+    "observed": 86099,
+    "story_checkpoint_historical": true,
+    "story_frame": 224324,
+    "story_hp": 82,
+    "story_maximum_hp": 100
+  },
+  "previous_latest_toolkit_review67": {
+    "revision": "53bbeefc5a2d99076c30171cd2868404b42e5ce6",
+    "source_sha256": "317daac84ef6c66bf5acaa3b8a682af04886f355a2465217f378857124b9d9b3",
+    "source_files": 138,
+    "runtime_abi": 29,
+    "build_sdk_adopted": true,
+    "play_promoted": true,
+    "selected_runtime_revision": "53bbeefc5a2d99076c30171cd2868404b42e5ce6",
+    "selected_runtime_abi": 29,
+    "runtime_and_CMake_byte_identical_to_B065": true,
+    "checkpoint_encoding_unchanged": true,
+    "sdk_source_review_sha256": "6d8f29981f1286edbb59f60f7141b6087ecc348613d2986657c47aefd29ccd77",
+    "issue59": "closed-fixed-retained",
+    "issue60": "closed-fixed-adopted",
+    "issue60_fix_in_current_consumer": true,
+    "scope": "Public tested53bbeef SDK independently source-reviewed and adopted. Ys III fresh same-package cold, targeted17/74/135 including525-key closure/repeat, and process-muted paced audio pass. B065 full136 matrix remains historical separate package evidence."
+  },
+  "previous_available_upstream_review67": {
+    "revision": "53bbeefc5a2d99076c30171cd2868404b42e5ce6",
+    "source_sha256": "317daac84ef6c66bf5acaa3b8a682af04886f355a2465217f378857124b9d9b3",
+    "source_files": 138,
+    "runtime_abi": 29,
+    "pull_request": 63,
+    "consumer_adopted": true,
+    "current_consumer_revision": "53bbeefc5a2d99076c30171cd2868404b42e5ce6",
+    "current_discovery_pin_remains_frozen": true,
+    "qualification_source": "Published tested upstream PR63 and STATUS plus independent exact-source review. Upstream authored fixtures are separate from Ys III consumer proof.",
+    "upstream_python_tests": 2808,
+    "upstream_all_native_suites_passed": true,
+    "controller_only_old_consumer_admission": false,
+    "new_baseline_required_for_adoption": true,
+    "new_same_package_cold_baseline_completed": true,
+    "issue60": "closed-fixed-adopted",
+    "scope": "Latest tested reviewed SDK adopted and current Play package qualified. Optional indirect-vector analysis and explicit persistent-session seeds are available; consumer BRAM input stays unchanged. Shared authored tests do not establish retail campaign, listening or hardware qualification."
+  },
+  "native_expansion68": {
+    "date": "2026-11-28",
+    "status": "qualified-and-selected",
+    "revision": "5dc85af120532465617937baa17c4732e019ecdd",
+    "source_sha256": "274b5a01730e64a079819385bb97e42f4b03fef1b4145346eda67e6a5d262ee3",
+    "runtime_abi": 29,
+    "qualification_sha256": "05c5d48806acae8da928becaedad482eed712723b8d43791a2afeae83934b722",
+    "fresh_native_interpreted_steps": 0,
+    "fresh_native_guard_misses": 0,
+    "selectors": [
+      74,
+      75,
+      90,
+      95,
+      98,
+      111,
+      114,
+      120,
+      128
+    ],
+    "destination_own_checkpoints": true,
+    "hidden": true,
+    "process_muted": true,
+    "listening_or_hardware_qualified": false,
+    "original_discovery_identities": 767,
+    "original_discovery_identities_freshly_witnessed": 589,
+    "corrective_original_identities_closed": 18,
+    "corrective_interpreted_retirements_promoted": 22620,
+    "new_original_identities_freshly_witnessed": 607,
+    "new_original_identities_unexercised": 178,
+    "emitted": 87014,
+    "observed": 86884,
+    "declared": 2619,
+    "added_original_identities": 785,
+    "fresh_native_steps": 868784338,
+    "fresh_reference_interpreted_steps": 868784338,
+    "fresh_native_witnesses": 47491,
+    "compiled_unexercised": 39523,
+    "new_cold_baseline_frames": 22570,
+    "cross_sdk_checkpoint_import": false,
+    "old_campaign_requalified": false,
+    "full_matrix": false,
+    "story_progression": false,
+    "assisted": true,
+    "outcomes": [
+      {
+        "area": 75,
+        "fresh_native": 15541181
+      },
+      {
+        "area": 114,
+        "fresh_native": 19560255
+      },
+      {
+        "area": 90,
+        "fresh_native": 14360439
+      },
+      {
+        "area": 95,
+        "fresh_native": 17497368
+      },
+      {
+        "area": 98,
+        "fresh_native": 17653279
+      },
+      {
+        "area": 74,
+        "fresh_native": 36017475
+      },
+      {
+        "area": 111,
+        "fresh_native": 41921923
+      },
+      {
+        "area": 128,
+        "fresh_native": 18006830
+      },
+      {
+        "area": 120,
+        "fresh_native": 19947654
+      }
+    ],
+    "audio": {
+      "native": {
+        "generated_frames": 442282,
+        "submitted_delta": 442278,
+        "dropped_delta": 796,
+        "initial_imported_frames_not_dropped": 28,
+        "planned_pause_tail_clear": 796,
+        "active_overflow_or_unexpected_clear_observed": false,
+        "device_accepted_delta": 441482,
+        "new_device_accepted_lower_bound": 441454,
+        "pending_before": 28,
+        "pending_after": 32,
+        "origin_pending": 28,
+        "exact_queue_equation": true,
+        "listening_or_hardware_qualified": false,
+        "fresh_nonzero_device_accepted_lower_bound": 441454
+      },
+      "reference": {
+        "generated_frames": 442282,
+        "submitted_delta": 442278,
+        "dropped_delta": 809,
+        "initial_imported_frames_not_dropped": 28,
+        "planned_pause_tail_clear": 809,
+        "active_overflow_or_unexpected_clear_observed": false,
+        "device_accepted_delta": 441469,
+        "new_device_accepted_lower_bound": 441441,
+        "pending_before": 28,
+        "pending_after": 32,
+        "origin_pending": 28,
+        "exact_queue_equation": true,
+        "listening_or_hardware_qualified": false,
+        "fresh_nonzero_device_accepted_lower_bound": 441441
+      }
+    }
+  },
+  "unreviewed_upstream_head": {
+    "revision": "5c3fdc440514456fc96d6b95632013aac84da4d4",
+    "observed_date": "2026-11-28",
+    "consumer_adopted": false,
+    "qualification": "not-reviewed",
+    "scope": "Observed after qualification of the current frozen consumer. Review at the next milestone; this batch retains its verified SDK pin."
   }
 }

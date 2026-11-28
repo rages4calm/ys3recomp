@@ -1,5 +1,65 @@
 # Consumer status - 28 November 2026
 
+## 28 November - New toolkit and nine-room native expansion
+
+Play selects ABI29 [`5dc85af`](https://github.com/rages4calm/pcenginerecomp/commit/5dc85af120532465617937baa17c4732e019ecdd),
+source SHA256 `274b5a01730e64a079819385bb97e42f4b03fef1b4145346eda67e6a5d262ee3`, 138 production files. One audited expanded package
+contains **87,014 emitted / 86,884 observed /
+2,619 declared** identities, adding 785 original full-source keys: 767 from the original
+discovery batch plus 18 early-baseline corrections.
+
+A fresh authentic-reset opening reaches frame **22,570** using retained literal
+controls, without memory assists or old-package checkpoint import. It creates
+new owning-package checkpoints for isolated original-loader room tests. The
+historical B067 Tigre Mine boss opening at 224,324 and 82/100 HP stays unchanged
+under its original package. This is a shorter discovery baseline, not new story
+progress or requalification of the old campaign.
+
+| Selector | Fresh native instructions | Interpreted / guards |
+| --- | ---: | ---: |
+| 74 | 36,017,475 | 0 / 0 |
+| 75 | 15,541,181 | 0 / 0 |
+| 90 | 14,360,439 | 0 / 0 |
+| 95 | 17,497,368 | 0 / 0 |
+| 98 | 17,653,279 | 0 / 0 |
+| 111 | 41,921,923 | 0 / 0 |
+| 114 | 19,560,255 | 0 / 0 |
+| 120 | 19,947,654 | 0 / 0 |
+| 128 | 18,006,830 | 0 / 0 |
+
+Each selected room passes native/repeat/independent-reference full source counts,
+RAM, RGB, digital PCM and complete CORE/HOST equality; only four tier counters
+are projected. Native/repeat checkpoint bytes match. Verified loader/stack and
+bounded player-data assists are journaled and excluded from captured code and
+its mirrors. These are bounded assisted windows, not complete-room claims.
+
+Cold, loader, room and audio primary native windows total
+**868,784,338 native / zero interpreted instructions / zero guards**.
+Fresh captures witness **47,491 identities**, leaving
+**39,523 emitted identities unexercised**. Of the 785 additions,
+**607 are freshly witnessed and 178 remain unexercised**. The
+18 early-baseline corrections promote 22,620 previously interpreted
+retirements under the exact new-seed recipe; old discovery
+counts are not relabeled as new execution or exact prior-recipe closure.
+
+Separate 600-frame paced native/reference audio checks remain hidden and muted.
+Fresh nonzero device acceptance lower bounds are 441,454
+native / 441,441 reference. Generated PCM frames are
+442,282/442,282; planned pause tails are
+796/809. Queue equations and
+independent complete state/digital PCM comparisons pass with zero observed
+unexpected active loss. Listening and hardware equivalence remain unqualified.
+
+The public `host_startup.py` helper now waits for a complete port-announcement
+line: a partial 6064 chunk can no longer be mistaken for the complete 60647 port.
+Eleven regression tests cover complete-line parsing and bounded pre-command
+refusal retries. Original failed attempts remain failed; this was a consumer
+harness defect, not a shared toolkit runtime defect.
+
+The prior full 136-selector matrix and historical campaign stay bound to their
+original packages. This milestone does not import earlier-SDK checkpoints or
+claim a new boss defeat, reward, full matrix, listening or hardware qualification.
+
 ## 28 November - Fast five-room native expansion
 
 Play selects the new same-SDK additive build: **86,229 emitted / 86,099 observed /
