@@ -1,5 +1,77 @@
 # Consumer status - 28 November 2026
 
+## 28 November - Fast room sweeps and combined native expansion
+
+Play selects ABI29 [`5c3fdc4`](https://github.com/rages4calm/pcenginerecomp/commit/5c3fdc440514456fc96d6b95632013aac84da4d4),
+production SHA256 `02581d8f816f4adce41e6a5362b92b3229a9d92d74ba8e9aff23aabe77453d01`, 138 files.
+The package preserves all 87,014 prior compiled full-source identities and adds
+**816 genuine original keys**, all freshly exercised natively:
+**87,830 emitted / 87,700 observed / 2,619 declared**.
+
+Cheap isolated sweeps cover 127 remaining selectors, using the original loader,
+verified expected-byte assists and fresh processes. Discovery fallback counts
+are collected without a full proof per room. One combined expansion then passes
+the following 20 native/repeat/reference bounded windows:
+
+| Selector | Fresh native instructions | Interpreted / guards |
+| --- | ---: | ---: |
+| 4 | 36,001,093 | 0 / 0 |
+| 9 | 31,961,262 | 0 / 0 |
+| 10 | 22,781,066 | 0 / 0 |
+| 32 | 23,027,830 | 0 / 0 |
+| 51 | 23,062,218 | 0 / 0 |
+| 61 | 24,142,271 | 0 / 0 |
+| 65 | 44,307,947 | 0 / 0 |
+| 66 | 24,097,796 | 0 / 0 |
+| 67 | 14,882,275 | 0 / 0 |
+| 71 | 22,950,275 | 0 / 0 |
+| 80 | 15,275,270 | 0 / 0 |
+| 81 | 22,930,735 | 0 / 0 |
+| 86 | 12,269,440 | 0 / 0 |
+| 87 | 14,632,114 | 0 / 0 |
+| 102 | 13,295,628 | 0 / 0 |
+| 105 | 7,224,008 | 0 / 0 |
+| 106 | 22,164,795 | 0 / 0 |
+| 110 | 17,872,236 | 0 / 0 |
+| 133 | 22,494,654 | 0 / 0 |
+| 135 | 34,339,126 | 0 / 0 |
+
+Exact original interpreted full-key retirement counts are promoted. All added
+identities have genuine original interpreted witnesses and fresh native execution;
+none of the additions remains unexercised in this milestone. The wider catalogue
+has 52,633 fresh native witnesses and 35,197 emitted identities still
+unexercised. Emission is not whole-game execution evidence.
+
+An independent new 22,570-frame authentic-reset opening, original-loader stage,
+room windows and audio total **1,117,989,973 fresh native / zero interpreted /
+zero guards** in primary native roles. Full PC/all-MPR/physical/source retirement
+maps, RAM/RGB/digital PCM and whole CORE/HOST agree with reference, projecting
+only four tier counters. Native/repeat checkpoint bytes match. All imports are
+own-package checkpoints; no older-SDK state is rebound.
+
+Hidden process-muted paced SDL checks run 600 frames per role. Fresh nonzero
+accepted lower bounds are 442,083 native /
+441,854 reference; generated PCM frames are
+442,282/442,282, with planned pause tails
+167/396 and no observed unexpected active loss.
+Listening and hardware equivalence remain unqualified.
+
+The historical Tigre Mine boss opening remains the story position. This is
+assisted native-gap qualification, not new campaign progress, boss defeat,
+reward or complete-room/full-matrix native qualification. Earlier milestones
+below retain their original package scopes and numerical evidence.
+
+Discovery found 828 unique interpreted source identities across 36 gap-bearing
+rooms. This frozen 256-input batch qualifies 816. Captures for the remaining
+12 are retained. Upstream [PR66](https://github.com/rages4calm/pcenginerecomp/pull/66)
+now provides reviewed history-version-3 support for 4,096 inputs; adoption and a
+new owning baseline belong to the next consumer batch.
+
+Three individually successful window proofs receive a separate source/raw/typed
+state re-audit after interrupted workers; the other 17 use fresh successful
+guests. Original failed batch receipts remain failed. The derived aggregate
+does not relabel an interrupted epoch as successful.
+
 ## 28 November - New toolkit and nine-room native expansion
 
 Play selects ABI29 [`5dc85af`](https://github.com/rages4calm/pcenginerecomp/commit/5dc85af120532465617937baa17c4732e019ecdd),

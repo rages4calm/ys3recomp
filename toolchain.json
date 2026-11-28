@@ -2,12 +2,12 @@
   "schema": 1,
   "tool": {
     "repository": "https://github.com/rages4calm/pcenginerecomp",
-    "revision": "5dc85af120532465617937baa17c4732e019ecdd",
-    "source_sha256": "274b5a01730e64a079819385bb97e42f4b03fef1b4145346eda67e6a5d262ee3",
+    "revision": "5c3fdc440514456fc96d6b95632013aac84da4d4",
+    "source_sha256": "02581d8f816f4adce41e6a5362b92b3229a9d92d74ba8e9aff23aabe77453d01",
     "source_files": 138,
-    "checkout": ".deps/pcenginerecomp-current68",
+    "checkout": ".deps/pcenginerecomp-current69",
     "runtime_abi": 29,
-    "source_policy": "Frozen ABI29 SDK; new 22,570-frame authentic cold opening and nine assisted own-package room native/repeat/reference checks plus muted paced SDL audio pass. Old B067 story checkpoint and campaign remain historical. No cross-SDK checkpoint import, fullmatrix, story progression, listening or hardware claim."
+    "source_policy": "Frozen ABI29 SDK; new authentic22570-frame own cold baseline, 20 assisted room native/repeat/reference windows and hidden process-muted paced SDL pass. 816 genuine additions all freshly native; historical campaign/story remain original-bound. No cross-SDK state import, whole-game/fullmatrix, listening or hardware claim."
   },
   "progression_label_correction": {
     "date": "2026-11-02",
@@ -5547,40 +5547,40 @@
     "issue60_fix_in_current_consumer": false
   },
   "latest_toolkit_review": {
-    "revision": "5dc85af120532465617937baa17c4732e019ecdd",
-    "source_sha256": "274b5a01730e64a079819385bb97e42f4b03fef1b4145346eda67e6a5d262ee3",
+    "revision": "5c3fdc440514456fc96d6b95632013aac84da4d4",
+    "source_sha256": "02581d8f816f4adce41e6a5362b92b3229a9d92d74ba8e9aff23aabe77453d01",
     "source_files": 138,
     "runtime_abi": 29,
     "consumer_adopted": true,
     "build_sdk_adopted": true,
     "play_promoted": true,
-    "current_consumer_revision": "5dc85af120532465617937baa17c4732e019ecdd",
-    "selected_runtime_revision": "5dc85af120532465617937baa17c4732e019ecdd",
+    "current_consumer_revision": "5c3fdc440514456fc96d6b95632013aac84da4d4",
+    "selected_runtime_revision": "5c3fdc440514456fc96d6b95632013aac84da4d4",
     "selected_runtime_abi": 29,
-    "pull_request": 64,
     "issue60_fix_in_current_consumer": true,
     "new_baseline_required_for_adoption": true,
     "new_same_package_cold_baseline_completed": true,
     "controller_only_old_consumer_admission": false,
-    "scope": "New short cold and bounded room/audio consumer qualification only; historical campaign remains original-bound. Operation-local lowering reuse does not waive exact SDK identity."
+    "runtime_cmake_emitter_continuation_changes": false,
+    "scope": "Reviewed tested toolkit adopted with a new owning-package cold baseline and bounded native/reference/audio milestone. No historical checkpoint rebinding or campaign completion."
   },
   "available_upstream_review": {
-    "revision": "5dc85af120532465617937baa17c4732e019ecdd",
-    "source_sha256": "274b5a01730e64a079819385bb97e42f4b03fef1b4145346eda67e6a5d262ee3",
+    "revision": "5c3fdc440514456fc96d6b95632013aac84da4d4",
+    "source_sha256": "02581d8f816f4adce41e6a5362b92b3229a9d92d74ba8e9aff23aabe77453d01",
     "source_files": 138,
     "runtime_abi": 29,
     "consumer_adopted": true,
     "build_sdk_adopted": true,
     "play_promoted": true,
-    "current_consumer_revision": "5dc85af120532465617937baa17c4732e019ecdd",
-    "selected_runtime_revision": "5dc85af120532465617937baa17c4732e019ecdd",
+    "current_consumer_revision": "5c3fdc440514456fc96d6b95632013aac84da4d4",
+    "selected_runtime_revision": "5c3fdc440514456fc96d6b95632013aac84da4d4",
     "selected_runtime_abi": 29,
-    "pull_request": 64,
     "issue60_fix_in_current_consumer": true,
     "new_baseline_required_for_adoption": true,
     "new_same_package_cold_baseline_completed": true,
     "controller_only_old_consumer_admission": false,
-    "scope": "New short cold and bounded room/audio consumer qualification only; historical campaign remains original-bound. Operation-local lowering reuse does not waive exact SDK identity."
+    "runtime_cmake_emitter_continuation_changes": false,
+    "scope": "Reviewed tested toolkit adopted with a new owning-package cold baseline and bounded native/reference/audio milestone. No historical checkpoint rebinding or campaign completion."
   },
   "native_expansion67": {
     "date": "2026-11-28",
@@ -5800,11 +5800,230 @@
       }
     }
   },
-  "unreviewed_upstream_head": {
+  "previous_qualified_tool68": {
+    "repository": "https://github.com/rages4calm/pcenginerecomp",
+    "revision": "5dc85af120532465617937baa17c4732e019ecdd",
+    "source_sha256": "274b5a01730e64a079819385bb97e42f4b03fef1b4145346eda67e6a5d262ee3",
+    "source_files": 138,
+    "checkout": ".deps/pcenginerecomp-current68",
+    "runtime_abi": 29,
+    "source_policy": "Frozen ABI29 SDK; new 22,570-frame authentic cold opening and nine assisted own-package room native/repeat/reference checks plus muted paced SDL audio pass. Old B067 story checkpoint and campaign remain historical. No cross-SDK checkpoint import, fullmatrix, story progression, listening or hardware claim."
+  },
+  "previous_latest_toolkit_review68": {
+    "revision": "5dc85af120532465617937baa17c4732e019ecdd",
+    "source_sha256": "274b5a01730e64a079819385bb97e42f4b03fef1b4145346eda67e6a5d262ee3",
+    "source_files": 138,
+    "runtime_abi": 29,
+    "consumer_adopted": true,
+    "build_sdk_adopted": true,
+    "play_promoted": true,
+    "current_consumer_revision": "5dc85af120532465617937baa17c4732e019ecdd",
+    "selected_runtime_revision": "5dc85af120532465617937baa17c4732e019ecdd",
+    "selected_runtime_abi": 29,
+    "pull_request": 64,
+    "issue60_fix_in_current_consumer": true,
+    "new_baseline_required_for_adoption": true,
+    "new_same_package_cold_baseline_completed": true,
+    "controller_only_old_consumer_admission": false,
+    "scope": "New short cold and bounded room/audio consumer qualification only; historical campaign remains original-bound. Operation-local lowering reuse does not waive exact SDK identity."
+  },
+  "previous_available_upstream_review68": {
+    "revision": "5dc85af120532465617937baa17c4732e019ecdd",
+    "source_sha256": "274b5a01730e64a079819385bb97e42f4b03fef1b4145346eda67e6a5d262ee3",
+    "source_files": 138,
+    "runtime_abi": 29,
+    "consumer_adopted": true,
+    "build_sdk_adopted": true,
+    "play_promoted": true,
+    "current_consumer_revision": "5dc85af120532465617937baa17c4732e019ecdd",
+    "selected_runtime_revision": "5dc85af120532465617937baa17c4732e019ecdd",
+    "selected_runtime_abi": 29,
+    "pull_request": 64,
+    "issue60_fix_in_current_consumer": true,
+    "new_baseline_required_for_adoption": true,
+    "new_same_package_cold_baseline_completed": true,
+    "controller_only_old_consumer_admission": false,
+    "scope": "New short cold and bounded room/audio consumer qualification only; historical campaign remains original-bound. Operation-local lowering reuse does not waive exact SDK identity."
+  },
+  "native_expansion69": {
+    "original_discovery_identities": 816,
+    "original_discovery_identities_freshly_witnessed": 816,
+    "corrective_original_identities_closed": 816,
+    "corrective_interpreted_retirements_promoted": 42085,
+    "new_original_identities_freshly_witnessed": 816,
+    "new_original_identities_unexercised": 0,
+    "emitted": 87830,
+    "observed": 87700,
+    "declared": 2619,
+    "added_original_identities": 816,
+    "fresh_native_steps": 1117989973,
+    "fresh_reference_interpreted_steps": 1117989973,
+    "fresh_native_witnesses": 52633,
+    "compiled_unexercised": 35197,
+    "new_cold_baseline_frames": 22570,
+    "cross_sdk_checkpoint_import": false,
+    "old_campaign_requalified": false,
+    "full_matrix": false,
+    "story_progression": false,
+    "assisted": true,
+    "date": "2026-11-28",
+    "status": "qualified-and-selected",
     "revision": "5c3fdc440514456fc96d6b95632013aac84da4d4",
-    "observed_date": "2026-11-28",
+    "source_sha256": "02581d8f816f4adce41e6a5362b92b3229a9d92d74ba8e9aff23aabe77453d01",
+    "runtime_abi": 29,
+    "qualification_sha256": "538fc5ecdca068ccf4aab9a5a30150e5cce0e7aeae5b76d3f75c042ae4ee1b1a",
+    "previous_emitted": 87014,
+    "fresh_native_interpreted_steps": 0,
+    "fresh_native_guard_misses": 0,
+    "selectors": [
+      4,
+      9,
+      10,
+      32,
+      51,
+      61,
+      65,
+      66,
+      67,
+      71,
+      80,
+      81,
+      86,
+      87,
+      102,
+      105,
+      106,
+      110,
+      133,
+      135
+    ],
+    "destination_own_checkpoints": true,
+    "hidden": true,
+    "process_muted": true,
+    "listening_or_hardware_qualified": false,
+    "outcomes": [
+      {
+        "area": 80,
+        "fresh_native": 15275270
+      },
+      {
+        "area": 9,
+        "fresh_native": 31961262
+      },
+      {
+        "area": 4,
+        "fresh_native": 36001093
+      },
+      {
+        "area": 65,
+        "fresh_native": 44307947
+      },
+      {
+        "area": 135,
+        "fresh_native": 34339126
+      },
+      {
+        "area": 10,
+        "fresh_native": 22781066
+      },
+      {
+        "area": 51,
+        "fresh_native": 23062218
+      },
+      {
+        "area": 61,
+        "fresh_native": 24142271
+      },
+      {
+        "area": 86,
+        "fresh_native": 12269440
+      },
+      {
+        "area": 66,
+        "fresh_native": 24097796
+      },
+      {
+        "area": 87,
+        "fresh_native": 14632114
+      },
+      {
+        "area": 102,
+        "fresh_native": 13295628
+      },
+      {
+        "area": 105,
+        "fresh_native": 7224008
+      },
+      {
+        "area": 110,
+        "fresh_native": 17872236
+      },
+      {
+        "area": 32,
+        "fresh_native": 23027830
+      },
+      {
+        "area": 67,
+        "fresh_native": 14882275
+      },
+      {
+        "area": 71,
+        "fresh_native": 22950275
+      },
+      {
+        "area": 81,
+        "fresh_native": 22930735
+      },
+      {
+        "area": 106,
+        "fresh_native": 22164795
+      },
+      {
+        "area": 133,
+        "fresh_native": 22494654
+      }
+    ],
+    "audio": {
+      "native": {
+        "fresh_nonzero_device_accepted_lower_bound": 442083,
+        "generated_frames": 442282,
+        "planned_pause_tail_clear": 167,
+        "active_overflow_or_unexpected_clear_observed": false,
+        "exact_queue_equation": true
+      },
+      "reference": {
+        "fresh_nonzero_device_accepted_lower_bound": 441854,
+        "generated_frames": 442282,
+        "planned_pause_tail_clear": 396,
+        "active_overflow_or_unexpected_clear_observed": false,
+        "exact_queue_equation": true
+      }
+    },
+    "discovery": {
+      "selectors": 127,
+      "discovery_only": true,
+      "native_qualification_is_selected_windows_only": true,
+      "interpreted_candidate_identities": 828,
+      "gap_areas": 36,
+      "qualified_additions": 816,
+      "deferred_candidate_identities": 12
+    },
+    "prior_completed_cases_independently_revalidated": 3,
+    "original_failed_batches_preserved": 3,
+    "recovery_aggregate": true
+  },
+  "pending_upstream_history3": {
+    "revision": "1233ee442ec505ab838068bd11a8ff4ae061909e",
+    "source_sha256": "c3a683f552029f233d9dfb4a79d674ee6cc866a797443aaa361cdc95c3e526a9",
+    "source_files": 138,
+    "runtime_abi": 29,
+    "pull_request": 66,
     "consumer_adopted": false,
-    "qualification": "not-reviewed",
-    "scope": "Observed after qualification of the current frozen consumer. Review at the next milestone; this batch retains its verified SDK pin."
+    "history_version": 3,
+    "history_input_limit": 4096,
+    "new_owning_baseline_required": true,
+    "old_checkpoint_import_authorized": false,
+    "deferred_candidate_identities": 12,
+    "scope": "Public toolkit fix reviewed; selected runtime and game qualification remain on the frozen milestone pin. Reuse retained original captures at the next consumer adoption."
   }
 }

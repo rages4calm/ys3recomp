@@ -195,39 +195,55 @@ and natural story progression remain separate evidence classes.
 
 ## Current discovery boundary
 
-The selected build SDK is `5dc85af120532465617937baa17c4732e019ecdd`, ABI29,
-138 source files, source SHA256
-`274b5a01730e64a079819385bb97e42f4b03fef1b4145346eda67e6a5d262ee3`,
-in `.deps/pcenginerecomp-current68`. Play selects its qualified
-87,014-identity package. Keep this pin frozen through coherent gap batches.
+The selected build SDK is `5c3fdc440514456fc96d6b95632013aac84da4d4`, ABI29,
+138 files, production SHA256 `02581d8f816f4adce41e6a5362b92b3229a9d92d74ba8e9aff23aabe77453d01`,
+in `.deps/pcenginerecomp-current69`. Play selects its qualified
+87,830-identity package. Keep the pin frozen through coherent gap batches.
 
-One combined build preserves earlier source ancestry and adds 785 original
-keys (767 original discovery keys plus 18 early-baseline corrections).
-Fresh native captures witness 47,491 identities, including 607 additions;
-39,523 emitted identities (178 additions) remain unexercised. Do not infer
-execution from emission or substitute historical source counts for current work.
+Fast original-loader discovery surveyed 127 remaining selectors with isolated
+owning-checkpoint hosts and verified expected-byte data assists. Merge genuine
+closed-code gaps once; do not perform a full build/reference/audio proof for
+every small room. This expansion adds 816 original full-source identities;
+all are freshly native-executed and exact original fallback-key/count promotion
+is checked. 52,633 native identities are freshly witnessed across the
+milestone; 35,197 emitted identities remain unexercised elsewhere.
 
-The new authentic-reset baseline uses 22,570 frames of retained literal controls
-without memory assists. Ordinary restores use only this new package's own
-checkpoints. Original-loader room recipes independently pass native/repeat/
-reference for selectors 74, 75, 90, 95, 98, 111, 114, 120, 128. Verified data
-assists remain expected-byte, source-disjoint and labeled. Full source maps, RAM/RGB, digital PCM and complete
-CORE/HOST match with only four tier counters projected; native/repeat checkpoint
-bytes match. The old B067 Tigre Mine story checkpoint remains original-bound
-historical evidence, not a state imported or reset by this migration.
+One new 22,570-frame authentic-reset baseline uses literal controls without
+memory assists or older-package state imports. Its own checkpoints support
+20 independently verified room windows (4, 9, 10, 32, 51, 61, 65, 66, 67, 71, 80, 81, 86, 87, 102, 105, 106, 110, 133, 135). Native/repeat/reference
+full source maps, RAM/RGB, digital PCM and complete CORE/HOST match with only
+four tier counters projected; native/repeat checkpoint bytes match. The old
+B067 Tigre Mine boss opening remains historical, not migrated story state.
 
-Separate 600-frame paced audio checks use the actual new owning checkpoint.
-Keep them hidden; mute only the owned process audio session and verify mute
-before advance. Require exact queue conservation, fresh nonzero acceptance and
-explicit planned stop tails. No audible test is needed. Old frame 223,924 is not
-a checkpoint for this package. Listening and hardware parity remain unqualified.
+Keep discovery hidden and unthrottled. Bounded worker-local verified-input epochs
+reuse parsed graphs, but every fresh room process calls ordinary prepare_launch.
+New exact-byte variants retain fallback until genuinely captured and qualified.
+Use cheap per-area native/interpreted/guard results during discovery and full
+independent milestone proofs after a coherent union.
+
+Separate 600-frame paced audio checks stay hidden and process-muted before
+advance, requiring exact queue conservation, fresh nonzero device acceptance
+and explicit planned stop tails. Listening/hardware parity remain unqualified.
+Current source/build and live owning checkpoints remain runnable; keep only
+one compact prior package and required per-file evidence/source ancestry.
+Historical raw retirement never becomes a claim that old proof was replayed.
 
 Retain genuine nested recovery receipts and original roots for supported future
-same-SDK additive admission. Never flatten receipts or rebind earlier checkpoints.
-The historical full campaign/full 136 matrix remain measurements of their original
-packages, not current-binary execution. Presentation helpers remain available;
-softness/persistence stay zero and widescreen/settings/persistent saves remain
-future consumer work.
+same-SDK additive admission. Never flatten receipts or rebind older checkpoints.
+The historical full campaign/matrix remain original-package measurements.
+Widescreen, settings and persistent saves remain future consumer work.
+
+Discovery found 828 unique interpreted source identities across 36 gap-bearing
+rooms; this batch qualifies 816. The remaining 12 have retained original
+captures, journals and recipes for reuse without another discovery sweep.
+
+The reviewed upstream [1233ee4 history-version-3 fix](https://github.com/rages4calm/pcenginerecomp/commit/1233ee442ec505ab838068bd11a8ff4ae061909e)
+supports 4,096 original inputs and stages. Adopt it at the next coherent batch:
+explicitly select `history_version=3` and obtain its bound from
+`history.history_limits(3)['input_limit']`. Feedback still defaults to version 2,
+and legacy `MAX_INPUTS` remains 256. Preserve every inherited raw input and use
+a new audited package and owning cold baseline under the new SDK. The selected
+runtime and qualification in this milestone remain bound to `5c3fdc4`.
 
 Position edits synchronize both persistent and temporary actor copies using
 reviewed source mappings, expected full RAM, ordered CAS, field readback and
@@ -248,7 +264,7 @@ validate original-game save format or implement player persistence.
 Historical cache-producer
 [additive checkpoint continuation](https://github.com/rages4calm/pcenginerecomp/blob/2143123c0b9fa9fec064c55dad14973dfc6eca5b/docs/CHECKPOINT_CONTINUATIONS.md)
 proofs remain valid in their original identical-SDK/compiler/machine context.
-The selected 5dc85af SDK includes the
+The selected 5c3fdc4 SDK includes the
 [issue 60 recovery-reader fix](https://github.com/rages4calm/pcenginerecomp/issues/60)
 and the newer authenticated indirect-vector analyzer. Adoption used one newly
 prepared expanded package, one fresh cold baseline and ordinary same-package
@@ -271,7 +287,7 @@ merge coherent discoveries once and qualify at a milestone. Preserve isolated
 exercise outcomes and stop-on-death limits separately from native identity counts.
 
 Keep the vanilla coverage lineage adapter-free. The optional
-[title-adapter API](https://github.com/rages4calm/pcenginerecomp/blob/5dc85af120532465617937baa17c4732e019ecdd/docs/TITLE_ADAPTERS.md)
+[title-adapter API](https://github.com/rages4calm/pcenginerecomp/blob/5c3fdc440514456fc96d6b95632013aac84da4d4/docs/TITLE_ADAPTERS.md)
 supports separate enhancement builds with exact source sites and initial launch
 settings. Adapter-bearing packages, including compiled-pristine adapters, cannot
 use cross-package continuation in this version. Enhanced HOSTv2 binds settings
