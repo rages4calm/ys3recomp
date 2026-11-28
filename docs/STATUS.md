@@ -1,6 +1,65 @@
 # Consumer status - 28 November 2026
 
-## 28 November - Room-sweep native expansion qualified
+## 28 November - Area 135 frontier closed and Play updated
+
+Play selects the newly qualified ABI29
+[`53bbeef`](https://github.com/rages4calm/pcenginerecomp/commit/53bbeefc5a2d99076c30171cd2868404b42e5ce6),
+source SHA256 `317daac84ef6c66bf5acaa3b8a682af04886f355a2465217f378857124b9d9b3`,
+138 production files. Runtime and CMake bytes match the prior 62c706c SDK.
+The update includes the sealed recovery continuation reader and authenticated
+indirect-vector discovery. The existing immutable BRAM asset, scalar execution
+and adapter-free configuration remain unchanged.
+
+One fresh audited recoverable build adds all 525 retained area-135 frontier
+identities together: **85,839 emitted / 85,709 observed / 2,619 declared /
+130 declared-only**. Preparation takes 372.22 seconds and compilation 186.66
+seconds. A new same-package cold reconstruction reaches frame 224,324 with
+**6,872,766,466 native / zero interpreted instructions / zero guards** in
+1,018.65 seconds. Its 1,068 RGB checks, 91 semantic checks, 70,173 full source
+identities and 613 inherited expected-byte data assists match the retained
+route. The full-route reference bridge remains historical; no new full-route
+interpreter run is claimed.
+
+Area 135's independent native/repeat/reference exercise passes at **25,108,214
+retirements**, entirely native with zero guards in the native roles. Every one
+of its 525 original interpreted PC/all-MPR/physical/source-byte identities retires
+native at its exact prior count, promoting **726,584 interpreted retirements**.
+Native/repeat checkpoint bytes match exactly. Complete RAM, RGB, digital PCM,
+source counts and CORE/HOST agree with reference; only four tier counters are
+normalized and guards remain strict.
+
+Fresh native/reference regressions also pass for selectors 17 (25,080,654 native)
+and 74 (11,478,618 native), both with zero interpreted instructions and guards.
+The three native cases total 61,667,486 retirements. Areas 17 and 135 finish
+600 exercise frames; area 74 leaves its selected room early. These bounded cases
+do not establish complete rooms or boss phases. The B065 full 136-selector
+matrix remains separately bound historical evidence from its original package;
+other selectors were not replayed on this binary.
+
+Current-binary captures freshly witness **71,679 native identities**, all exact
+members of the emitted catalogue; **14,160 compiled identities remain
+unexercised**. Fresh cold and selected checks contain zero interpreted source
+identities. The earlier B065 witness union of 83,231 is historical and is not
+added to this narrower current-binary measurement.
+
+Independent auxiliary roles restore the new package's own safe frame-223,924
+checkpoint directly. The 120-frame native/repeat/reference forks retire
+3,743,555 instructions each; the 600-frame paced native/reference roles retire
+18,728,072 each. Native fallback and guards are zero. Both paced roles generate
+442,281 fresh PCM frames and submit 442,270; pending frames change from 26 to 37.
+Each actual process-muted SDL device accepts at least 441,856 fresh nonzero
+frames. Active loss is zero; each planned pause-tail clear is 388 frames.
+The queue equation, complete reference state and exact native/repeat checkpoint
+bytes pass. Tests remain hidden and muted; listening and hardware parity are
+unqualified.
+
+Qualification and launcher selection pass against the actual verified package.
+The current and previous qualified builds remain runnable. Story progress stays
+at the living Tigre Mine boss opening, frame 224,324 and 82/100 HP. No boss defeat,
+new reward, old-package checkpoint import, cross-package continuation, portable
+save or campaign completion is claimed.
+
+## 28 November - Prior B065 room-sweep qualification
 
 Story progression remains the living Tigre Mine boss encounter at frame 224,324,
 82/100 HP; no boss defeat, new reward or campaign completion is claimed. Play

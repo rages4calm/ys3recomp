@@ -6,37 +6,38 @@ built with [pcenginerecomp](https://github.com/rages4calm/pcenginerecomp).
 The opening fight, fire and blue projectiles are captured; Adol is alive with
 **82/100 HP** at frame **224,324**. The boss has not been defeated.
 Power Ring, Crystal, Tablet and Plate Mail remain held; Plate Mail and Power Ring
-are equipped. Play now uses the newly qualified room-expansion build.
+are equipped.
 
-The build SDK is now ABI29
-[`62c706c`](https://github.com/rages4calm/pcenginerecomp/commit/62c706c51e3e7b8d59c235c30093cc47f95af1f3),
-with 138 runtime/tooling source files. **The full 136-selector matrix passes
-and Play selects the new build.** One recoverable build
-reuses the merged room history and adds **12,854 identities**, yielding
-**85,314 emitted / 85,184 observed / 2,619 declared**, with 130 declared-only.
-Fresh current-binary execution witnesses **83,231 identities**; **2,083 compiled
-identities remain unexercised**. The 525 interpreted source identities observed
-in this matrix belong to selector 135's frontier.
+Play now uses the qualified ABI29
+[`53bbeef`](https://github.com/rages4calm/pcenginerecomp/commit/53bbeefc5a2d99076c30171cd2868404b42e5ce6)
+build. **Area 135's 525 observed native gaps are closed**: its bounded
+native/repeat/reference recipe retires **25,108,214 native / zero interpreted
+instructions / zero guards**, promoting 726,584 previously interpreted
+retirements at the exact original full source identities and counts.
 
-One fresh cold reconstruction reaches frame **224,324** with
-**6,872,766,466 native / zero interpreted instructions / zero guard misses**.
-It preserves the retained assisted route and exact original source counts;
-only the new package's own checkpoints are restored.
+One recoverable build adds all 525 identities together, yielding **85,839 emitted /
+85,709 observed / 2,619 declared**, with 130 declared-only. A fresh cold
+reconstruction reaches frame **224,324** with **6,872,766,466 native / zero
+interpreted instructions / zero guards**. Original media and the immutable
+BRAM seed remain unchanged; only this package's own checkpoints are restored.
 
-Across **135 native-qualified selectors**, bounded native/reference checks retire
-**2,256,852,676 native / zero interpreted instructions / zero guards**.
-That promotes **37,007,421 formerly interpreted retirements** on those same
-selectors. All 136 cases together execute 2,281,234,306 native + 726,584 interpreted
-instructions. Selector 135 passes the fixed CD-audio leadout boundary but retains
-those **726,584 interpreted instructions and guards**, alongside 24,381,630 native
-instructions; full CORE/HOST equality and native qualification are withheld for
-that frontier. Full RAM, RGB, digital PCM, controls and source counts agree.
+Fresh independent native/reference regressions for selectors 17 and 74 pass,
+alongside area 135. Area 74 leaves its selected room before the full exercise;
+these bounded checks do not establish complete room or boss coverage. The prior
+136-selector matrix remains separate historical evidence from its original
+binary; it was not replayed for this batch.
 
-The checks use fresh isolated processes and verified loader warps. Sixty cases
-complete 600 exercise frames; 16 stop on death and 60 leave the selected room.
-Those 76 incomplete exercises do not establish complete room or campaign coverage.
-Separate 120-frame native/repeat/reference and 600-frame process-muted paced-audio
-checks pass from the new cold run's own safe pre-boss checkpoint.
+The new binary freshly witnesses **71,679 native source identities**;
+**14,160 emitted identities remain unexercised**. All fresh witnesses are exact
+members of its compiled catalogue. No interpreted source identities appear in
+the new cold and selected verification windows; unseen variants retain fallback.
+
+Separate 120-frame native/repeat/reference and 600-frame paced-audio checks pass
+from the safe pre-boss checkpoint. Full RAM, RGB, digital PCM and CORE/HOST agree
+with reference, normalizing only four tier counters; native/repeat checkpoint
+bytes match. Tests stay hidden and process-muted while actual SDL audio output
+accepts at least 441,856 fresh nonzero PCM frames per paced role. Listening and
+hardware parity remain unqualified. The previous qualified build is retained.
 
 Typed checkpoint diagnostics and upstream rendering helpers are available.
 Softness and persistence remain at zero; the original world view remains selected.
@@ -79,7 +80,7 @@ Keyboard controls remain available for pause, fullscreen and exit. The shared
 host's virtual-device checks cover mapping, hot-plugging and input release;
 physical-controller verification is separate.
 
-The build [ABI29 toolkit](https://github.com/rages4calm/pcenginerecomp/commit/62c706c51e3e7b8d59c235c30093cc47f95af1f3)
+The build [ABI29 toolkit](https://github.com/rages4calm/pcenginerecomp/commit/53bbeefc5a2d99076c30171cd2868404b42e5ce6)
 provides mixed live-overlay and history preparation, feedback, shared emission
 and audited additive checkpoint continuation. It also supplies optional title
 adapters and operation-local verified-input reuse; game enhancements still need
@@ -91,15 +92,14 @@ ABI29 build remains available as the prior runnable package.
 
 Ordinary restore requires exact-build checkpoints and explicit reference capability.
 The new recovery-built package establishes a fresh cold baseline and restores
-only its own checkpoints. [Toolkit issue 60](https://github.com/rages4calm/pcenginerecomp/issues/60)
-is fixed upstream in
-[`98a5e83`](https://github.com/rages4calm/pcenginerecomp/commit/98a5e83d20d41a56676ca8d932417f7b05971f75),
-which has not been adopted by this 62c706c package. Adopting that fix requires
-new preparation and a fresh cold baseline; it cannot admit 2143123/62c706c
-packages through a newer controller alone. This milestone stays on its frozen
-pin and owning-package restores. Historical cache-producer continuations keep their
-original scope. Original ABI28 captures remain source evidence; their checkpoints
-are never imported into ABI29.
+only its own checkpoints. The adopted SDK includes the
+[issue 60 recovery-reader fix](https://github.com/rages4calm/pcenginerecomp/issues/60).
+The new preparation and cold baseline are qualified. Future audited additive
+extensions can use the same frozen SDK and supported continuation API; this
+milestone uses ordinary owning-package restores. A newer controller alone
+cannot admit older 2143123/62c706c packages. Historical cache-producer
+continuations keep their original scope. Original ABI28 captures remain source
+evidence; their checkpoints are never imported into ABI29.
 
 The new package's 120-frame native/repeat/reference forks execute 3,743,555
 instructions per run, with zero native fallback and zero guards. Native/repeat
@@ -108,8 +108,9 @@ four execution-tier counters normalized; guards remain strict. Its 600-frame
 paced native/reference checks execute 18,728,072
 instructions each and generate 442,281 fresh PCM frames. The real SDL queue
 accepts at least 441,856 fresh nonzero frames, with zero observed active drops;
-planned pause tails are 388 native / 362 reference frames. These processes stay
-muted. Fresh typed comparisons and the full room matrix pass. Numerical PCM
+planned pause tails are 388 native / 388 reference frames. These processes stay
+hidden and muted. Fresh typed comparisons and the three selected room cases
+pass; the prior full matrix remains historical evidence. Numerical PCM
 and bounded SDL delivery do not establish listening or
 hardware equivalence.
 
@@ -123,8 +124,8 @@ profile is not selected. Default synthesized Q remains in use for this disc.
 Requires Python 3.11+, CMake 3.20+, a C++20 compiler, Ninja and Git.
 
 ```sh
-git clone -c core.autocrlf=false https://github.com/rages4calm/pcenginerecomp .deps/pcenginerecomp-current65
-git -C .deps/pcenginerecomp-current65 checkout --detach 62c706c51e3e7b8d59c235c30093cc47f95af1f3
+git clone -c core.autocrlf=false https://github.com/rages4calm/pcenginerecomp .deps/pcenginerecomp-current66
+git -C .deps/pcenginerecomp-current66 checkout --detach 53bbeefc5a2d99076c30171cd2868404b42e5ce6
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++
 cmake --build build --parallel 4
 ctest --test-dir build --output-on-failure

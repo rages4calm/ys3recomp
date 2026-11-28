@@ -155,14 +155,34 @@ class ManifestTests(unittest.TestCase):
     def test_published_identity_and_inputs(self):
         manifest = json.loads((ROOT / "toolchain.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["tool"]["runtime_abi"], 29)
-        self.assertEqual(manifest["tool"]["revision"], "62c706c51e3e7b8d59c235c30093cc47f95af1f3")
+        self.assertEqual(manifest["tool"]["revision"], "53bbeefc5a2d99076c30171cd2868404b42e5ce6")
         self.assertEqual(manifest["tool"]["source_sha256"],
-                         "9ecc5b33581e830aaa10547b4173f8fdaee525334a4e58e7906d57ce9bbf664e")
+                         "317daac84ef6c66bf5acaa3b8a682af04886f355a2465217f378857124b9d9b3")
         self.assertEqual(manifest["tool"]["source_files"], 138)
-        self.assertEqual(manifest["tool"]["checkout"], ".deps/pcenginerecomp-current65")
+        self.assertEqual(manifest["tool"]["checkout"], ".deps/pcenginerecomp-current66")
         for item in manifest["inputs"].values():
             self.assertRegex(item["sha256"], r"^[0-9a-f]{64}$")
             self.assertEqual(item["access"], "read-only")
+
+    def test_qualified_expansion_preserves_measured_and_historical_scopes(self):
+        manifest = json.loads((ROOT / "toolchain.json").read_text(encoding="utf-8"))
+        candidate = manifest["room135_native_expansion66"]
+        self.assertEqual(candidate["revision"], "53bbeefc5a2d99076c30171cd2868404b42e5ce6")
+        self.assertEqual(candidate["source_sha256"], "317daac84ef6c66bf5acaa3b8a682af04886f355a2465217f378857124b9d9b3")
+        self.assertEqual(candidate["selected_qualified_revision"], manifest["tool"]["revision"])
+        self.assertTrue(candidate["play_promoted"])
+        self.assertEqual(candidate["fresh_witnessed_source_identities"], 71679)
+        self.assertEqual(candidate["compiled_unexercised"], 14160)
+        self.assertEqual(candidate["area135"]["closed_source_identities"], 525)
+        self.assertEqual(manifest["previous_qualified_tool65"]["revision"], "62c706c51e3e7b8d59c235c30093cc47f95af1f3")
+        self.assertEqual(candidate["planned_fresh_room_selectors"], [17, 74, 135])
+        self.assertFalse(candidate["planned_full136_replay"])
+        self.assertFalse(candidate["old_package_checkpoint_import"])
+        self.assertFalse(candidate["initial_BRAM_asset_changed"])
+        self.assertEqual(manifest["latest_toolkit_review"]["revision"], manifest["tool"]["revision"])
+        self.assertTrue(manifest["latest_toolkit_review"]["issue60_fix_in_current_consumer"])
+        self.assertEqual(manifest["available_upstream_review"]["current_consumer_revision"], manifest["tool"]["revision"])
+        self.assertTrue(manifest["available_upstream_review"]["consumer_adopted"])
 
 
 class PublicationAuditTests(unittest.TestCase):

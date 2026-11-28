@@ -61,6 +61,24 @@ milestones, rather than after each small discovery build. Keep the current Play
 selection until a milestone passes. Publish one milestone status update; retain
 discovery measurements in the private area catalogue between milestones.
 
+For an additive area milestone, exercise the changed selector with independent
+native, repeat and reference processes, plus selected known-room regressions.
+Keep a prior full matrix under its original package identity; do not describe
+that matrix or its native witnesses as execution by the new binary. Require
+exact prior and current PC/all-MPR/physical/source-byte retirement counts for
+every promoted frontier key. Compute new native witnesses only from the new
+binary's actual cold and bounded verification captures.
+
+When an SDK update requires a new baseline, merge already observed frontier
+identities before building. One expanded recoverable package can reconstruct
+the cold route and restore its own checkpoints through ordinary
+`project.prepare_launch(checkpoint_dir=..., checkpoint_load=...)`. This avoids
+a second baseline build solely to demonstrate an additive API. Retain the
+original recovery root and metadata for later supported same-SDK extensions;
+never import or rebind checkpoints from an earlier SDK. Optional formatted
+persistent-session BRAM seeds do not change this title's selected immutable
+BRAM asset.
+
 Qualified checkpoint suffixes remain useful for milestone verification. Imported
 interpreted work is never relabeled as fresh native execution. Preserve missing
 original per-key evidence explicitly, require exact fresh native/reference source
@@ -154,48 +172,55 @@ and natural story progression remain separate evidence classes.
 
 ## Current discovery boundary
 
-The build SDK is `62c706c51e3e7b8d59c235c30093cc47f95af1f3`, ABI29,
+The selected build SDK is `53bbeefc5a2d99076c30171cd2868404b42e5ce6`, ABI29,
 138 source files, source SHA256
-`9ecc5b33581e830aaa10547b4173f8fdaee525334a4e58e7906d57ce9bbf664e`.
-The full room matrix and package qualification pass; Play selects this build,
-with the prior 2143123 package retained. Keep the discovery pin frozen.
+`317daac84ef6c66bf5acaa3b8a682af04886f355a2465217f378857124b9d9b3`,
+in `.deps/pcenginerecomp-current66`. Play selects this qualified package;
+the previous qualified B065/62c706c package remains runnable. Keep this discovery
+pin frozen through the next coherent gap batch.
 
-Re-emission reuses the already merged 135-selector history and original declared
-roots; it neither recomposes 135 captures nor discovers areas through story play.
-The new audited recoverable build contains 85,314 emitted / 85,184 observed /
-2,619 declared identities, 130 declared-only. Full PC/all-MPR/physical/original-byte
-sets and original media, boot, runtime and limits must match the prepared union.
-Current-binary execution witnesses 83,231 full source identities, with 2,083
-compiled identities unexercised and 525 interpreted identities at selector 135.
-Require full emitted catalogue membership for every native witness; comparing
-only counts cannot reject a foreign PC/MPR/physical/source-byte variant.
-Read the producing SDK's nested recovery receipt and verify its seals; never
-flatten it to satisfy another reader or certify an old unreceipted binary.
+Re-emission reuses the merged selector history and original declared roots,
+then adds all 525 retained area-135 frontier identities together. It neither
+recomposes every capture nor discovers areas through story play. The audited
+recoverable build contains 85,839 emitted / 85,709 observed / 2,619 declared
+identities, 130 declared-only. Preserve full PC/all-MPR/physical/original-byte
+sets and exact media, boot, runtime, limits and producer source closure.
+Current-binary captures witness 71,679 native identities; 14,160 emitted
+identities remain unexercised. Fresh cold and selected verification windows
+contain zero interpreted source identities. Every native witness must belong
+to the exact emitted catalogue; cardinality alone cannot authenticate a variant.
 
-One fresh cold reconstruction reaches 224,324 with 6,872,766,466 native /
-zero interpreted instructions and zero guards, preserving the retained exact
-source counts. New tests restore only this package's own checkpoints. The
-full 136-selector native/reference matrix passes. Selectors 0..134 execute
-2,256,852,676 native / zero interpreted instructions / zero guards. Selector 135
-retains 726,584 interpreted instructions and guards, with 24,381,630 native
-instructions. Full RAM/RGB/digital PCM and exact source counts agree; full
-CORE/HOST equality is withheld for that guard frontier. Current owning-package
-repeat/reference and process-muted real-device PCM checks also pass. Sixty cases
-complete 600 exercise frames; 16 stop on death and 60 leave the selected room.
-Keep these 76 incomplete exercises distinct from the 135 native-qualified windows.
-Native identity coverage does not imply a full room or boss-phase exercise.
+One fresh cold reconstruction reaches frame 224,324 with 6,872,766,466 native /
+zero interpreted instructions / zero guards. Tests restore only this package's
+own checkpoints. Fresh room qualification covers area 135 native/repeat/reference
+and native/reference regressions 17/74. Area135 retires 25,108,214 entirely native
+instructions, including all 525 former interpreted identities at their exact
+original full-key counts, promoting 726,584 retirements. Area 17 completes its
+600-frame exercise; area 74 leaves its selected room early. Neither native
+identity coverage nor these windows establish complete rooms or boss phases.
 
-Use the actual new cold pre-boss checkpoint at 223,924 for direct 120-frame
-native/repeat/reference forks and 600-frame paced audio checks. Do not substitute
-the active boss endpoint or add a seed advance: those change the verified window.
-The failed endpoint-based auxiliary attempt remains failed. A later parent-only
-comparison error is checked by a separate sealed closed-artifact comparer; all
-five actual role runs remain unchanged and no guests are replayed. Native/repeat
-checkpoint bytes must match exactly; native/reference full CORE/HOST comparison
-normalizes only four execution-tier counters and keeps guards strict. All hosts
-stay hidden; discovery uses unthrottled presentation muting. Paced tests open the
-real device while independently muting only the owned process audio session,
-with readback before advancing. No master-volume change or audible test is needed.
+**Historical B065 scope:** its separate 62c706c package qualified the full 136
+matrix, with135 selector windows native/guard-zero and a 525-identity frontier
+at area 135. Its 83,231 native witnesses and 2,083 unexercised identities remain
+measurements of that older binary. The current targeted batch does not replay
+or relabel that full matrix. Its area 135 frontier is superseded only by the
+fresh exact-recipe proof described above. Earlier failed B065 auxiliary parents
+and their separate successful closed-artifact comparer retain their own status.
+
+Use the new cold package's safe pre-boss checkpoint at 223,924 for direct
+120-frame native/repeat/reference forks and 600-frame paced audio checks.
+Do not substitute the active boss endpoint or add a seed advance. Native/repeat
+checkpoint bytes match exactly; full native/reference CORE/HOST comparisons
+normalize only four tier counters and keep guards strict. Both current paced
+roles generate 442,281 fresh PCM frames and accept at least 441,856 fresh nonzero
+frames, with zero active loss, exact queue conservation and 388-frame planned
+pause tails each. Tests remain hidden; discovery is unthrottled and muted.
+Paced tests open the real device while muting only the owned process audio
+session, with readback before advancing. No audible test is needed.
+
+Read the producing SDK's genuine nested recovery receipt and verify its seals;
+never flatten it or certify an old unreceipted binary. Keep original recovery
+roots and metadata available for supported future continuation admission.
 
 Typed checkpoint inspection/comparison, corrected frame-latched burst border
 color, immutable port-render layers and completed-frame presentation effects are
@@ -227,17 +252,18 @@ validate original-game save format or implement player persistence.
 Historical cache-producer
 [additive checkpoint continuation](https://github.com/rages4calm/pcenginerecomp/blob/2143123c0b9fa9fec064c55dad14973dfc6eca5b/docs/CHECKPOINT_CONTINUATIONS.md)
 proofs remain valid in their original identical-SDK/compiler/machine context.
-[Toolkit issue 60](https://github.com/rages4calm/pcenginerecomp/issues/60) is fixed
-upstream by 98a5e83d20d41a56676ca8d932417f7b05971f75. Its source SHA256 is
-`ff311c45185aebcf4ca009a93d712e6c442c3daa92c60e6e7f275697e4566c5e`
-(138 files, ABI29). This is an available qualified toolkit handoff, not adoption
-or Ys III execution evidence. Keep the current 62c706c discovery/milestone pin
-frozen. Adopting 98a5e83 requires a newly prepared baseline and expanded package
-on that same pin, followed by one new cold reconstruction. A newer controller
-cannot admit existing 2143123/62c706c packages. The current migration continues
-to avoid the older reader: one fresh package, one cold baseline,
-then owning-package restores. SDK, lowering, compiler or machine/media changes
-require a new baseline; equal module memberships alone never authorize transfer.
+The selected 53bbeef SDK includes the
+[issue 60 recovery-reader fix](https://github.com/rages4calm/pcenginerecomp/issues/60)
+and the newer authenticated indirect-vector analyzer. Adoption used one newly
+prepared expanded package, one fresh cold baseline and ordinary same-package
+restores. Runtime/CMake bytes and checkpoint encoding match the preceding
+62c706c SDK, but the exact SDK identity differs: older checkpoints remain with
+their original packages. A newer controller alone cannot authorize their
+transfer. Future additive builds can use the documented recovery producer and
+continuation API under this identical frozen SDK/compiler/machine contract.
+SDK, lowering, compiler or machine/media changes require a new baseline;
+equal module memberships alone never authorize transfer. The optional formatted
+persistent-session seed does not change the selected immutable BRAM input.
 
 The 136 decoded selectors now have a verified original-loader warp recipe.
 Each native/reference case uses a fresh process and owning-package checkpoint;
@@ -249,7 +275,7 @@ merge coherent discoveries once and qualify at a milestone. Preserve isolated
 exercise outcomes and stop-on-death limits separately from native identity counts.
 
 Keep the vanilla coverage lineage adapter-free. The optional
-[title-adapter API](https://github.com/rages4calm/pcenginerecomp/blob/2143123c0b9fa9fec064c55dad14973dfc6eca5b/docs/TITLE_ADAPTERS.md)
+[title-adapter API](https://github.com/rages4calm/pcenginerecomp/blob/53bbeefc5a2d99076c30171cd2868404b42e5ce6/docs/TITLE_ADAPTERS.md)
 supports separate enhancement builds with exact source sites and initial launch
 settings. Adapter-bearing packages, including compiled-pristine adapters, cannot
 use cross-package continuation in this version. Enhanced HOSTv2 binds settings
