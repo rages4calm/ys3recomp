@@ -155,11 +155,11 @@ class ManifestTests(unittest.TestCase):
     def test_published_identity_and_inputs(self):
         manifest = json.loads((ROOT / "toolchain.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["tool"]["runtime_abi"], 29)
-        self.assertEqual(manifest["tool"]["revision"], "9b8c311eda8c539c2d37706fdd1d934aaf2b445f")
+        self.assertEqual(manifest["tool"]["revision"], "31a69682345face7495862c90ce9387833027231")
         self.assertEqual(manifest["tool"]["source_sha256"],
-                         "2d194ccfd27e23d61e24ac7c8843283c7c66522cfb80a8c5f21fb775bc0004d1")
-        self.assertEqual(manifest["tool"]["source_files"], 142)
-        self.assertEqual(manifest["tool"]["checkout"], ".deps/pcenginerecomp-current70")
+                         "f4da9deb88950384df409057a036ef73c6dad5a1dd21c3b3aa4fdfbc26a3e283")
+        self.assertEqual(manifest["tool"]["source_files"], 144)
+        self.assertEqual(manifest["tool"]["checkout"], ".deps/pcenginerecomp-current71")
         for item in manifest["inputs"].values():
             self.assertRegex(item["sha256"], r"^[0-9a-f]{64}$")
             self.assertEqual(item["access"], "read-only")
@@ -198,12 +198,26 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(current["original_discovery_family"]["remaining_candidates"], 0)
         self.assertEqual(manifest["native_expansion69"]["emitted"], 87830)
 
+    def test_new_transition_expansion_keeps_discovery_separate(self):
+        manifest = json.loads((ROOT / "toolchain.json").read_text(encoding="utf-8"))
+        current = manifest["native_expansion71"]
+        self.assertEqual(manifest["native_expansion70"]["emitted"], 87842)
+        self.assertEqual(current["added_original_identities"], 311)
+        self.assertEqual(current["history_transport"]["inherited_inputs"], 268)
+        self.assertEqual(current["history_transport"]["inputs"], 273)
+        self.assertEqual(current["discovery"]["cases"], 24)
+        self.assertEqual(current["discovery"]["interpreted_steps"], 40039)
+        self.assertFalse(current["discovery"]["native_qualified"])
+        self.assertFalse(current["discovery"]["old_cheap_work_is_fresh_milestone_work"])
+        self.assertFalse(current["advisory_tools"]["code_admission"])
+        self.assertEqual(current["selectors"], [43, 84, 102, 115, 124])
+
     def test_current_short_baseline_keeps_campaign_historical(self):
         manifest = json.loads((ROOT / "toolchain.json").read_text(encoding="utf-8"))
-        current = manifest["native_expansion70"]
+        current = manifest["native_expansion71"]
         self.assertEqual(current["revision"], manifest["tool"]["revision"])
         self.assertEqual(current["source_sha256"], manifest["tool"]["source_sha256"])
-        self.assertEqual(current["emitted"], 87830 + current["added_original_identities"])
+        self.assertEqual(current["emitted"], 87842 + current["added_original_identities"])
         self.assertGreater(current["added_original_identities"], 0)
         self.assertEqual(current["original_discovery_identities"], current["added_original_identities"])
         self.assertEqual(current["new_original_identities_unexercised"], 0)

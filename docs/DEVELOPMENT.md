@@ -195,46 +195,46 @@ and natural story progression remain separate evidence classes.
 
 ## Current discovery boundary
 
-The selected SDK is `9b8c311eda8c539c2d37706fdd1d934aaf2b445f`, ABI29, 142 production files,
-SHA256 `2d194ccfd27e23d61e24ac7c8843283c7c66522cfb80a8c5f21fb775bc0004d1` in
-`.deps/pcenginerecomp-current70`. Play selects 87,842 compiled identities.
-Keep this tested pin fixed through coherent discovery batches.
+The selected SDK is `31a69682345face7495862c90ce9387833027231`, ABI29, 144 production files,
+SHA256 `f4da9deb88950384df409057a036ef73c6dad5a1dd21c3b3aa4fdfbc26a3e283` in
+`.deps/pcenginerecomp-current71`. Play selects 88,153 compiled identities.
+Keep the pin fixed through coherent discovery batches; adopt tested updates at
+milestones rather than resetting after every small room.
 
-The twelve retained gaps are closed by 12 bounded own-checkpoint native/repeat/
-reference windows (0, 8, 12, 21, 50, 60, 68, 69, 83, 88, 119, 134). All twelve additions are freshly native;
-48,372 identities are witnessed and 39,470 remain unexercised in this milestone.
-Full source retirement maps, RAM/RGB, digital PCM and whole CORE/HOST agree,
-projecting only four tier counters. Native/repeat checkpoint bytes match.
-A new 22,570-frame literal-control opening starts from authentic reset; all
-restores use owning-package state. Historical campaign/story stays original-bound.
+Five retained low-HP/transition captures close 311 new identities. The new
+22,570-frame authentic-reset baseline and five native/repeat/reference recipes
+use owning-package checkpoints only. Full source maps, RAM/RGB, digital PCM and
+complete CORE/HOST agree under the four-tier-counter policy; repeat checkpoint
+bytes match. Fresh milestone witnesses total 45,660; 42,493 emitted identities remain
+unexercised. Historical story/campaign evidence stays bound to its own package.
 
-History version 3 is explicitly selected. It retains all 256 inherited raw
-captures and stages, adds 12 originals and admits 268 inputs. Obtain the bound
-from `history.history_limits(3)['input_limit']` (4,096); legacy `MAX_INPUTS` is
-still 256 and feedback defaults to version 2. Never prune the original ledger,
-flatten recovery receipts or rebind an older-SDK checkpoint.
+History version 3 retains 268 inherited original captures and selection stages;
+five new originals bring the ledger to 273. Use
+`history.history_limits(3)['input_limit']` (4,096), not legacy `MAX_INPUTS` (256).
+Never prune raw provenance, flatten recovery receipts or rebind older-SDK states.
 
-Use the new coverage interchange and dark viewer for source analysis. An atlas
-must retain every full identity, explicit physical-base mapping and fetch-byte
-validation; mismatches remain unmapped. JSON/PNG transport and residual hints
-are advisory, not declarations, checkpoint authority or execution witnesses.
-Resumable exploration may help future sweeps; incomplete attempts remain
-incomplete and never become campaign proof.
+Use fast fresh-process sweeps with bounded seeded input, living-only HP assists,
+low-HP/death windows and verified multi-room transitions. Journal expected-byte
+writes and reject code or mirrored-code overlap. Keep cheap fallback counts
+separate; batch missing keys into one expansion and qualify at milestones.
+Prioritize untested flags and combat phases over repeating already closed rooms.
+An assisted endpoint or selector change is not campaign or boss completion.
 
-Keep original-loader discovery cheap, hidden and unthrottled, using verified
-expected-byte assists disjoint from code and every mirror. Batch genuine gaps
-into one build and qualify at milestones; avoid campaign replays and full proof
-after each small room. Worker-local verified-input epochs reuse admitted data,
-but each fresh process still calls supported `prepare_launch`. Read the already
-verified artifact projection for conservative assist protection instead of
-rederiving history solely to compute protected addresses.
+Latest `coverage-compose` preserves up to 32 original same-source atlas layers;
+retain original hashes/counts/mappings and unmapped full contexts. Composition
+and residual advice remain advisory. Static atlas mapping supports individual
+HuCard/sandbox sources, not CD-sector or multi-source overlays; never project
+compressed disc offsets into guest RAM. Input explorer `TCPRunner` still
+requires a headless package. Existing hidden desktop sweep controllers remain
+supported; do not bypass that headless check or build a duplicate retail package
+only to try an advisory feature.
 
-Keep separate paced audio checks hidden and PID-muted before any advance.
-Require exact queue conservation, fresh nonzero device acceptance and explicit
-planned pause tails. Listening and hardware parity remain separate.
-Keep current runnable files, one compact prior package, required source ancestry
-and per-file archived proof. Restore only exact needed files; release temporary
-replay inputs after use. Historical raw retirement is recorded honestly.
+Discovery runs hidden/unthrottled with guest PCM intact. Separate paced audio
+runs hidden and PID-muted before any advance; verify queue conservation and
+fresh nonzero acceptance. Listening and hardware parity remain separate.
+Keep the current build runnable, one compact prior package and required source
+ancestry; archive closed proof with per-file hashes, restore only needed files
+and release temporary replay inputs. Do not relocate obsolete data elsewhere.
 
 Position edits synchronize both persistent and temporary actor copies using
 reviewed source mappings, expected full RAM, ordered CAS, field readback and
@@ -255,7 +255,7 @@ validate original-game save format or implement player persistence.
 Historical cache-producer
 [additive checkpoint continuation](https://github.com/rages4calm/pcenginerecomp/blob/2143123c0b9fa9fec064c55dad14973dfc6eca5b/docs/CHECKPOINT_CONTINUATIONS.md)
 proofs remain valid in their original identical-SDK/compiler/machine context.
-The selected 9b8c311 SDK includes the
+The selected 31a6968 SDK includes the
 [issue 60 recovery-reader fix](https://github.com/rages4calm/pcenginerecomp/issues/60)
 and the newer authenticated indirect-vector analyzer. Adoption used one newly
 prepared expanded package, one fresh cold baseline and ordinary same-package
@@ -278,7 +278,7 @@ merge coherent discoveries once and qualify at a milestone. Preserve isolated
 exercise outcomes and stop-on-death limits separately from native identity counts.
 
 Keep the vanilla coverage lineage adapter-free. The optional
-[title-adapter API](https://github.com/rages4calm/pcenginerecomp/blob/9b8c311eda8c539c2d37706fdd1d934aaf2b445f/docs/TITLE_ADAPTERS.md)
+[title-adapter API](https://github.com/rages4calm/pcenginerecomp/blob/31a69682345face7495862c90ce9387833027231/docs/TITLE_ADAPTERS.md)
 supports separate enhancement builds with exact source sites and initial launch
 settings. Adapter-bearing packages, including compiled-pristine adapters, cannot
 use cross-package continuation in this version. Enhanced HOSTv2 binds settings
