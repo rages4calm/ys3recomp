@@ -86,7 +86,7 @@ and audited additive checkpoint continuation. It also supplies optional title
 adapters and operation-local verified-input reuse; game enhancements still need
 consumer implementation. Shared CPU/device semantics and generation remain upstream; this project
 owns game configuration, coverage and verification. The previous qualified
-ABI29 build remains available as the prior runnable package.
+ABI29 package is retained compactly for explicit rollback restoration.
 
 ## Audio and checkpoints
 
@@ -139,9 +139,11 @@ See [status](docs/STATUS.md), [development](docs/DEVELOPMENT.md) and
 Owner inputs remain read-only. **Clean Old Build Files.cmd** removes unbound
 compiler intermediates with visible progress and a private receipt; use
 `--no-pause --preview` to review without deleting. This command handles compiler
-files; it does not retire historical test runs. The current and one prior
-qualified build remain ready to use. Required closed verification records are
-compressed inside `.local/evidence-history`, with per-file hashes and an index.
+files; it does not retire historical test runs. The current qualified build stays
+ready to use; at most one prior package is retained compactly. Selected closed
+verification records and replay inputs are compressed with per-file hashes and
+an index. Temporary restored inputs are released after use. Obsolete raw test
+runs are retired while preserving summaries; they are no longer full raw proofs.
 Obsolete build copies are deleted rather than moved elsewhere on the drive.
 GitHub contains authored source and cannot restore excluded private artifacts.
 

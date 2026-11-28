@@ -26,13 +26,16 @@ needs a separate implementation and test.
 Do not use a per-batch storage quota, budget scanner or accounting workflow.
 Reuse immutable inputs/dependencies, preserve qualified evidence, retain
 replayable receipts and stop owned processes. Do not delete unrelated files.
-Keep the current and one prior qualified runnable build, required source ancestry
-and the latest separate toolkit fixture. Store their closed raw evidence under
-`.local/evidence-history` with verified per-file hashes instead of loose copies;
-older unreferenced build/run data may be retired, retaining historical summaries.
-Never relocate obsolete files to the Desktop or another project/folder. Use
-`scripts/private_evidence.py` to verify archived proof without expanding it, or
-restore only explicitly needed files. Do not unpack an entire history archive.
+Keep the current qualified build runnable. Keep at most one prior package,
+compacted for explicit restoration when useful, rather than loose duplicate
+builds. Retain required source ancestry and compact selected verification data;
+retire obsolete raw runs and fixture outputs, retaining historical summaries.
+Store retained closed evidence under `.local/evidence-history` with verified
+per-file hashes. Record raw-proof retirement honestly. Never relocate obsolete
+files to the Desktop or another project/folder. Use the matching evidence reader
+recorded in the active handoff to verify without expanding whole archives.
+Restore only explicitly needed files and release temporary replay inputs after
+use, preserving current live checkpoints and original files.
 
 Use TCP guest controls/captures for bounded verification. Keep built, executed,
 rendered, independent-reference and native-qualified evidence separate. Report

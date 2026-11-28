@@ -1,5 +1,21 @@
 # Consumer status - 28 November 2026
 
+## 28 November - Owner-requested storage cleanup
+
+The checkout was reduced from **23.75 GiB to 0.93 GiB**. Duplicate preparation
+outputs, unused SDK copies, obsolete builds and old raw runs were removed in
+place. The current runnable package and live sweep/audio checkpoints remain;
+one prior package, selected proof and replay inputs are compacted with verified
+per-file hashes. All 1,920 current qualification files still verify, and Play
+passes readiness without opening the game. The current producer, source files
+and audited build-directory identity are unchanged.
+
+Historical summaries remain, but retired raw runs and the old full-cold layout
+probe are no longer reproducible fixtures. Current checkpoint sweeps use the
+toolkit's supported typed inspection rather than that historical decoder.
+Temporary restored replay inputs are released after use. Nothing was relocated
+outside the project, and owner media and saves were untouched.
+
 ## 28 November - Area 135 frontier closed and Play updated
 
 Play selects the newly qualified ABI29
