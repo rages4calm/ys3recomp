@@ -1,5 +1,71 @@
 # Consumer status - 28 November 2026
 
+## 28 November - Fast five-room native expansion
+
+Play selects the new same-SDK additive build: **86,229 emitted / 86,099 observed /
+2,619 declared**, preserving every prior compiled identity and adding **390**
+genuine original-source identities. All **66,903** prior interpreted retirements
+are promoted at the exact full PC/all-MPR/physical/byte keys and counts.
+
+Five isolated native/repeat/reference recipes pass through TCP:
+
+| Selector | Native instructions | Interpreted / guards | Bounded outcome |
+| --- | ---: | ---: | --- |
+| 80 | 16,557,663 | 0 / 0 | Room transition after 360 frames |
+| 93 | 39,687,519 | 0 / 0 | Room transition after 1,120 frames |
+| 101 | 43,122,868 | 0 / 0 | Alive after 1,200 frames |
+| 109 | 42,458,727 | 0 / 0 | Alive after 1,200 frames |
+| 127 | 13,031,271 | 0 / 0 | Death at 90 frames, then 180-frame tail |
+
+Their primary native windows total **154,858,048 native / zero interpreted
+instructions / zero guards**. Full source retirement maps, WRAM, RGB, digital PCM
+and official complete CORE/HOST comparisons agree with independent reference;
+only four tier counters are projected. Native/repeat checkpoint bytes match.
+Original code stays disjoint from every journaled expected-byte assist and its
+WRAM aliases. The original loader, stationary combat prefix and ten-frame
+living-only HP checks expose tails missed by shorter tests; no resurrection or
+invulnerability is claimed.
+
+Audited recovery continuation admits the unchanged owning checkpoints at frames
+224,324 and 223,924 into the new package. Saving destination-owned checkpoints
+retires zero guest instructions and preserves full CORE/HOST, CPU and pending
+PCM. Actual qualification then uses ordinary owning-package restores. The
+imported 6,872,766,466/6,860,173,065 native counters remain imported; no cold
+route replay, full matrix replay, checkpoint rebinding or new story progress is
+claimed. The living Tigre Mine boss opening remains the progression checkpoint.
+
+Separate 600-frame paced native/reference runs each retire 18,728,072
+instructions, with zero native fallback/guards. They generate 442,281 PCM frames:
+26 imported pending + generated = 442,270 submitted + 37 final pending. Both
+real SDL sessions are muted before advance; fresh nonzero accepted lower bounds
+are 441,415 native and 441,856 reference. Active unexpected loss is zero; planned
+pause-tail clears are 829/388. Digital PCM and complete machine state match.
+Listening and hardware qualification remain separate.
+
+Fresh new-binary witnesses total **16,829**; **69,400** emitted identities remain
+unexercised in this narrower milestone. Prior cold/matrix evidence remains under
+its original package, not projected as fresh new-binary execution.
+
+Discovery took 190.53 seconds. One build's preparation took 426.17 seconds and
+compilation 187.87 seconds. Same-SDK admission still repeats full module lowering;
+that measured scaling gap was reported upstream and confirmed from source.
+No toolkit fork or mid-batch pin change was made.
+
+Available consumer tests pass: 584 executed, 47 explicitly skipped historical
+SDK/platform integrations, zero failures/errors (631 total). Precise fixture
+availability guards replace missing-directory errors without retargeting old
+ABI tests. New discovery, continuation, qualification and storage policy tests
+also pass. Historical fixtures are not claimed as freshly executed.
+
+After qualification, selected evidence and the previous package were compacted
+with per-file readback. The checkout is about **887 MB (0.83 GiB)**, with current
+source/build and live checkpoints ready to use. B066 is the single compact prior
+package; the older SDK/runtime backup was retired. Before/after current-package,
+ordinary-restore, recovery and Play checks pass with identical operational file
+hashes and original build-root identity. All 833 current and 1,920 prior proof
+bindings still verify without expanding the archives. Nothing was moved outside
+the project; original media and saves were untouched.
+
 ## 28 November - Owner-requested storage cleanup
 
 The checkout was reduced from **23.75 GiB to 0.93 GiB**. Duplicate preparation

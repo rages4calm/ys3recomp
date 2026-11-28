@@ -7,7 +7,7 @@
     "source_files": 138,
     "checkout": ".deps/pcenginerecomp-current66",
     "runtime_abi": 29,
-    "source_policy": "Exact clean ABI29 source. Fresh audited recoverable area135 expansion, same-package cold, targeted17/74/135 native/reference, area135repeat and process-muted paced audio pass. Play selects this package; prior62c706c remains runnable. All525 prior frontier identities retire native at exact original counts. Current-binary fresh witnesses71679;14160emitted identities unexercised. B065 full136 matrix is separate historical evidence, not replayed on this binary. No old checkpoint import, cross-package continuation, full campaign, listening or hardware qualification."
+    "source_policy": "Exact clean frozen ABI29 SDK. Qualified same-SDK B067 additive390-identity expansion; owning checkpoint transfers at zero fresh instructions, targeted80/93/101/109/127 native/repeat/reference and muted paced audio pass. Play selects B067. Imported B066 prefix remains historical, not fresh native work. No cold replay, fullmatrix, checkpoint rebinding, new story progress, listening or hardware claim."
   },
   "progression_label_correction": {
     "date": "2026-11-02",
@@ -5580,5 +5580,56 @@
     "new_same_package_cold_baseline_completed": true,
     "issue60": "closed-fixed-adopted",
     "scope": "Latest tested reviewed SDK adopted and current Play package qualified. Optional indirect-vector analysis and explicit persistent-session seeds are available; consumer BRAM input stays unchanged. Shared authored tests do not establish retail campaign, listening or hardware qualification."
+  },
+  "native_expansion67": {
+    "date": "2026-11-28",
+    "status": "qualified-and-selected",
+    "SDK_unchanged": true,
+    "emitted": 86229,
+    "observed": 86099,
+    "declared": 2619,
+    "declared_only": 130,
+    "new_native_identities": 390,
+    "promoted_interpreted_retirements": 66903,
+    "selectors": [
+      80,
+      93,
+      101,
+      109,
+      127
+    ],
+    "fresh_primary_native_steps": 154858048,
+    "fresh_primary_interpreted_steps": 0,
+    "fresh_primary_guard_misses": 0,
+    "fresh_native_witnesses": 16829,
+    "compiled_unexercised": 69400,
+    "checkpoint_continuation": true,
+    "destination_own_checkpoints": true,
+    "materialization_guest_instructions": 0,
+    "full_cold": false,
+    "full136_matrix": false,
+    "story_progression": false,
+    "assisted": true,
+    "qualification_sha256": "92d43b49f0a9a0b8d7a42918556e92d26a5279b72c5eeef3c5a13a84ce028355",
+    "paced_audio": {
+      "frames": 600,
+      "native_steps_each": 18728072,
+      "generated_PCM_frames_each": 442281,
+      "pending_before": 26,
+      "pending_after": 37,
+      "submitted_each": 442270,
+      "fresh_nonzero_accepted_lower_bounds": [
+        441415,
+        441856
+      ],
+      "planned_pause_tails": [
+        829,
+        388
+      ],
+      "active_unexpected_loss": 0,
+      "hidden": true,
+      "process_muted": true,
+      "hardware_or_listening_qualified": false
+    }
   }
 }

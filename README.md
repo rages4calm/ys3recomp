@@ -8,36 +8,37 @@ The opening fight, fire and blue projectiles are captured; Adol is alive with
 Power Ring, Crystal, Tablet and Plate Mail remain held; Plate Mail and Power Ring
 are equipped.
 
-Play now uses the qualified ABI29
+Play now uses the qualified **86,229-identity** build on the frozen ABI29
 [`53bbeef`](https://github.com/rages4calm/pcenginerecomp/commit/53bbeefc5a2d99076c30171cd2868404b42e5ce6)
-build. **Area 135's 525 observed native gaps are closed**: its bounded
-native/repeat/reference recipe retires **25,108,214 native / zero interpreted
-instructions / zero guards**, promoting 726,584 previously interpreted
-retirements at the exact original full source identities and counts.
+toolkit. A fast five-room sweep closes **390 new native gaps**, promoting all
+**66,903 previously interpreted retirements** at their exact original source
+identities and counts. The five native windows retire **154,858,048 native /
+zero interpreted instructions / zero guards**.
 
-One recoverable build adds all 525 identities together, yielding **85,839 emitted /
-85,709 observed / 2,619 declared**, with 130 declared-only. A fresh cold
-reconstruction reaches frame **224,324** with **6,872,766,466 native / zero
-interpreted instructions / zero guards**. Original media and the immutable
-BRAM seed remain unchanged; only this package's own checkpoints are restored.
+Fresh isolated native, repeat and independent-reference runs agree on complete
+RAM, endpoint RGB, digital PCM and CORE/HOST, with only four execution-tier
+counters normalized. Native/repeat checkpoint bytes match exactly. Verified
+room-loader and living-only HP assists extend two tests to 1,200 frames; two
+others reach room transitions, and the fifth exercises death. These are assisted
+coverage tests, not complete-room or campaign claims.
 
-Fresh independent native/reference regressions for selectors 17 and 74 pass,
-alongside area 135. Area 74 leaves its selected room before the full exercise;
-these bounded checks do not establish complete room or boss coverage. The prior
-136-selector matrix remains separate historical evidence from its original
-binary; it was not replayed for this batch.
+The expanded package continues the prior build's checkpoints through audited
+same-SDK admission, then creates its own checkpoints with **zero guest
+advancement** and exact imported-state equality. Subsequent tests use ordinary
+own-package restores. Imported progression stays historical; this batch does
+not replay the cold route or the full 136-selector matrix.
 
-The new binary freshly witnesses **71,679 native source identities**;
-**14,160 emitted identities remain unexercised**. All fresh witnesses are exact
-members of its compiled catalogue. No interpreted source identities appear in
-the new cold and selected verification windows; unseen variants retain fallback.
+Separate 600-frame paced native/reference audio checks pass from the safe
+pre-boss checkpoint. Each generates 442,281 fresh PCM frames, and the actual
+process-muted SDL device accepts at least **441,415 fresh nonzero frames**.
+No active overflow or unexpected clear occurs; planned stop-tail clears remain
+explicit. Listening and hardware parity remain unqualified.
 
-Separate 120-frame native/repeat/reference and 600-frame paced-audio checks pass
-from the safe pre-boss checkpoint. Full RAM, RGB, digital PCM and CORE/HOST agree
-with reference, normalizing only four tier counters; native/repeat checkpoint
-bytes match. Tests stay hidden and process-muted while actual SDL audio output
-accepts at least 441,856 fresh nonzero PCM frames per paced role. Listening and
-hardware parity remain unqualified. The previous qualified build is retained.
+The catalogue contains **86,229 emitted / 86,099 observed / 2,619 declared**
+identities, including 130 declared-only. This bounded milestone freshly witnesses
+**16,829 native identities** in the new binary; 69,400 emitted identities were not
+exercised here. The prior build's wider cold-route evidence remains separately
+bound and is not counted as fresh execution. Unseen variants retain fallback.
 
 Typed checkpoint diagnostics and upstream rendering helpers are available.
 Softness and persistence remain at zero; the original world view remains selected.

@@ -16,6 +16,16 @@ from scripts import qualify_reset_native as q
 TOOL_ROOT=Path(__file__).resolve().parents[1]/'.deps/pcenginerecomp-abi17'
 
 
+def require_legacy_tool():
+    if not (TOOL_ROOT/'pcerecomp/capture.py').is_file():
+        raise unittest.SkipTest('Optional frozen ABI17 SDK fixture unavailable; legacy integration not executed')
+
+
+def shared_capture_api():
+    require_legacy_tool()
+    return q.merge.load_capture_api(TOOL_ROOT)
+
+
 def pcm(ticks,desktop=False):
     frames=ticks*44100//21477273
     value={'enabled':True,'sample_rate':44100,'channels':2,'frames':frames,'psg_nonzero':0,
@@ -55,7 +65,7 @@ class ReceiptFixture:
         self.out=root/'replay';self.out.mkdir();cwd=self.out/'cwd';cwd.mkdir()
         self.capture=capture();self.capture['capacity']=65536
         self.capture_path=self.out/'observed-code.json';self.dump(self.capture_path,self.capture)
-        loader=q.merge.load_capture_api(TOOL_ROOT);emitter=importlib.import_module(loader.__package__+'.emitter')
+        loader=shared_capture_api();emitter=importlib.import_module(loader.__package__+'.emitter')
         module=root/'module';emitter.emit_capture(self.capture,module,q.sha256(self.capture_path),single_unit=True)
         assets={}
         for name in ('bios','toc','disc','libchdr'):
@@ -143,6 +153,7 @@ def capture(native=5,interpreted=3,physical=256):
 
 class ResetNativeProofTests(unittest.TestCase):
     def test_actual_shared_loader_conserves_each_execution_tier_and_total(self):
+        require_legacy_tool()
         with tempfile.TemporaryDirectory() as temporary:
             path=Path(temporary)/'capture.json';path.write_text(json.dumps(capture()))
             run={'native_steps':5,'interpreter_steps':3,'native_block_steps':0,'interpreter_block_steps':0,'guard_misses':3}
@@ -153,6 +164,7 @@ class ResetNativeProofTests(unittest.TestCase):
             with self.assertRaises(ValueError):q.load_capture(TOOL_ROOT,path,run,512,{})
 
     def test_actual_shared_loader_rejects_loss_relabel_capacity_and_mpr_mapping(self):
+        require_legacy_tool()
         mutations=(lambda c:c.update(runtime_abi=16),lambda c:c.update(dropped_instructions=1,retired_instructions=9),
                    lambda c:c['observations'][0]['physical'].__setitem__(0,257),lambda c:c['observations'][0]['mpr'].pop())
         with tempfile.TemporaryDirectory() as temporary:
@@ -317,7 +329,7 @@ class ResetNativeProofTests(unittest.TestCase):
     def test_actual_pinned_emission_rejects_guard_source_and_manifest_tamper(self):
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);profile=capture();path=root/'profile.json';ReceiptFixture.dump(path,profile)
-            loader=q.merge.load_capture_api(TOOL_ROOT);emitter=importlib.import_module(loader.__package__+'.emitter')
+            loader=shared_capture_api();emitter=importlib.import_module(loader.__package__+'.emitter')
             output=root/'module';manifest=emitter.emit_capture(profile,output,q.sha256(path),exclude_ranges=((1069880,6),),single_unit=True)
             info={'files':{'module_manifest':str(output/'module.json')}}
             patches=[{'frame':1,'physical':1069880,'expected':'ea'*6,'data':'80'*6},
@@ -343,7 +355,7 @@ class ResetNativeProofTests(unittest.TestCase):
                     'epoch':{'label':label,'window':{'start_frame':start,'end_frame':end},
                         'evidence':[{'path':str(receipt_path),'sha256':q.sha256(receipt_path)}]}})
             manifest_path=root/'manifest.json';ReceiptFixture.dump(manifest_path,manifest)
-            api=q.merge.load_capture_api(TOOL_ROOT);profile,summary=q.merge.merge_captures([old,baseline],17,api.validate_capture)
+            api=shared_capture_api();profile,summary=q.merge.merge_captures([old,baseline],17,api.validate_capture)
             ReceiptFixture.dump(new_path,profile);_,entries,bound=q.merge.read_manifest(manifest_path)
             identity={'revision':q.TOOL['revision'],'runtime_abi':17,'tracked_source_clean':True,
                 'shared_source_identity':{key:q.TOOL[key] for key in ('revision','source_sha256','source_files')}}

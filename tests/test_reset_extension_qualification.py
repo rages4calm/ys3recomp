@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from scripts import qualify_reset_extension as q,replay_reset as r,replay_reset_extension as driver
-from tests.test_reset_native import ReceiptFixture,state,capture
+from tests.test_reset_native import ReceiptFixture,state,capture,require_legacy_tool
 
 ROOT=Path(__file__).resolve().parents[1]
 TOOL=ROOT/'.deps/pcenginerecomp-abi17'
@@ -24,6 +24,7 @@ def observation(pc,native,interpreted,*,excluded=False,variant=0):
 
 
 def sources():
+    require_legacy_tool()
     prefix=raw([observation(256,q.PREFIX_NATIVE,0)])
     old=raw(copy.deepcopy(prefix['observations'])+[observation(21304,0,hits,excluded=True,variant=index)
         for index,hits in enumerate((245,245,245,246))])

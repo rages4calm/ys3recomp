@@ -17,6 +17,8 @@ TOOL_ROOT = Path(__file__).resolve().parents[1] / '.deps/pcenginerecomp-abi16'
 
 class Evidence:
     def __init__(self, root, extra_excluded=False):
+        if not (TOOL_ROOT / 'pcerecomp/capture.py').is_file():
+            raise unittest.SkipTest('Optional frozen ABI16 SDK fixture unavailable; legacy integration not executed')
         self.root, self.tool = root, TOOL_ROOT.resolve(strict=True)
         scaffold = Matrix16(root)
         template, raw_template = copy.deepcopy(scaffold.receipts[1]), copy.deepcopy(scaffold.runs[1])

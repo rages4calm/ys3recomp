@@ -84,6 +84,27 @@ interpreted work is never relabeled as fresh native execution. Preserve missing
 original per-key evidence explicitly, require exact fresh native/reference source
 counts and bind safe audio/repeat origins separately from encounter checkpoints.
 
+For an audited same-SDK extension, a paused continuation can save a new
+destination-owned checkpoint without advancing the guest. Verify complete typed
+CORE/HOST, CPU and pending-PCM equality, then prove ordinary restoration of that
+new checkpoint before using it for room sweeps. Continuation v1 refuses memory
+write overrides; ordinary owning-package restores support the verified data
+assists. Never rewrite the imported checkpoint's header or clear its counters.
+An authenticated byte-copy in a separate private checkpoint directory keeps
+new output out of the original qualification tree.
+
+Prioritize rooms whose earlier exercises died or exited quickly. The extended
+recipe can use a stationary combat prefix, ten-frame living-only HP checks and
+a bounded neutral death tail. Keep exact expected-byte journals and reject
+code/WRAM-mirror overlap. A refill cannot prevent an instant hazard and must not
+resurrect a dead player. Compare the identical recipe and original full source
+retirement counts against independent reference at the next milestone.
+
+Frozen SDK admission currently repeats full module re-emission, even inside a
+verified-input epoch. Parsed-project reuse does not cache that lowering proof.
+Batch additions and preserve successful owning checkpoints; do not monkeypatch
+the emitter or skip admission checks to reduce the cost.
+
 ## Story labels and checkpoint navigation
 
 The post-lodge cavern route previously labeled Alcaino is Tigre Mine. Named
