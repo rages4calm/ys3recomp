@@ -8,39 +8,37 @@ The opening fight, fire and blue projectiles are captured; Adol is alive with
 Power Ring, Crystal, Tablet and Plate Mail remain held; Plate Mail and Power Ring
 are equipped.
 
-Play uses the qualified **87,830-identity** build on frozen ABI29
-[`5c3fdc4`](https://github.com/rages4calm/pcenginerecomp/commit/5c3fdc440514456fc96d6b95632013aac84da4d4).
-One combined build adds **816 original source identities**, all freshly
-exercised natively. Exact original fallback-key retirement counts are promoted;
-no emitted addition is presented as executed merely because it compiled.
+Play uses the qualified **87,842-identity** build on frozen ABI29
+[`9b8c311`](https://github.com/rages4calm/pcenginerecomp/commit/9b8c311eda8c539c2d37706fdd1d934aaf2b445f).
+The remaining **12 original source identities** from the retained discovery
+captures are now compiled and freshly exercised natively. Together with the
+previous 816-key batch, this closes all 828 recorded candidates from that sweep.
+Unseen variants elsewhere retain fallback.
 
-Fast isolated loader sweeps cover **127 remaining selectors** for discovery.
-The milestone independently qualifies **20 selected assisted room windows**
-through TCP with native, repeat and reference processes. A new **22,570-frame
-authentic-reset opening** uses retained literal controls without memory assists
-or imported checkpoints and creates the package's own room/audio checkpoints.
+The toolkit migration adopts provenance-preserving **history version 3**.
+All 256 inherited original captures and their selection stages remain intact;
+12 new originals bring the ledger to 268 inputs, without rewriting raw bytes.
+One new **22,570-frame authentic-reset opening** creates owning checkpoints,
+then **12 selected assisted room windows** pass native/repeat/reference checks
+through TCP. No historical campaign replay is used for this discovery closure.
 
-Cold, loader, room and audio primary windows total **1,117,989,973 fresh native /
-zero interpreted instructions / zero guards**. Full source maps, RAM, RGB,
-digital PCM and complete CORE/HOST agree with reference, normalizing only four
-execution-tier counters. Native/repeat checkpoint bytes match.
+Cold, loader, room and audio primary windows total **913,147,891 fresh native /
+zero interpreted instructions / zero guards**. Full source retirement maps,
+RAM/RGB, digital PCM and complete CORE/HOST agree with reference, projecting
+only four execution-tier counters. Native/repeat checkpoint bytes match.
+Fresh captures witness **48,372 identities**; **39,470 emitted identities**
+remain unexercised in this milestone. Historical Tigre Mine story progress stays
+at the living boss opening recorded above.
 
-Fresh captures witness **52,633 native identities**;
-**35,197 emitted identities** remain unexercised outside these windows.
-Historical Tigre Mine story progress stays at the living boss opening recorded
-above. No new boss defeat, reward, campaign replay or full 136-room native
-qualification is claimed. Unseen variants retain fallback.
+Separate 600-frame paced native/reference audio checks remain hidden and
+process-muted. SDL delivery accepts at least **441,441 fresh nonzero PCM
+frames** per role with exact queue accounting and no observed unexpected active
+loss. Listening and hardware equivalence remain unqualified.
 
-Separate 600-frame paced native/reference audio checks stay hidden and
-process-muted. Actual SDL delivery accepts at least **441,854 fresh nonzero
-PCM frames** per role, with exact queue accounting and no observed active
-unexpected loss. Planned pause-tail clears remain explicit. Listening and
-hardware parity remain unqualified.
-
-Discovery found 828 missing source identities across 36 rooms; this batch closes
-816. The remaining 12 have retained captures ready for the next batch. The
-reviewed upstream [history-version-3 fix](https://github.com/rages4calm/pcenginerecomp/pull/66)
-raises the input limit to 4,096; its consumer migration is next.
+The updated toolkit also supplies full-identity coverage interchange, a dark
+coverage viewer and resumable bounded input exploration. A byte-checked atlas
+JSON/PNG roundtrip and viewer generation were exercised as advisory tooling;
+these exports do not authorize code admission or prove gameplay execution.
 
 Typed checkpoint diagnostics and upstream rendering helpers are available.
 Softness and persistence remain at zero; the original world view remains selected.
@@ -83,7 +81,7 @@ Keyboard controls remain available for pause, fullscreen and exit. The shared
 host's virtual-device checks cover mapping, hot-plugging and input release;
 physical-controller verification is separate.
 
-The build [ABI29 toolkit](https://github.com/rages4calm/pcenginerecomp/commit/5c3fdc440514456fc96d6b95632013aac84da4d4)
+The build [ABI29 toolkit](https://github.com/rages4calm/pcenginerecomp/commit/9b8c311eda8c539c2d37706fdd1d934aaf2b445f)
 provides mixed live-overlay and history preparation, feedback, shared emission
 and audited additive checkpoint continuation. It also supplies optional title
 adapters and operation-local verified-input reuse; game enhancements still need
@@ -116,8 +114,8 @@ profile is not selected. Default synthesized Q remains in use for this disc.
 Requires Python 3.11+, CMake 3.20+, a C++20 compiler, Ninja and Git.
 
 ```sh
-git clone -c core.autocrlf=false https://github.com/rages4calm/pcenginerecomp .deps/pcenginerecomp-current69
-git -C .deps/pcenginerecomp-current69 checkout --detach 5c3fdc440514456fc96d6b95632013aac84da4d4
+git clone -c core.autocrlf=false https://github.com/rages4calm/pcenginerecomp .deps/pcenginerecomp-current70
+git -C .deps/pcenginerecomp-current70 checkout --detach 9b8c311eda8c539c2d37706fdd1d934aaf2b445f
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++
 cmake --build build --parallel 4
 ctest --test-dir build --output-on-failure

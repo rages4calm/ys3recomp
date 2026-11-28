@@ -155,11 +155,11 @@ class ManifestTests(unittest.TestCase):
     def test_published_identity_and_inputs(self):
         manifest = json.loads((ROOT / "toolchain.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["tool"]["runtime_abi"], 29)
-        self.assertEqual(manifest["tool"]["revision"], "5c3fdc440514456fc96d6b95632013aac84da4d4")
+        self.assertEqual(manifest["tool"]["revision"], "9b8c311eda8c539c2d37706fdd1d934aaf2b445f")
         self.assertEqual(manifest["tool"]["source_sha256"],
-                         "02581d8f816f4adce41e6a5362b92b3229a9d92d74ba8e9aff23aabe77453d01")
-        self.assertEqual(manifest["tool"]["source_files"], 138)
-        self.assertEqual(manifest["tool"]["checkout"], ".deps/pcenginerecomp-current69")
+                         "2d194ccfd27e23d61e24ac7c8843283c7c66522cfb80a8c5f21fb775bc0004d1")
+        self.assertEqual(manifest["tool"]["source_files"], 142)
+        self.assertEqual(manifest["tool"]["checkout"], ".deps/pcenginerecomp-current70")
         for item in manifest["inputs"].values():
             self.assertRegex(item["sha256"], r"^[0-9a-f]{64}$")
             self.assertEqual(item["access"], "read-only")
@@ -185,22 +185,25 @@ class ManifestTests(unittest.TestCase):
         self.assertTrue(manifest["available_upstream_review"]["consumer_adopted"])
 
 
-    def test_history3_review_does_not_rebind_selected_runtime(self):
+    def test_history3_adoption_preserves_original_ledger(self):
         manifest = json.loads((ROOT / "toolchain.json").read_text(encoding="utf-8"))
-        pending = manifest["pending_upstream_history3"]
-        self.assertNotEqual(pending["revision"], manifest["tool"]["revision"])
-        self.assertFalse(pending["consumer_adopted"])
-        self.assertEqual(pending["history_version"], 3)
-        self.assertEqual(pending["history_input_limit"], 4096)
-        self.assertTrue(pending["new_owning_baseline_required"])
-        self.assertFalse(pending["old_checkpoint_import_authorized"])
+        current = manifest["native_expansion70"]
+        history = current["history_transport"]
+        self.assertEqual(history["history_version"], 3)
+        self.assertEqual(history["inherited_inputs"], 256)
+        self.assertEqual(history["inputs"], history["inherited_inputs"] + history["new_inputs"])
+        self.assertTrue(history["all_originals_retained"])
+        self.assertTrue(history["inherited_stages_preserved"])
+        self.assertFalse(history["original_raw_bytes_rewritten"])
+        self.assertEqual(current["original_discovery_family"]["remaining_candidates"], 0)
+        self.assertEqual(manifest["native_expansion69"]["emitted"], 87830)
 
     def test_current_short_baseline_keeps_campaign_historical(self):
         manifest = json.loads((ROOT / "toolchain.json").read_text(encoding="utf-8"))
-        current = manifest["native_expansion69"]
+        current = manifest["native_expansion70"]
         self.assertEqual(current["revision"], manifest["tool"]["revision"])
         self.assertEqual(current["source_sha256"], manifest["tool"]["source_sha256"])
-        self.assertEqual(current["emitted"], 87014 + current["added_original_identities"])
+        self.assertEqual(current["emitted"], 87830 + current["added_original_identities"])
         self.assertGreater(current["added_original_identities"], 0)
         self.assertEqual(current["original_discovery_identities"], current["added_original_identities"])
         self.assertEqual(current["new_original_identities_unexercised"], 0)

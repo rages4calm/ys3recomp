@@ -2,12 +2,12 @@
   "schema": 1,
   "tool": {
     "repository": "https://github.com/rages4calm/pcenginerecomp",
-    "revision": "5c3fdc440514456fc96d6b95632013aac84da4d4",
-    "source_sha256": "02581d8f816f4adce41e6a5362b92b3229a9d92d74ba8e9aff23aabe77453d01",
-    "source_files": 138,
-    "checkout": ".deps/pcenginerecomp-current69",
+    "revision": "9b8c311eda8c539c2d37706fdd1d934aaf2b445f",
+    "source_sha256": "2d194ccfd27e23d61e24ac7c8843283c7c66522cfb80a8c5f21fb775bc0004d1",
+    "source_files": 142,
+    "checkout": ".deps/pcenginerecomp-current70",
     "runtime_abi": 29,
-    "source_policy": "Frozen ABI29 SDK; new authentic22570-frame own cold baseline, 20 assisted room native/repeat/reference windows and hidden process-muted paced SDL pass. 816 genuine additions all freshly native; historical campaign/story remain original-bound. No cross-SDK state import, whole-game/fullmatrix, listening or hardware claim."
+    "source_policy": "Frozen ABI29 SDK with explicit provenance-preserving history3; retained twelve gaps closed, new authentic22570-frame owning baseline, 12 assisted native/repeat/reference room windows and hidden PID-muted paced SDL pass. Historical campaign remains original-bound; coverage tooling is advisory."
   },
   "progression_label_correction": {
     "date": "2026-11-02",
@@ -5547,40 +5547,50 @@
     "issue60_fix_in_current_consumer": false
   },
   "latest_toolkit_review": {
-    "revision": "5c3fdc440514456fc96d6b95632013aac84da4d4",
-    "source_sha256": "02581d8f816f4adce41e6a5362b92b3229a9d92d74ba8e9aff23aabe77453d01",
-    "source_files": 138,
+    "revision": "9b8c311eda8c539c2d37706fdd1d934aaf2b445f",
+    "source_sha256": "2d194ccfd27e23d61e24ac7c8843283c7c66522cfb80a8c5f21fb775bc0004d1",
+    "source_files": 142,
     "runtime_abi": 29,
     "consumer_adopted": true,
     "build_sdk_adopted": true,
     "play_promoted": true,
-    "current_consumer_revision": "5c3fdc440514456fc96d6b95632013aac84da4d4",
-    "selected_runtime_revision": "5c3fdc440514456fc96d6b95632013aac84da4d4",
+    "current_consumer_revision": "9b8c311eda8c539c2d37706fdd1d934aaf2b445f",
+    "selected_runtime_revision": "9b8c311eda8c539c2d37706fdd1d934aaf2b445f",
     "selected_runtime_abi": 29,
     "issue60_fix_in_current_consumer": true,
     "new_baseline_required_for_adoption": true,
     "new_same_package_cold_baseline_completed": true,
     "controller_only_old_consumer_admission": false,
-    "runtime_cmake_emitter_continuation_changes": false,
-    "scope": "Reviewed tested toolkit adopted with a new owning-package cold baseline and bounded native/reference/audio milestone. No historical checkpoint rebinding or campaign completion."
+    "history_version": 3,
+    "history_input_limit": 4096,
+    "coverage_interchange_available": true,
+    "dark_coverage_viewer_available": true,
+    "resumable_input_exploration_available": true,
+    "retail_headless_exploration_qualified": false,
+    "scope": "Qualified owning-package cold/room/audio migration; full-identity coverage transport is separately advisory. No campaign completion or older checkpoint rebinding."
   },
   "available_upstream_review": {
-    "revision": "5c3fdc440514456fc96d6b95632013aac84da4d4",
-    "source_sha256": "02581d8f816f4adce41e6a5362b92b3229a9d92d74ba8e9aff23aabe77453d01",
-    "source_files": 138,
+    "revision": "9b8c311eda8c539c2d37706fdd1d934aaf2b445f",
+    "source_sha256": "2d194ccfd27e23d61e24ac7c8843283c7c66522cfb80a8c5f21fb775bc0004d1",
+    "source_files": 142,
     "runtime_abi": 29,
     "consumer_adopted": true,
     "build_sdk_adopted": true,
     "play_promoted": true,
-    "current_consumer_revision": "5c3fdc440514456fc96d6b95632013aac84da4d4",
-    "selected_runtime_revision": "5c3fdc440514456fc96d6b95632013aac84da4d4",
+    "current_consumer_revision": "9b8c311eda8c539c2d37706fdd1d934aaf2b445f",
+    "selected_runtime_revision": "9b8c311eda8c539c2d37706fdd1d934aaf2b445f",
     "selected_runtime_abi": 29,
     "issue60_fix_in_current_consumer": true,
     "new_baseline_required_for_adoption": true,
     "new_same_package_cold_baseline_completed": true,
     "controller_only_old_consumer_admission": false,
-    "runtime_cmake_emitter_continuation_changes": false,
-    "scope": "Reviewed tested toolkit adopted with a new owning-package cold baseline and bounded native/reference/audio milestone. No historical checkpoint rebinding or campaign completion."
+    "history_version": 3,
+    "history_input_limit": 4096,
+    "coverage_interchange_available": true,
+    "dark_coverage_viewer_available": true,
+    "resumable_input_exploration_available": true,
+    "retail_headless_exploration_qualified": false,
+    "scope": "Qualified owning-package cold/room/audio migration; full-identity coverage transport is separately advisory. No campaign completion or older checkpoint rebinding."
   },
   "native_expansion67": {
     "date": "2026-11-28",
@@ -6012,7 +6022,52 @@
     "original_failed_batches_preserved": 3,
     "recovery_aggregate": true
   },
-  "pending_upstream_history3": {
+  "previous_qualified_tool69": {
+    "repository": "https://github.com/rages4calm/pcenginerecomp",
+    "revision": "5c3fdc440514456fc96d6b95632013aac84da4d4",
+    "source_sha256": "02581d8f816f4adce41e6a5362b92b3229a9d92d74ba8e9aff23aabe77453d01",
+    "source_files": 138,
+    "checkout": ".deps/pcenginerecomp-current69",
+    "runtime_abi": 29,
+    "source_policy": "Frozen ABI29 SDK; new authentic22570-frame own cold baseline, 20 assisted room native/repeat/reference windows and hidden process-muted paced SDL pass. 816 genuine additions all freshly native; historical campaign/story remain original-bound. No cross-SDK state import, whole-game/fullmatrix, listening or hardware claim."
+  },
+  "previous_latest_toolkit_review69": {
+    "revision": "5c3fdc440514456fc96d6b95632013aac84da4d4",
+    "source_sha256": "02581d8f816f4adce41e6a5362b92b3229a9d92d74ba8e9aff23aabe77453d01",
+    "source_files": 138,
+    "runtime_abi": 29,
+    "consumer_adopted": true,
+    "build_sdk_adopted": true,
+    "play_promoted": true,
+    "current_consumer_revision": "5c3fdc440514456fc96d6b95632013aac84da4d4",
+    "selected_runtime_revision": "5c3fdc440514456fc96d6b95632013aac84da4d4",
+    "selected_runtime_abi": 29,
+    "issue60_fix_in_current_consumer": true,
+    "new_baseline_required_for_adoption": true,
+    "new_same_package_cold_baseline_completed": true,
+    "controller_only_old_consumer_admission": false,
+    "runtime_cmake_emitter_continuation_changes": false,
+    "scope": "Reviewed tested toolkit adopted with a new owning-package cold baseline and bounded native/reference/audio milestone. No historical checkpoint rebinding or campaign completion."
+  },
+  "previous_available_upstream_review69": {
+    "revision": "5c3fdc440514456fc96d6b95632013aac84da4d4",
+    "source_sha256": "02581d8f816f4adce41e6a5362b92b3229a9d92d74ba8e9aff23aabe77453d01",
+    "source_files": 138,
+    "runtime_abi": 29,
+    "consumer_adopted": true,
+    "build_sdk_adopted": true,
+    "play_promoted": true,
+    "current_consumer_revision": "5c3fdc440514456fc96d6b95632013aac84da4d4",
+    "selected_runtime_revision": "5c3fdc440514456fc96d6b95632013aac84da4d4",
+    "selected_runtime_abi": 29,
+    "issue60_fix_in_current_consumer": true,
+    "new_baseline_required_for_adoption": true,
+    "new_same_package_cold_baseline_completed": true,
+    "controller_only_old_consumer_admission": false,
+    "runtime_cmake_emitter_continuation_changes": false,
+    "scope": "Reviewed tested toolkit adopted with a new owning-package cold baseline and bounded native/reference/audio milestone. No historical checkpoint rebinding or campaign completion."
+  },
+  "previous_pending_history3_review69": {
     "revision": "1233ee442ec505ab838068bd11a8ff4ae061909e",
     "source_sha256": "c3a683f552029f233d9dfb4a79d674ee6cc866a797443aaa361cdc95c3e526a9",
     "source_files": 138,
@@ -6025,5 +6080,147 @@
     "old_checkpoint_import_authorized": false,
     "deferred_candidate_identities": 12,
     "scope": "Public toolkit fix reviewed; selected runtime and game qualification remain on the frozen milestone pin. Reuse retained original captures at the next consumer adoption."
+  },
+  "native_expansion70": {
+    "original_discovery_identities": 12,
+    "original_discovery_identities_freshly_witnessed": 12,
+    "corrective_original_identities_closed": 12,
+    "corrective_interpreted_retirements_promoted": 802,
+    "new_original_identities_freshly_witnessed": 12,
+    "new_original_identities_unexercised": 0,
+    "emitted": 87842,
+    "observed": 87712,
+    "declared": 2619,
+    "added_original_identities": 12,
+    "fresh_native_steps": 913147891,
+    "fresh_reference_interpreted_steps": 913147891,
+    "fresh_native_witnesses": 48372,
+    "compiled_unexercised": 39470,
+    "new_cold_baseline_frames": 22570,
+    "cross_sdk_checkpoint_import": false,
+    "old_campaign_requalified": false,
+    "full_matrix": false,
+    "story_progression": false,
+    "assisted": true,
+    "date": "2026-11-28",
+    "status": "qualified-and-selected",
+    "revision": "9b8c311eda8c539c2d37706fdd1d934aaf2b445f",
+    "source_sha256": "2d194ccfd27e23d61e24ac7c8843283c7c66522cfb80a8c5f21fb775bc0004d1",
+    "source_files": 142,
+    "runtime_abi": 29,
+    "qualification_sha256": "ae1873d9defed1d1c67d2916a4fa2452c8b0b03654c7d5662d00be756800b92b",
+    "previous_emitted": 87830,
+    "fresh_native_interpreted_steps": 0,
+    "fresh_native_guard_misses": 0,
+    "selectors": [
+      0,
+      8,
+      12,
+      21,
+      50,
+      60,
+      68,
+      69,
+      83,
+      88,
+      119,
+      134
+    ],
+    "destination_own_checkpoints": true,
+    "hidden": true,
+    "process_muted": true,
+    "listening_or_hardware_qualified": false,
+    "outcomes": [
+      {
+        "area": 0,
+        "fresh_native": 17144747
+      },
+      {
+        "area": 60,
+        "fresh_native": 43976325
+      },
+      {
+        "area": 8,
+        "fresh_native": 6288781
+      },
+      {
+        "area": 50,
+        "fresh_native": 19429001
+      },
+      {
+        "area": 68,
+        "fresh_native": 12488722
+      },
+      {
+        "area": 69,
+        "fresh_native": 24203918
+      },
+      {
+        "area": 134,
+        "fresh_native": 30087794
+      },
+      {
+        "area": 21,
+        "fresh_native": 11449160
+      },
+      {
+        "area": 83,
+        "fresh_native": 23820556
+      },
+      {
+        "area": 119,
+        "fresh_native": 22796181
+      },
+      {
+        "area": 12,
+        "fresh_native": 19976210
+      },
+      {
+        "area": 88,
+        "fresh_native": 13208562
+      }
+    ],
+    "audio": {
+      "native": {
+        "fresh_nonzero_device_accepted_lower_bound": 441854,
+        "generated_frames": 442282,
+        "planned_pause_tail_clear": 396,
+        "active_overflow_or_unexpected_clear_observed": false,
+        "exact_queue_equation": true
+      },
+      "reference": {
+        "fresh_nonzero_device_accepted_lower_bound": 441441,
+        "generated_frames": 442282,
+        "planned_pause_tail_clear": 809,
+        "active_overflow_or_unexpected_clear_observed": false,
+        "exact_queue_equation": true
+      }
+    },
+    "history_transport": {
+      "history_version": 3,
+      "inherited_inputs": 256,
+      "new_inputs": 12,
+      "inputs": 268,
+      "all_originals_retained": true,
+      "inherited_stages_preserved": true,
+      "original_raw_bytes_rewritten": false
+    },
+    "original_discovery_family": {
+      "total_candidates": 828,
+      "previously_qualified": 816,
+      "newly_qualified": 12,
+      "remaining_candidates": 0
+    },
+    "advisory_tools": [
+      {
+        "advisory": true,
+        "execution_evidence": false,
+        "code_admission": false,
+        "identities": 9369,
+        "mapped": 8531,
+        "unmapped": 838,
+        "lossless_png_roundtrip": true
+      }
+    ]
   }
 }

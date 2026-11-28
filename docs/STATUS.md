@@ -1,5 +1,61 @@
 # Consumer status - 28 November 2026
 
+## 28 November - History-version-3 migration closes the retained twelve gaps
+
+Play selects ABI29 [`9b8c311`](https://github.com/rages4calm/pcenginerecomp/commit/9b8c311eda8c539c2d37706fdd1d934aaf2b445f),
+production SHA256 `2d194ccfd27e23d61e24ac7c8843283c7c66522cfb80a8c5f21fb775bc0004d1`, 142 source files.
+The new package preserves all 87,830 previously compiled full-source identities
+and adds **12 genuine original keys**, all freshly executed natively:
+**87,842 emitted / 87,712 observed / 2,619 declared**.
+
+Retained captures close the 12 remaining candidates from the earlier 828-key
+sweep. The prior 816-key qualification remains bound to its original package.
+History version 3 preserves all 256 inherited raw captures and selection
+stages; 12 new originals produce 268 admitted inputs. No provenance is
+pruned and no original capture bytes are rewritten.
+
+One new authentic-reset 22,570-frame baseline uses retained literal controls
+without memory assists or older-SDK checkpoints. Its own loader checkpoint
+supports these independently checked bounded windows:
+
+| Selector | Fresh native instructions | Interpreted / guards |
+| --- | ---: | ---: |
+| 0 | 17,144,747 | 0 / 0 |
+| 8 | 6,288,781 | 0 / 0 |
+| 12 | 19,976,210 | 0 / 0 |
+| 21 | 11,449,160 | 0 / 0 |
+| 50 | 19,429,001 | 0 / 0 |
+| 60 | 43,976,325 | 0 / 0 |
+| 68 | 12,488,722 | 0 / 0 |
+| 69 | 24,203,918 | 0 / 0 |
+| 83 | 23,820,556 | 0 / 0 |
+| 88 | 13,208,562 | 0 / 0 |
+| 119 | 22,796,181 | 0 / 0 |
+| 134 | 30,087,794 | 0 / 0 |
+
+All twelve added identities have original interpreted witnesses and fresh
+native execution at exact full PC/all-MPR/physical/byte keys. Exact original
+fallback retirement counts are promoted. This milestone freshly witnesses
+48,372 identities; 39,470 emitted identities remain unexercised here.
+
+Cold, loader, rooms and separate audio primary windows total **913,147,891 native /
+zero interpreted / zero guards**, matching independent reference instruction
+counts, complete source maps, RAM/RGB, digital PCM and whole CORE/HOST with only
+four tier counters projected. Native/repeat checkpoint bytes match.
+
+Hidden PID-muted paced SDL checks cover 600 frames per role. Fresh nonzero
+accepted lower bounds are 441,854 native and
+441,441 reference; generated PCM frames are
+442,282/442,282. Planned pause tails are
+396/809; no unexpected active loss is observed.
+Listening and hardware parity remain unqualified.
+
+Coverage-atlas JSON/PNG roundtrip and dark-viewer generation are separately
+verified advisory tooling. Unmapped full identities remain unmapped; advice,
+viewer output and static emission do not grant native-execution authority.
+Resumable input exploration is available upstream; no retail headless campaign
+claim is made. The story endpoint remains the historical Tigre Mine boss opening.
+
 ## 28 November - Fast room sweeps and combined native expansion
 
 Play selects ABI29 [`5c3fdc4`](https://github.com/rages4calm/pcenginerecomp/commit/5c3fdc440514456fc96d6b95632013aac84da4d4),
