@@ -1,5 +1,108 @@
 # Consumer status - 28 November 2026
 
+## 28 November - Fast room variants close 979 more native gaps
+
+This milestone selects **94,567-identity** build on frozen ABI29
+[SDK31a6968](https://github.com/rages4calm/pcenginerecomp/commit/31a69682345face7495862c90ce9387833027231).
+Fast bounded room/input variants found 979 original fallback identities.
+The 64 selected native/repeat/reference windows now pass TCP,
+whole source/state/digital-PCM and hidden process-muted paced-audio checks.
+All 93,588 prior identities survive; 979 new full-source keys execute natively.
+31 windows replay full original routes and
+33 use authenticated original-frontier prefixes. Every original
+fallback key/count is promoted; omitted old-native tails are not claimed.
+Fresh witnesses cover 67,942 identities; 26,625 compiled identities
+remain unexercised in this milestone. Unvisited flags and combat phases may expose gaps.
+
+The newer tested [toolkit4dda374](https://github.com/rages4calm/pcenginerecomp/commit/4dda374477a1b4a10fe8adb42d3c895c68ddbb99)
+was reviewed separately and used for offline deterministic input authoring.
+Its changed runtime endpoint is not adopted in this frozen producer. No old
+checkpoint was rebound. Historical story remains the living Tigre Mine boss
+opening. Whole-game completion, listening and hardware parity remain unqualified.
+
+Fresh primary work: **3,274,591,899 native / zero interpreted / zero guards**, equal to reference. Native/repeat whole checkpoint bytes match. Source keys retain PC, all eight MPRs and original bytes.
+
+The catalogue contains **94,567 emitted / 94,438 observed / 2,619 declared** identities.
+History3 preserves all 345 inherited originals/stages plus 64 new captures (409 total).
+The 176 older-package discovery windows remain separate from fresh qualification.
+A new 22,570-frame authentic-reset opening creates owning checkpoints. The selected
+low-HP area 32 regression starts at 1 HP and verifies actual damage/death with its tail;
+living-only HP refills in other variants do not prevent instant hazards or resurrect Adol.
+Prefixes omit 20,110 original exercise frames per role.
+Those old native-only tails were not replayed; no wall-time speedup is inferred.
+
+Separate 600-frame paced native/reference audio checks remain hidden and PID-muted.
+Fresh accepted nonzero lower bounds are 441,881 native /
+441,564 reference PCM frames, with exact queue accounting
+and no unexpected active loss. Listening and hardware parity remain unqualified.
+
+| Variant | Area / entrance | Input, HP mode and cohort | Fresh native instructions |
+| --- | --- | --- | ---: |
+| 0: low hp | 1 / 0 | offline:random_no_menu; low; random_no_menu | 4,201,322 |
+| 1: escape right | 69 / 0 | escape-right; sustain; — | 62,416,638 |
+| 2: escape right | 43 / 0 | escape-right; sustain; — | 61,336,204 |
+| 3: escape right | 10 / 0 | escape-right; sustain; — | 60,210,625 |
+| 4: escape right | 41 / 0 | escape-right; sustain; — | 58,658,812 |
+| 5: escape right | 79 / 0 | escape-right; sustain; — | 54,818,132 |
+| 6: escape right | 50 / 0 | escape-right; sustain; — | 44,538,490 |
+| 7: cohort | 32 / 0 | offline:random_no_menu; sustain; random_no_menu | 31,504,519 |
+| 8: escape right | 110 / 0 | escape-right; sustain; — | 13,407,407 |
+| 9: escape right | 25 / 0 | escape-right; sustain; — | 10,014,355 |
+| 10: escape right | 15 / 0 | escape-right; sustain; — | 65,014,137 |
+| 11: escape right | 121 / 0 | escape-right; sustain; — | 61,428,916 |
+| 12: escape right | 46 / 0 | escape-right; sustain; — | 60,281,475 |
+| 13: escape right | 71 / 0 | escape-right; sustain; — | 59,212,252 |
+| 14: escape right | 37 / 0 | escape-right; sustain; — | 55,201,085 |
+| 15: escape right | 130 / 0 | escape-right; sustain; — | 54,622,915 |
+| 16: escape right | 73 / 0 | escape-right; sustain; — | 31,972,021 |
+| 17: escape right | 92 / 0 | escape-right; sustain; — | 20,185,912 |
+| 18: cohort | 87 / 0 | offline:random_no_menu; sustain; random_no_menu | 15,553,306 |
+| 19: escape right | 104 / 0 | escape-right; sustain; — | 12,017,573 |
+| 20: escape right | 36 / 0 | escape-right; sustain; — | 6,131,142 |
+| 21: escape right | 129 / 0 | escape-right; sustain; — | 63,110,191 |
+| 22: escape right | 30 / 0 | escape-right; sustain; — | 61,510,427 |
+| 23: escape right | 32 / 0 | escape-right; sustain; — | 60,673,204 |
+| 24: escape right | 47 / 0 | escape-right; sustain; — | 59,981,773 |
+| 25: escape right | 21 / 0 | escape-right; sustain; — | 57,191,424 |
+| 26: escape right | 51 / 0 | escape-right; sustain; — | 52,588,484 |
+| 27: escape right | 2 / 0 | escape-right; sustain; — | 36,382,017 |
+| 28: escape right | 96 / 0 | escape-right; sustain; — | 16,644,244 |
+| 29: escape right | 91 / 0 | escape-right; sustain; — | 14,646,858 |
+| 30: escape right | 97 / 1 | escape-right; sustain; — | 13,165,686 |
+| 31: escape right | 82 / 0 | escape-right; sustain; — | 62,761,119 |
+| 32: escape right | 67 / 0 | escape-right; sustain; — | 61,681,330 |
+| 33: escape right | 42 / 0 | escape-right; sustain; — | 61,027,144 |
+| 34: escape right | 133 / 0 | escape-right; sustain; — | 59,758,089 |
+| 35: escape right | 1 / 0 | escape-right; sustain; — | 58,174,312 |
+| 36: escape right | 81 / 0 | escape-right; sustain; — | 47,119,340 |
+| 37: escape right | 61 / 0 | escape-right; sustain; — | 36,497,965 |
+| 38: escape right | 108 / 0 | escape-right; sustain; — | 23,195,030 |
+| 39: escape right | 88 / 1 | escape-right; sustain; — | 14,025,734 |
+| 40: escape right | 122 / 0 | escape-right; sustain; — | 10,113,775 |
+| 41: escape right | 99 / 0 | escape-right; sustain; — | 9,531,185 |
+| 42: escape right | 39 / 0 | escape-right; sustain; — | 62,705,866 |
+| 43: escape right | 18 / 0 | escape-right; sustain; — | 62,281,443 |
+| 44: escape right | 106 / 0 | escape-right; sustain; — | 60,491,826 |
+| 45: escape right | 88 / 0 | escape-right; sustain; — | 59,610,196 |
+| 46: escape right | 83 / 0 | escape-right; sustain; — | 58,443,059 |
+| 47: escape right | 45 / 0 | escape-right; sustain; — | 44,576,760 |
+| 48: escape right | 56 / 0 | escape-right; sustain; — | 41,831,147 |
+| 49: escape right | 49 / 0 | escape-right; sustain; — | 18,531,496 |
+| 50: escape right | 94 / 0 | escape-right; sustain; — | 14,556,886 |
+| 51: low hp | 32 / 0 | offline:random_no_menu; low; random_no_menu | 12,490,348 |
+| 52: escape right | 13 / 0 | escape-right; sustain; — | 5,746,566 |
+| 53: escape right | 132 / 0 | escape-right; sustain; — | 62,524,736 |
+| 54: escape right | 128 / 1 | escape-right; sustain; — | 62,390,824 |
+| 55: escape right | 76 / 0 | escape-right; sustain; — | 60,660,666 |
+| 56: escape right | 60 / 0 | escape-right; sustain; — | 59,287,036 |
+| 57: escape right | 74 / 0 | escape-right; sustain; — | 58,465,525 |
+| 58: escape right | 14 / 0 | escape-right; sustain; — | 52,457,413 |
+| 59: cohort | 41 / 0 | offline:recorded_segments; sustain; recorded_segments | 31,671,828 |
+| 60: escape right | 120 / 0 | escape-right; sustain; — | 22,272,206 |
+| 61: escape right | 102 / 0 | escape-right; sustain; — | 14,205,754 |
+| 62: escape right | 127 / 0 | escape-right; sustain; — | 11,148,763 |
+| 63: escape right | 55 / 0 | escape-right; sustain; — | 7,457,595 |
+
 ## 28 November - Broad transition sweep closes 5,435 more gaps
 
 Play retains tested SDK31a6968, ABI29, production SHA256 `f4da9deb88950384df409057a036ef73c6dad5a1dd21c3b3aa4fdfbc26a3e283`,

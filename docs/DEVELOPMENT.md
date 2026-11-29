@@ -195,63 +195,27 @@ and natural story progression remain separate evidence classes.
 
 ## Current discovery boundary
 
-The runtime remains SDK `31a69682345face7495862c90ce9387833027231`, ABI29, 144 files,
-SHA256 `f4da9deb88950384df409057a036ef73c6dad5a1dd21c3b3aa4fdfbc26a3e283` in
-`.deps/pcenginerecomp-current71`. Play selects 93,588 compiled identities.
-The newer tested ea11f01 checkout under `.deps/pcenginerecomp-current72` is
-analysis-only. Its startup-stack option cannot analyze CD overlay loading;
-do not imply runtime adoption from an advisory review.
+Play uses the qualified **94,567-identity** build on frozen ABI29
+[SDK31a6968](https://github.com/rages4calm/pcenginerecomp/commit/31a69682345face7495862c90ce9387833027231).
+Fast bounded room/input variants found 979 original fallback identities.
+The 64 selected native/repeat/reference windows now pass TCP,
+whole source/state/digital-PCM and hidden process-muted paced-audio checks.
+All 93,588 prior identities survive; 979 new full-source keys execute natively.
+31 windows replay full original routes and
+33 use authenticated original-frontier prefixes. Every original
+fallback key/count is promoted; omitted old-native tails are not claimed.
+Fresh witnesses cover 67,942 identities; 26,625 compiled identities
+remain unexercised in this milestone. Unvisited flags and combat phases may expose gaps.
 
-Cheap natural-transition sweeps cover 136 starting selectors before one combined
-expansion. The selected 72 native/repeat/reference windows close 5,435
-fallback identities.
-36 windows replay their full original routes; 36 stop
-at authenticated original boundaries after the final fallback. Every
-original fallback key/count is promoted exactly. The omitted native-only
-tails are not replayed or claimed. This omits 20,000 original exercise
-frames per role; no host wall-time speedup is inferred.
-Fresh whole-source counts, RAM/RGB/PCM and CORE/HOST agree
-with only four tier counters projected; repeat checkpoint bytes match. Current
-witnesses total 71,748; 21,840 compiled identities are unexercised in this milestone.
-Historical story and other-package measurements remain separately bound.
+The newer tested [toolkit4dda374](https://github.com/rages4calm/pcenginerecomp/commit/4dda374477a1b4a10fe8adb42d3c895c68ddbb99)
+was reviewed separately and used for offline deterministic input authoring.
+Its changed runtime endpoint is not adopted in this frozen producer. No old
+checkpoint was rebound. Historical story remains the living Tigre Mine boss
+opening. Whole-game completion, listening and hardware parity remain unqualified.
 
-History3 preserves 273 inherited originals/stages plus 72 new inputs (345
-total). Use `history.history_limits(3)['input_limit']`; never prune provenance or
-flatten build receipts. The new package owns a genuine 22,570-frame cold prefix
-and loader checkpoint. Imported suffix-origin counters stay separate from fresh
-work. Do not relabel another package's checkpoint or claim a whole campaign.
+Use bounded fresh-process room/input variants and verified expected-byte data assists; preserve all code mirrors and full source identities. Runtime71 and offline input-authoring SDK73 have separate provenance. Keep every original capture and stage in the history ledger; no arbitrary quest/item flag writes or generic boss-HP offsets. Qualification occurs at milestones, not after every small discovery case.
 
-Use immediate ordinary input after verified room initialization, bounded natural
-transitions, seeded combat and separately verified low-HP death recipes. Keep
-source code original, journal expected-byte data edits and exclude every code
-alias. Living-only refills do not prevent instant hazards. Chapter/item flags
-need independent source/reference evidence; a raw context byte is not a preset.
-
-Retain all closed cheap worker receipts and useful original captures, including
-zero-gap cases. Keep cheap discovery separate from milestone qualification.
-Workers own bounded verified-input epochs and fresh admitted processes per case.
-Do not chase toolkit pins between small cases. Prefer the measured shorter
-supported baseline/continuation route, with exact package/SDK/machine gates.
-
-Latest `coverage-compose` preserves up to 32 original same-source atlas layers;
-retain original hashes/counts/mappings and unmapped full contexts. Composition
-and residual advice remain advisory. Static atlas mapping supports individual
-HuCard/sandbox sources, not CD-sector or multi-source overlays; never project
-compressed disc offsets into guest RAM. Input explorer `TCPRunner` still
-requires a headless package. Existing hidden desktop sweep controllers remain
-supported; do not bypass that headless check or build a duplicate retail package
-only to try an advisory feature.
-
-Keep constructor inputs loose after compaction: original guard qualification,
-snapshot/meta, decoded table, literal opening plan, small helpers and current
-own checkpoints. Per-file archives preserve closed evidence; restore only exact
-needed members. Current build and one compact prior package remain runnable
-or explicitly restorable; obsolete raw proof retirement stays documented.
-
-Discovery remains hidden/unthrottled with guest PCM intact. Paced audio remains
-hidden and PID-muted before any advance, with exact queue/nonzero checks.
-Listening, hardware fidelity, full-game native coverage and remaster enhancements
-remain separate qualifications.
+Keep current own checkpoints and constructor inputs loose. The matching reader73 preserves per-file hashes in compact evidence, with current core runnable and one prior package explicitly restorable. Never expand whole archives or move obsolete files elsewhere. Discovery is hidden/unthrottled; paced audio is hidden and PID-muted before advance.
 
 Position edits synchronize both persistent and temporary actor copies using
 reviewed source mappings, expected full RAM, ordered CAS, field readback and

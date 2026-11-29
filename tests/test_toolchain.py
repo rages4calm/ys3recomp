@@ -181,7 +181,7 @@ class ManifestTests(unittest.TestCase):
         self.assertFalse(candidate["initial_BRAM_asset_changed"])
         self.assertEqual(manifest["latest_toolkit_review"]["current_consumer_revision"], manifest["tool"]["revision"])
         self.assertEqual(manifest["latest_toolkit_review"]["revision"],
-                         manifest["native_expansion72"]["latest_toolkit_review"]["revision"])
+                         manifest["native_expansion73"]["latest_toolkit_review"]["revision"])
         self.assertFalse(manifest["latest_toolkit_review"]["runtime_adopted"])
         self.assertEqual(manifest["available_upstream_review"]["current_consumer_revision"], manifest["tool"]["revision"])
         self.assertFalse(manifest["available_upstream_review"]["consumer_adopted"])
@@ -257,11 +257,12 @@ class PublicationAuditTests(unittest.TestCase):
     def test_only_authored_paths_pass(self):
         self.assertTrue(AUDIT.allowed_path("src/module_bundle.cpp.in"))
         self.assertTrue(AUDIT.allowed_path("tests/test_synthetic.py"))
+        self.assertEqual(AUDIT.inspect_content("CLAUDE.md", b"Read the authored project instructions.\n"), [])
         for path in ("Play Ys III.cmd", "Native Files.cmd", "Clean Old Build Files.cmd"):
             with self.subTest(path=path):
                 self.assertTrue(AUDIT.allowed_path(path))
         for path in (".local/route.json", "src/game.bin", "screenshots/frame.png", "src/module.json", "../README.md",
-                     "Unknown.cmd", "scripts/Play Ys III.cmd"):
+                     "Unknown.cmd", "scripts/Play Ys III.cmd", "Other.md", "docs/CLAUDE.txt", ".local/CLAUDE.md"):
             with self.subTest(path=path):
                 self.assertFalse(AUDIT.allowed_path(path))
 
@@ -272,6 +273,7 @@ class PublicationAuditTests(unittest.TestCase):
         for content in (personal_path, private_uuid, generated, b"binary" + bytes([0])):
             with self.subTest(content=content):
                 self.assertTrue(AUDIT.inspect_content("README.md", content))
+                self.assertTrue(AUDIT.inspect_content("CLAUDE.md", content))
         self.assertEqual(AUDIT.inspect_content("README.md", b"Authored public source.\n"), [])
 
 

@@ -8,42 +8,23 @@ The opening fight, fire and blue projectiles are captured; Adol is alive with
 Power Ring, Crystal, Tablet and Plate Mail remain held; Plate Mail and Power Ring
 are equipped.
 
-Play uses the qualified **93,588-identity** build on frozen ABI29
-[`31a6968`](https://github.com/rages4calm/pcenginerecomp/commit/31a69682345face7495862c90ce9387833027231).
-A broad fast sweep of **136 starting selectors** tested bounded ordinary-input
-transitions and combat paths. It found **5,435 original fallback identities**;
-the selected 72 assisted phase windows now pass native/repeat/reference
-verification through TCP. The catalogue preserves all 88,153 prior identities
-and adds 5,435 genuine original keys, all freshly executed natively.
-36 windows replay their full original routes; 36 stop at authenticated
-original boundaries after the final fallback. Every original fallback
-key/count is promoted exactly. The omitted native-only tails are not
-replayed or claimed. This omits 20,000 original exercise frames per role; no
-host wall-time speedup is inferred.
-Unvisited flags and source variants may still expose gaps.
+Play uses the qualified **94,567-identity** build on frozen ABI29
+[SDK31a6968](https://github.com/rages4calm/pcenginerecomp/commit/31a69682345face7495862c90ce9387833027231).
+Fast bounded room/input variants found 979 original fallback identities.
+The 64 selected native/repeat/reference windows now pass TCP,
+whole source/state/digital-PCM and hidden process-muted paced-audio checks.
+All 93,588 prior identities survive; 979 new full-source keys execute natively.
+31 windows replay full original routes and
+33 use authenticated original-frontier prefixes. Every original
+fallback key/count is promoted; omitted old-native tails are not claimed.
+Fresh witnesses cover 67,942 identities; 26,625 compiled identities
+remain unexercised in this milestone. Unvisited flags and combat phases may expose gaps.
 
-History version 3 preserves all 273 inherited originals and selection stages;
-72 new originals bring the ledger to 345, without rewriting raw bytes.
-One new **22,570-frame authentic-reset opening** creates owning checkpoints.
-The runtime SDK remains unchanged; no earlier-package checkpoint is rebound.
-Story progress remains the living Tigre Mine boss opening recorded above.
-
-Cold, loader, selected phases and audio primary windows total **3,817,310,192 fresh
-native / zero interpreted instructions / zero guards**. Full source retirement
-maps, RAM/RGB, digital PCM and complete CORE/HOST agree with reference,
-projecting only four execution-tier counters. Native/repeat checkpoint bytes
-match. Fresh captures witness **71,748 identities**; **21,840 emitted identities**
-remain unexercised in this milestone. This is not whole-game native completion.
-
-Separate 600-frame paced native/reference audio checks stay hidden and
-process-muted. SDL accepts at least **441,523 fresh nonzero PCM frames** per
-role with exact queue accounting and no unexpected active loss. Listening and
-hardware parity remain unqualified.
-
-The newer tested toolkit [`ea11f01`](https://github.com/rages4calm/pcenginerecomp/commit/ea11f01c44d7c70661eb1f86f9b0e966ee91372c)
-was reviewed separately. Its startup-stack analysis applies to HuCard boot
-sources, not Ys III's CD overlays; the qualified runtime remains SDK31a6968.
-Advisory analysis and toolkit checks do not prove new game execution.
+The newer tested [toolkit4dda374](https://github.com/rages4calm/pcenginerecomp/commit/4dda374477a1b4a10fe8adb42d3c895c68ddbb99)
+was reviewed separately and used for offline deterministic input authoring.
+Its changed runtime endpoint is not adopted in this frozen producer. No old
+checkpoint was rebound. Historical story remains the living Tigre Mine boss
+opening. Whole-game completion, listening and hardware parity remain unqualified.
 
 Typed checkpoint diagnostics and upstream rendering helpers are available.
 Softness and persistence remain at zero; the original world view remains selected.
