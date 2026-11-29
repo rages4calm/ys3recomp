@@ -170,6 +170,7 @@ from pcerecomp import project
 tool,descriptor,binary=map(Path,sys.argv[2:5])
 expected=json.loads(sys.argv[5])
 presentation=json.loads(sys.argv[6])
+save_contract=sys.argv[7]
 actual=verify_tool(tool,expected['revision'],expected['runtime_abi'])
 p=project.verify(descriptor)
 actual['shared_source_identity']=p['tool_identity']
@@ -188,13 +189,13 @@ for directory in directories[:-1]:
 raw[str(tool/'CMakeLists.txt')]=sha(tool/'CMakeLists.txt')
 if project.source_identity(tool)!=p['tool_identity']:raise ValueError('Toolkit changed during command derivation')
 if verify_tool(tool,expected['revision'],expected['runtime_abi'])!={k:v for k,v in actual.items() if k!='shared_source_identity'}:raise ValueError('Toolkit verification changed')
-print(json.dumps(dict(tool=actual,verification=dict(schema=1,verified=True,**project._binding(p)),command=command,raw_bindings=raw,trees=trees)))
+print(json.dumps(dict(tool=actual,verification=dict(schema=1,verified=True,**project._binding(p)),command=command,raw_bindings=raw,trees=trees,save_identity=project.save_identity(p,save_contract))))
 '''
     with tempfile.TemporaryDirectory(prefix='ys3-launch-source-') as prefix:
         require(not any(Path(prefix).iterdir()), 'Source-only import prefix must start empty')
         return shared([sys.executable, '-I', '-B', '-X', 'pycache_prefix=' + prefix,
                        '-c', code, str(ROOT), str(tool), str(descriptor), str(binary),
-                       json.dumps(selected), json.dumps(presentation or {})], environment)
+                       json.dumps(selected), json.dumps(presentation or {}), SAVE_CONTRACT], environment)
 
 
 PRESENTATION_KEYS = {'mode', 'filter', 'shader', 'fullscreen', 'scale', 'input_profile', 'softness', 'persistence',
@@ -215,6 +216,11 @@ def load_settings(path):
 
 
 PLAN_CACHE = ROOT / '.local/launcher/verified-plan.json'
+# Documented save-layout contract: the unmodified original Ys III backup-memory format.
+# Change this text (and therefore its digest) whenever a mod changes how saves are interpreted.
+SAVE_CONTRACT_TEXT = 'ys3recomp vanilla save layout v1: original Ys III (USA) System Card backup memory, no mods'
+SAVE_CONTRACT = hashlib.sha256(SAVE_CONTRACT_TEXT.encode()).hexdigest()
+SAVE_BACKUPS = 10
 
 
 def cached_launch(key, compute):
@@ -295,7 +301,37 @@ def prepare(presentation=None):
     recheck_inputs(plan)
     require(verify_package(built, built['binary']) == package,
             'Verified desktop package changed before launch')
-    return selected, module, package, command, environment, isolation
+    return selected, module, package, command, environment, isolation, dict(identity=plan.get('save_identity'), tool=str(tool))
+
+
+def run_with_saves(command, cwd, environment, session, save_dir, namespace, save, record):
+    """Run inside a toolkit BRAM session; publish the save only after a clean, orderly exit.
+
+    A new slot starts from the toolkit's formatted first-run seed. The previous save envelope is
+    copied to save_dir/backups/<timestamp>/ before a new one is published (last SAVE_BACKUPS kept).
+    """
+    import shutil
+    if str(save['tool']) not in sys.path:
+        sys.path.insert(0, save['tool'])
+    from pcerecomp.saves import BramSession
+    save_dir = Path(save_dir).resolve(strict=True)
+    require(save_dir.is_dir(), 'Save folder must be an existing directory')
+    with BramSession(save_dir, namespace, save['identity'], initial_bram='formatted') as bram:
+        extra = (['--bram', str(bram.seed_path)] if bram.seed_path is not None else []) + ['--bram-out', str(bram.output_path)]
+        with (session / 'stdout.log').open('xb') as out, (session / 'stderr.log').open('xb') as err:
+            result = subprocess.run(command + extra, cwd=cwd, env=environment, stdout=out, stderr=err)
+        record['save'] = dict(namespace=namespace, seed=str(bram.seed_path) if bram.seed_path else None, committed=False)
+        if result.returncode == 0 and Path(bram.output_path).is_file():
+            envelope = Path(bram.save_path)
+            if envelope.is_file():
+                backup = save_dir / 'backups' / session.name
+                backup.mkdir(parents=True, exist_ok=False)
+                shutil.copy2(envelope, backup / envelope.name)
+                older = sorted((save_dir / 'backups').iterdir())
+                for stale in older[:-SAVE_BACKUPS]:
+                    shutil.rmtree(stale)
+            record['save'].update(committed=True, metadata=bram.commit())
+    return result
 
 
 def main():
@@ -304,10 +340,12 @@ def main():
     mode.add_argument('--info', action='store_true', help='verify readiness and print paths without launching')
     mode.add_argument('--native-files', action='store_true', help='open the qualified generated-source folder')
     parser.add_argument('--settings', type=Path, help='launcher settings JSON (display/input options only)')
+    parser.add_argument('--save-dir', type=Path, help='existing folder for persistent in-game saves (toolkit BRAM session)')
+    parser.add_argument('--save-namespace', default='player-one', help='save slot name inside --save-dir')
     args = parser.parse_args()
     try:
         presentation = load_settings(args.settings) if args.settings else None
-        selected, module, package, command, environment, isolation = prepare(presentation)
+        selected, module, package, command, environment, isolation, save = prepare(presentation)
         print('Selected native runtime ABI:', selected['runtime_abi'])
         print('Native source folder:', module.parent)
         print('Executable:', package['binary'])
@@ -332,8 +370,12 @@ def main():
                   'tool': selected, 'command': command, 'package': package, 'environment': isolation,
                   'presentation': presentation or {},
                   'guest_saves': 'volatile', 'working_directory_initially_empty': not any(cwd.iterdir())}
-        with (session / 'stdout.log').open('xb') as out, (session / 'stderr.log').open('xb') as err:
-            result = subprocess.run(command, cwd=cwd, env=environment, stdout=out, stderr=err)
+        if args.save_dir:
+            record['guest_saves'] = 'persistent'
+            result = run_with_saves(command, cwd, environment, session, args.save_dir, args.save_namespace, save, record)
+        else:
+            with (session / 'stdout.log').open('xb') as out, (session / 'stderr.log').open('xb') as err:
+                result = subprocess.run(command, cwd=cwd, env=environment, stdout=out, stderr=err)
         record['exit_code'] = result.returncode
         (session / 'session.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
         return result.returncode

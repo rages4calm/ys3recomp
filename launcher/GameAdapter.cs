@@ -37,6 +37,9 @@ public sealed class GameAdapter : JsonGameAdapterBase
         yield return new("game.python", "Game", "Python", OptionKind.Text, OptionValue.From("python"),
             "Python 3.11+ used to verify the build before each launch.");
 
+        yield return new("game.saves", "Game", "Keep saves between sessions", OptionKind.Boolean, OptionValue.From(true),
+            "In-game saves are kept after you quit (the last 10 are backed up). A new slot starts with formatted backup memory.");
+
         yield return new("display.mode", "Display", "Picture", OptionKind.Choice, OptionValue.From("integer"),
             "Sharp keeps square pixels at a whole-number size. Fill keeps square pixels and fills the window. 4:3 and 16:9 stretch.",
             Choices: new[] { C("integer", "Sharp (whole-number scale)"), C("square", "Fill, square pixels"), C("4:3", "Stretch 4:3"), C("16:9", "Stretch 16:9") });
@@ -181,7 +184,13 @@ public sealed class GameAdapter : JsonGameAdapterBase
         var settings = Path.Combine(directory, "launch-settings.json");
         WriteAtomic(input, InputProfile(values));
         WriteAtomic(settings, new Dictionary<string, object> { ["schema"] = 1, ["presentation"] = Presentation(values, input) });
-        return new(S(values, "game.python"), checkout,
-            new[] { Path.Combine(checkout, "scripts", "play_local.py"), "--settings", settings });
+        var arguments = new List<string> { Path.Combine(checkout, "scripts", "play_local.py"), "--settings", settings };
+        if (values["game.saves"].GetBoolean())
+        {
+            var saves = Path.Combine(ProfileDirectory(profile), "saves");
+            Directory.CreateDirectory(saves);
+            arguments.AddRange(new[] { "--save-dir", saves });
+        }
+        return new(S(values, "game.python"), checkout, arguments);
     }
 }

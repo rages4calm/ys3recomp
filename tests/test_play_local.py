@@ -161,6 +161,7 @@ class LauncherReceiptTests(unittest.TestCase):
             project.command_for = Mock(side_effect=command_for)
             project.source_identity = Mock(return_value=identity)
             project._binding = lambda p: dict(descriptor_sha256=p['descriptor_sha256'])
+            project.save_identity = lambda p, contract: 'b' * 64
             package = ModuleType('pcerecomp'); package.project = project
             verifier = ModuleType('scripts.verify_tool')
             verifier.verify = Mock(side_effect=lambda *a: dict(revision='a'*40, runtime_abi=29, tracked_source_clean=True))

@@ -1,5 +1,7 @@
 """Launcher settings and verified-plan cache for scripts/play_local.py (synthetic, no game inputs)."""
 import json
+import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -67,3 +69,47 @@ class VerifiedPlanCacheTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class PersistentSaveTests(unittest.TestCase):
+    """run_with_saves with a fake host: publish only after a clean exit; reuse; back up the previous save."""
+
+    FAKE = ("import sys;a=sys.argv;o=a[a.index('--bram-out')+1];"
+            "s=open(a[a.index('--bram')+1],'rb').read() if '--bram' in a else bytes(2048);"
+            "open(o,'wb').write(bytes([s[0]^1])+s[1:]);sys.exit(int(a[1]))")
+
+    def setUp(self):
+        root = Path(__file__).resolve().parents[1]
+        self.tool = root / json.loads((root / 'toolchain.json').read_text(encoding='utf-8'))['tool']['checkout']
+        if not (self.tool / 'pcerecomp/saves.py').is_file():
+            self.skipTest('The pinned upstream checkout is required for BramSession')
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        (self.root / 'saves').mkdir()
+        self.save = {'identity': 'a' * 64, 'tool': str(self.tool)}
+        self.runs = 0
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def run_game(self, code):
+        self.runs += 1
+        session = self.root / f'session{self.runs}'
+        (session / 'cwd').mkdir(parents=True)
+        record = {}
+        result = play_local.run_with_saves([sys.executable, '-c', self.FAKE, str(code)], session / 'cwd', dict(os.environ),
+                                           session, self.root / 'saves', 'player-one', self.save, record)
+        return result.returncode, record['save']
+
+    def test_clean_exit_publishes_and_next_run_reuses_with_backup(self):
+        code, first = self.run_game(0)
+        self.assertEqual((code, first['committed'], first['metadata']['seed_origin']), (0, True, 'formatted'))
+        code, second = self.run_game(0)
+        self.assertEqual(second['metadata']['seed_origin'], 'saved')
+        self.assertEqual(second['metadata']['previous_payload_sha256'], first['metadata']['payload_sha256'])
+        self.assertEqual(len(list((self.root / 'saves' / 'backups').iterdir())), 1)
+
+    def test_failed_exit_never_publishes(self):
+        code, record = self.run_game(3)
+        self.assertEqual((code, record['committed']), (3, False))
+        self.assertFalse((self.root / 'saves' / 'player-one.bram.json').exists())

@@ -29,7 +29,7 @@ and hardware parity remain unqualified.
 
 Typed checkpoint diagnostics and upstream rendering helpers are available.
 Softness and persistence remain at zero; the original world view remains selected.
-Game-specific widescreen, settings UI and persistent saves remain future work.
+Game-specific widescreen remains future work; the launcher provides settings and persistent saves.
 SAVE/LOAD menu exercise does not establish usable saves or cross-process
 persistence. Unseen source variants retain fallback.
 
@@ -54,8 +54,16 @@ whole build; later launches re-hash every bound file and start in seconds.
 dotnet build launcher -c Release
 ```
 
-Persistent saves, an updater, player-side setup, cheats and widescreen are planned
-in [the remaster direction](docs/REMASTER_DIRECTION.md).
+**Saves persist** when "Keep saves between sessions" is on (the default). Play runs
+inside the toolkit's locked BRAM session: a new slot starts from the toolkit's
+formatted first-run seed, and the game's backup memory is published atomically only
+after a clean, orderly exit. The previous save is copied to `saves/backups/` first,
+and the last 10 are kept. A crash or forced kill never replaces a save. The save is
+bound to the exact disc/firmware and to the documented vanilla save-layout contract
+in `scripts/play_local.py`; a mod that changes save interpretation must change it.
+
+An updater, player-side setup, cheats and widescreen are planned in
+[the remaster direction](docs/REMASTER_DIRECTION.md).
 
 ## Play the local build
 
@@ -70,7 +78,7 @@ Command menu (Select), and Enter is Run. Space pauses, F11 toggles fullscreen
 and Esc exits. The launcher verifies the selected inputs, module, runtime and
 adjacent SDL package; it downloads and installs nothing.
 `python scripts/play_local.py --info` checks readiness without opening a game.
-Guest saves are volatile; cross-process game saves are not implemented.
+Without `--save-dir` (the launcher passes it), guest saves are volatile.
 
 **Controllers:** the host automatically uses the first SDL-recognized gamepad,
 including one connected during play. Keep the game window focused.
