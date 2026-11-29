@@ -86,6 +86,16 @@ class StaticClosureTests(unittest.TestCase):
         self.assertIn((0x6003, M85), new)
         self.assertNotIn((0x6003, M86), new)
 
+    def test_unexecuted_candidates_are_a_boundary_not_a_seed(self):
+        image = program()
+        executed = [self.ident(image, pc, M0) for pc in (0x4000, 0x4003, 0x4004, 0x4009, 0x4010, 0x4030, 0x4031)]
+        declared = self.ident(image, 0x4006, M0)          # emitted earlier, never executed
+        engine = Closure(self.isa, executed + [declared], executed=executed)
+        loaded = lambda a: 0x100000 <= a < 0x110000
+        new, _ = engine.run(image, loaded)
+        self.assertNotIn((0x4006, M0), {(k[0], k[1]) for k in new})
+        self.assertNotIn(declared, engine.rows)
+
     def test_exact_expected_set(self):
         _, new, _ = self.run_closure()
         self.assertEqual(new, {(0x4006, M0), (0x4053, M0), (0x6003, M85)})

@@ -1,5 +1,36 @@
 # Consumer status - 29 November 2026
 
+## 29 November - Room sweep fully native on toolkit f05edae
+
+Play selects the **135,097-identity** batch-75 build on toolkit
+[`f05edae`](https://github.com/rages4calm/pcenginerecomp/commit/f05edae65043b7f6eaeae05ea654788aa6d92d0f)
+(ABI29, 150 files): 94,857 observed plus 40,265 declared-only identities. All
+127,164 identities of the previous build survive. 25 toolkit-derived roots use
+opcodes the emitter does not support and are reported as unsupported.
+
+**Inputs.** Three hidden discovery sweeps on the previous build (seeded,
+escape-left, attack; 408 cases) found 165 fallback identities. 62 genuine
+captures carry them into history; all 165 are now emitted. The toolkit's own
+RAM/CD traversal with the new consumer-declared bank-call thunk contract
+([#75](https://github.com/rages4calm/pcenginerecomp/issues/75)) declared 7,794
+identities, and the executed-evidence closure 119 more. Feedback preparation was
+composed directly because of [#78](https://github.com/rages4calm/pcenginerecomp/issues/78),
+since fixed upstream.
+
+**Baseline.** The fresh 22,570-frame opening passes native, repeat and reference:
+652,222,842 native / zero interpreted / zero guards, with byte-identical
+native/repeat checkpoints. Paced 600-frame audio accepts at least 441,441 native
+PCM frames with no unexpected active loss.
+
+**Sweep.** The 136-selector seeded sweep runs **6,236,141,094 native / zero
+interpreted / zero guard misses** (24 deaths by design). The same sweep on the
+previous build had 3,233,937 interpreted retirements. 167 of 40,520 declared
+roots were witnessed. Sweep cases are discovery evidence, not native qualification.
+
+Not yet covered: later story states and bosses, input patterns not swept here,
+and disc files outside the 20 area-code files. Upstream evidence-proven returns
+and jump tables (#80, #81) are measured and queued for the next batch.
+
 ## 29 November - Static closure adds 32,597 native instructions on the latest toolkit
 
 Play selects the **127,164-identity** B074 build on toolkit

@@ -45,10 +45,15 @@ def physical(pc, mpr):
 class Closure:
     """Pure engine. ``isa`` is the toolkit's isa module (decode/physical/NATIVE)."""
 
-    def __init__(self, isa, emitted, *, thunks=None):
+    def __init__(self, isa, emitted, *, thunks=None, executed=None):
+        """``emitted`` is excluded from the result; ``executed`` (default: emitted)
+        is the only evidence used to start walks, prove returns and observe banks.
+        Pass executed identities only, so unwitnessed static candidates never
+        seed further static candidates."""
         self.isa = isa
-        self.rows = [(r[0], tuple(r[1]), tuple(r[2]), tuple(r[3])) for r in emitted]
-        self.emitted = set(self.rows)
+        norm = lambda rows: [(r[0], tuple(r[1]), tuple(r[2]), tuple(r[3])) for r in rows]
+        self.emitted = set(norm(emitted))
+        self.rows = norm(emitted if executed is None else executed)
         self.by_pc_mpr = {(r[0], r[1]) for r in self.rows}
         self.contexts = {r[1] for r in self.rows}
         self.thunks = dict(thunks or {})   # pc -> dict(target_offset, continuation, mpr_slot)
@@ -114,7 +119,9 @@ class Closure:
         isa = self.isa
         reader = lambda mpr: (lambda a: image[isa.physical(a, mpr)])
         base = [r for r in self.rows if all(loaded(a) and image[a] == b for a, b in zip(r[2], r[3]))]
-        known = {(r[0], r[1]) for r in base}
+        # Already-emitted code matching this variant is a boundary: known, never expanded.
+        known = {(r[0], r[1]) for r in base} | {(r[0], r[1]) for r in self.emitted
+                                                 if all(loaded(a) and image[a] == b for a, b in zip(r[2], r[3]))}
         nodes, succ, bad = {}, {}, set()
         work = []
         for pc, mpr, _, _ in base:
@@ -179,6 +186,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument('config', type=Path, help='Private numeric layout JSON (never published)')
     p.add_argument('--emitted', type=Path, required=True, help='Private pickle of emitted identities')
+    p.add_argument('--executed', type=Path, help='Private pickle of executed identities (default: emitted)')
     p.add_argument('--toolkit', type=Path, required=True)
     p.add_argument('--out', type=Path, required=True)
     a = p.parse_args(argv)
@@ -187,7 +195,8 @@ def main(argv=None):
     from pcerecomp import isa
     emitted = pickle.load(open(a.emitted, 'rb'))['emitted']
     thunks = {int(k, 0): v for k, v in config.get('thunks', {}).items()}
-    engine = Closure(isa, emitted, thunks=thunks)
+    executed = pickle.load(open(a.executed, 'rb'))['emitted'] if a.executed else None
+    engine = Closure(isa, emitted, thunks=thunks, executed=executed)
     payloads = _read_disc(config, a.toolkit)
     lo, hi = config['loaded_range']
     loaded = lambda addr: lo <= addr < hi

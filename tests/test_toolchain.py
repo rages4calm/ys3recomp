@@ -155,11 +155,11 @@ class ManifestTests(unittest.TestCase):
     def test_published_identity_and_inputs(self):
         manifest = json.loads((ROOT / "toolchain.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["tool"]["runtime_abi"], 29)
-        self.assertEqual(manifest["tool"]["revision"], "4dda374477a1b4a10fe8adb42d3c895c68ddbb99")
+        self.assertEqual(manifest["tool"]["revision"], "f05edae65043b7f6eaeae05ea654788aa6d92d0f")
         self.assertEqual(manifest["tool"]["source_sha256"],
-                         "a04506a1566f9e78e37345286771c24d54367ffe01dab540902d261aff4c5c2e")
-        self.assertEqual(manifest["tool"]["source_files"], 146)
-        self.assertEqual(manifest["tool"]["checkout"], ".deps/pcenginerecomp-current73")
+                         "482aaba804cbf86d8eeb64ee80ff0029bd7a396c3d0cc2fb98961d055bfc6407")
+        self.assertEqual(manifest["tool"]["source_files"], 150)
+        self.assertEqual(manifest["tool"]["checkout"], ".deps/pcenginerecomp-current79")
         for item in manifest["inputs"].values():
             self.assertRegex(item["sha256"], r"^[0-9a-f]{64}$")
             self.assertEqual(item["access"], "read-only")
@@ -180,8 +180,7 @@ class ManifestTests(unittest.TestCase):
         self.assertFalse(candidate["old_package_checkpoint_import"])
         self.assertFalse(candidate["initial_BRAM_asset_changed"])
         self.assertEqual(manifest["latest_toolkit_review"]["current_consumer_revision"], manifest["tool"]["revision"])
-        self.assertEqual(manifest["latest_toolkit_review"]["revision"],
-                         manifest["native_expansion73"]["latest_toolkit_review"]["revision"])
+        self.assertEqual(manifest["latest_toolkit_review"]["revision"], manifest["tool"]["revision"])
         self.assertTrue(manifest["latest_toolkit_review"]["runtime_adopted"])
         self.assertFalse(manifest["previous_latest_toolkit_review73"]["runtime_adopted"])
         self.assertEqual(manifest["available_upstream_review"]["current_consumer_revision"], manifest["tool"]["revision"])
@@ -257,7 +256,7 @@ class ManifestTests(unittest.TestCase):
     def test_static_expansion_keeps_prior_identities_and_scopes(self):
         manifest = json.loads((ROOT / "toolchain.json").read_text(encoding="utf-8"))
         current = manifest["static_expansion74"]
-        self.assertEqual(current["revision"], manifest["tool"]["revision"])
+        self.assertEqual(current["revision"], manifest["previous_qualified_tool74"]["revision"])
         self.assertEqual(current["prior_emitted"], manifest["native_expansion73"]["emitted"])
         self.assertEqual(current["lost"], 0)
         self.assertEqual(current["emitted"], current["prior_emitted"] + current["added"])
@@ -269,6 +268,21 @@ class ManifestTests(unittest.TestCase):
         for field in ("old_routes_requalified", "cross_sdk_checkpoint_import", "story_progression", "listening_or_hardware_qualified"):
             self.assertFalse(current[field], field)
         self.assertEqual(manifest["previous_qualified_tool73"]["revision"], manifest["native_expansion73"]["revision"])
+
+
+    def test_feedback_expansion_closes_sweep_gaps_without_loss(self):
+        manifest = json.loads((ROOT / "toolchain.json").read_text(encoding="utf-8"))
+        current = manifest["static_expansion75"]
+        self.assertEqual(current["revision"], manifest["tool"]["revision"])
+        self.assertEqual(current["prior_emitted"], manifest["static_expansion74"]["emitted"])
+        self.assertEqual(current["lost"], 0)
+        self.assertEqual(current["emitted"], current["prior_emitted"] + current["added"])
+        self.assertEqual(current["sweep"]["interpreted_steps"], 0)
+        self.assertEqual(current["sweep"]["guard_misses"], 0)
+        self.assertEqual(current["fresh_native_interpreted_steps"], 0)
+        self.assertEqual(current["fresh_native_steps"], current["fresh_reference_interpreted_steps"])
+        for field in ("old_routes_requalified", "cross_sdk_checkpoint_import", "story_progression", "listening_or_hardware_qualified"):
+            self.assertFalse(current[field], field)
 
 
 class PublicationAuditTests(unittest.TestCase):
