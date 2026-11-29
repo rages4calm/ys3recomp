@@ -57,7 +57,7 @@ def bound(path, digest, graph=None):
 
 def shared(arguments, environment):
     return json.loads(subprocess.check_output(arguments, cwd=ROOT, env=environment,
-                                              text=True, timeout=120))
+                                              text=True, timeout=900))
 
 
 def receipt_contract(receipt, qualification=None):
@@ -159,7 +159,7 @@ def recheck_inputs(snapshot):
         require(tree_members(directory) == members, 'Verified artifact membership changed: ' + directory)
 
 
-def verified_launch(tool, descriptor, binary, selected, environment):
+def verified_launch(tool, descriptor, binary, selected, environment, presentation=None):
     """Use one official verification object for binding and command derivation."""
     code = '''import json,sys
 from pathlib import Path
@@ -169,11 +169,14 @@ from scripts.play_local import sha,tree_members
 from pcerecomp import project
 tool,descriptor,binary=map(Path,sys.argv[2:5])
 expected=json.loads(sys.argv[5])
+presentation=json.loads(sys.argv[6])
 actual=verify_tool(tool,expected['revision'],expected['runtime_abi'])
 p=project.verify(descriptor)
 actual['shared_source_identity']=p['tool_identity']
 if actual!=expected:raise ValueError('Selected clean toolkit identity differs from its qualification')
 command=project.command_for(p,binary)
+# Launcher display/input options use the toolkit's own validator (desktop package verified by the caller).
+command+=project._presentation_args({'desktop':True},presentation) if presentation else []
 raw={str(path):p['identities'][name] for name,path in p['files'].items()}
 raw[str(descriptor)]=p['descriptor_sha256']
 directories=[tool/name for name in ('runtime','pcerecomp','cmake','scripts') if (tool/name).is_dir()]
@@ -191,11 +194,55 @@ print(json.dumps(dict(tool=actual,verification=dict(schema=1,verified=True,**pro
         require(not any(Path(prefix).iterdir()), 'Source-only import prefix must start empty')
         return shared([sys.executable, '-I', '-B', '-X', 'pycache_prefix=' + prefix,
                        '-c', code, str(ROOT), str(tool), str(descriptor), str(binary),
-                       json.dumps(selected)], environment)
+                       json.dumps(selected), json.dumps(presentation or {})], environment)
 
 
-def prepare():
+PRESENTATION_KEYS = {'mode', 'filter', 'shader', 'fullscreen', 'scale', 'input_profile', 'softness', 'persistence',
+                     'scanline', 'mask', 'grid', 'vignette', 'brightness', 'saturation'}
+
+
+def load_settings(path):
+    """Launcher settings: {"schema": 1, "presentation": {...}}; unknown keys are refused."""
+    value = load(path, size_limit=64 * 1024)
+    require(type(value) is dict and value.get('schema') == 1 and set(value) <= {'schema', 'presentation'},
+            'Unknown launcher settings layout')
+    presentation = value.get('presentation', {})
+    require(type(presentation) is dict and set(presentation) <= PRESENTATION_KEYS, 'Unknown presentation option')
+    if 'input_profile' in presentation:
+        profile = Path(presentation['input_profile'])
+        require(profile.is_absolute() and profile.is_file(), 'Input profile must be an existing absolute file')
+    return presentation
+
+
+PLAN_CACHE = ROOT / '.local/launcher/verified-plan.json'
+
+
+def cached_launch(key, compute):
+    """Reuse a fully verified launch plan only while every bound byte is unchanged.
+
+    The first launch runs the complete official verification (`compute`). Later launches
+    re-hash every raw input the plan bound (all observation-history members, descriptor,
+    module, toolkit sources) plus the generated-source tree membership; any change, or a
+    different selection/settings key, forces the full verification again.
+    """
+    try:
+        cached = json.loads(PLAN_CACHE.read_text(encoding='utf-8'))
+        if cached.get('schema') == 1 and cached.get('key') == key:
+            recheck_inputs(cached['plan'])
+            return cached['plan'], True
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    plan = compute()
+    PLAN_CACHE.parent.mkdir(parents=True, exist_ok=True)
+    temporary = PLAN_CACHE.with_suffix('.tmp')
+    temporary.write_text(json.dumps(dict(schema=1, key=key, plan=plan)), encoding='utf-8')
+    os.replace(temporary, PLAN_CACHE)
+    return plan, False
+
+
+def prepare(presentation=None):
     config = load(SELECTION)
+    config_digest = sha(SELECTION)
     require(config.get('schema') == 1, 'Unknown private launcher selection schema')
     qualification_digest = config['qualification']['digest']
     qfile = bound(**config['qualification'])
@@ -219,7 +266,10 @@ def prepare():
                 'Qualified toolkit differs from the bound descriptor ABI')
         selected = expected
     environment = dict(os.environ, PYTHONPATH=str(tool), PYTHONSAFEPATH='1', PYTHONDONTWRITEBYTECODE='1')
-    plan = verified_launch(tool, descriptor, Path(built['binary']), selected, environment)
+    profile = (presentation or {}).get('input_profile')
+    key = hashlib.sha256(json.dumps(dict(selection=config_digest, presentation=presentation or {},
+        input_profile=sha(profile) if profile else None, launcher=sha(Path(__file__))), sort_keys=True).encode()).hexdigest()
+    plan, reused = cached_launch(key, lambda: verified_launch(tool, descriptor, Path(built['binary']), selected, environment, presentation))
     require(plan['tool'] == selected, 'Selected clean toolkit identity differs from its qualified receipt')
     validate_project_binding(built, plan['verification'])
     package = verify_package(built, built['binary'])
@@ -253,9 +303,11 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--info', action='store_true', help='verify readiness and print paths without launching')
     mode.add_argument('--native-files', action='store_true', help='open the qualified generated-source folder')
+    parser.add_argument('--settings', type=Path, help='launcher settings JSON (display/input options only)')
     args = parser.parse_args()
     try:
-        selected, module, package, command, environment, isolation = prepare()
+        presentation = load_settings(args.settings) if args.settings else None
+        selected, module, package, command, environment, isolation = prepare(presentation)
         print('Selected native runtime ABI:', selected['runtime_abi'])
         print('Native source folder:', module.parent)
         print('Executable:', package['binary'])
@@ -278,6 +330,7 @@ def main():
         print('Private session logs:', session)
         record = {'kind': 'direct-manual-host', 'shared_project_run_used': False,
                   'tool': selected, 'command': command, 'package': package, 'environment': isolation,
+                  'presentation': presentation or {},
                   'guest_saves': 'volatile', 'working_directory_initially_empty': not any(cwd.iterdir())}
         with (session / 'stdout.log').open('xb') as out, (session / 'stderr.log').open('xb') as err:
             result = subprocess.run(command, cwd=cwd, env=environment, stdout=out, stderr=err)

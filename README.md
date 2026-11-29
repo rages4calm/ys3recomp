@@ -38,6 +38,25 @@ Generated source, builds, game inputs and raw proof remain private.
 The [remaster direction](docs/REMASTER_DIRECTION.md) records presentation,
 controller and save improvements and their individual readiness.
 
+## Companion launcher
+
+`launcher/` is a [Companion Launcher](https://github.com/rages4calm/companion-launcher)
+0.2.0 game adapter. It offers the display options the native host implements
+(picture mode, filter, window size, fullscreen, GPU shader presets and their
+strengths, softness, phosphor persistence), keyboard bindings for every Ys III
+action, and controller number, deadzone and button mapping. Play writes a host
+input profile and a settings file, then starts `scripts/play_local.py --settings`.
+That script passes every option through the toolkit's own presentation validator,
+keeping the verified launch chain. The first launch after a change verifies the
+whole build; later launches re-hash every bound file and start in seconds.
+
+```powershell
+dotnet build launcher -c Release
+```
+
+Persistent saves, an updater, player-side setup, cheats and widescreen are planned
+in [the remaster direction](docs/REMASTER_DIRECTION.md).
+
 ## Play the local build
 
 In a prepared checkout, double-click **Play Ys III.cmd**. Press Enter/Run at

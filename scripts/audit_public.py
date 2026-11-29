@@ -23,6 +23,8 @@ def allowed_path(name: str) -> bool:
         return False
     if name in ROOT_FILES:
         return True
+    if name == "launcher/.gitignore":
+        return True
     if len(path.parts) != 2 or path.name.startswith("."):
         return False
     directory = path.parts[0]
@@ -31,6 +33,8 @@ def allowed_path(name: str) -> bool:
         or (directory == "scripts" and path.suffix == ".py")
         or (directory == "tests" and path.name.startswith("test_") and path.suffix == ".py")
         or (directory == "src" and path.suffix in {".cpp", ".in"})
+        or (directory == "launcher" and path.suffix in {".cs", ".csproj", ".md", ".config"})
+        or name == "launcher/packages.lock.json"
     )
 
 

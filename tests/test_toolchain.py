@@ -306,6 +306,10 @@ class PublicationAuditTests(unittest.TestCase):
     def test_only_authored_paths_pass(self):
         self.assertTrue(AUDIT.allowed_path("src/module_bundle.cpp.in"))
         self.assertTrue(AUDIT.allowed_path("tests/test_synthetic.py"))
+        self.assertTrue(AUDIT.allowed_path("launcher/GameAdapter.cs"))
+        self.assertTrue(AUDIT.allowed_path("launcher/packages.lock.json"))
+        self.assertFalse(AUDIT.allowed_path("launcher/bin/ys3.Companion.exe"))
+        self.assertFalse(AUDIT.allowed_path("launcher/settings.json"))
         self.assertEqual(AUDIT.inspect_content("CLAUDE.md", b"Read the authored project instructions.\n"), [])
         for path in ("Play Ys III.cmd", "Native Files.cmd", "Clean Old Build Files.cmd"):
             with self.subTest(path=path):

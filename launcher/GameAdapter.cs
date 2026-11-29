@@ -1,0 +1,187 @@
+using System.Text.Json;
+using Companion.Launcher.Core;
+
+// Ys III adapter. Every option here maps to something the native host already implements;
+// unimplemented features (rebindable hotkeys, fast-forward, cheats) are not offered yet.
+public sealed class GameAdapter : JsonGameAdapterBase
+{
+    private static ChoiceItem C(string value, string label) => new(value, label);
+
+    // Guest actions Ys III uses, in toolkit action names, with the original keyboard defaults.
+    internal static readonly (string Action, string Label, string Keys, string Pad)[] Actions =
+    {
+        ("i", "Jump (button I)", "Z", "south"),
+        ("ii", "Attack (button II)", "X", "east"),
+        ("select", "Command menu (Select)", "Left Shift, Right Shift", "back"),
+        ("run", "Run / confirm", "Return", "start"),
+        ("up", "Up", "Up, Keypad 8", "dpup"),
+        ("right", "Right", "Right, Keypad 6", "dpright"),
+        ("down", "Down", "Down, Keypad 2", "dpdown"),
+        ("left", "Left", "Left, Keypad 4", "dpleft"),
+    };
+
+    internal static readonly string[] PadButtons =
+        { "south", "east", "west", "north", "back", "start", "leftshoulder", "rightshoulder", "dpup", "dpright", "dpdown", "dpleft" };
+
+    internal static readonly Dictionary<string, string> PadLabels = new()
+    {
+        ["south"] = "A / Cross (bottom)", ["east"] = "B / Circle (right)", ["west"] = "X / Square (left)", ["north"] = "Y / Triangle (top)",
+        ["back"] = "Back / Select / Share", ["start"] = "Start / Options", ["leftshoulder"] = "Left bumper (LB / L1)",
+        ["rightshoulder"] = "Right bumper (RB / R1)", ["dpup"] = "D-pad up", ["dpright"] = "D-pad right", ["dpdown"] = "D-pad down", ["dpleft"] = "D-pad left",
+    };
+
+    private static IEnumerable<OptionDefinition> Options()
+    {
+        yield return new("game.checkout", "Game", "Ys III project folder", OptionKind.Text,
+            OptionValue.From(DefaultCheckout()), "The ys3recomp folder that holds the qualified native build.");
+        yield return new("game.python", "Game", "Python", OptionKind.Text, OptionValue.From("python"),
+            "Python 3.11+ used to verify the build before each launch.");
+
+        yield return new("display.mode", "Display", "Picture", OptionKind.Choice, OptionValue.From("integer"),
+            "Sharp keeps square pixels at a whole-number size. Fill keeps square pixels and fills the window. 4:3 and 16:9 stretch.",
+            Choices: new[] { C("integer", "Sharp (whole-number scale)"), C("square", "Fill, square pixels"), C("4:3", "Stretch 4:3"), C("16:9", "Stretch 16:9") });
+        yield return new("display.filter", "Display", "Scaling filter", OptionKind.Choice, OptionValue.From("nearest"),
+            "Nearest keeps every pixel crisp; Linear softens scaled edges.",
+            Choices: new[] { C("nearest", "Nearest (crisp)"), C("linear", "Linear (soft)") });
+        yield return new("display.fullscreen", "Display", "Fullscreen", OptionKind.Boolean, OptionValue.From(false), "F11 also toggles fullscreen in game.");
+        yield return new("display.scale", "Display", "Window size", OptionKind.Integer, OptionValue.From(4), "Window scale, 1 to 6 times the original picture.", 1, 6);
+        yield return new("display.shader", "Display", "Shader", OptionKind.Choice, OptionValue.From("off"),
+            "GPU finishing shader (needs Direct3D 12 or Vulkan).",
+            Choices: new[] { C("off", "Off"), C("sharp", "Sharp"), C("crt", "CRT"), C("crt-mask", "CRT with aperture mask"), C("smooth", "Smooth"), C("lcd", "LCD grid"), C("mono", "Monochrome") });
+        yield return new("display.scanline", "Shader", "Scanlines", OptionKind.Integer, OptionValue.From(24), "CRT scanline strength, 0 to 100.", 0, 100);
+        yield return new("display.mask", "Shader", "Aperture mask", OptionKind.Integer, OptionValue.From(22), "CRT mask strength, 0 to 100.", 0, 100);
+        yield return new("display.grid", "Shader", "LCD grid", OptionKind.Integer, OptionValue.From(26), "LCD grid strength, 0 to 100.", 0, 100);
+        yield return new("display.vignette", "Shader", "Vignette", OptionKind.Integer, OptionValue.From(8), "Darkened corners, 0 to 100.", 0, 100);
+        yield return new("display.brightness", "Shader", "Brightness", OptionKind.Integer, OptionValue.From(100), "100 is unchanged; 0 to 200.", 0, 200);
+        yield return new("display.saturation", "Shader", "Saturation", OptionKind.Integer, OptionValue.From(100), "100 is unchanged; 0 to 200.", 0, 200);
+        yield return new("display.softness", "Shader", "Softness", OptionKind.Integer, OptionValue.From(0), "Horizontal blend like a composite TV; 0 is off.", 0, 100);
+        yield return new("display.persistence", "Shader", "Phosphor persistence", OptionKind.Integer, OptionValue.From(0), "Bright trails between frames; 0 is off.", 0, 100);
+
+        foreach (var (action, label, keys, _) in Actions)
+            yield return new($"key.{action}", "Keyboard", label, OptionKind.Text, OptionValue.From(keys),
+                "Up to four SDL key names separated by commas. Esc, Space and F11 stay reserved for quit, pause and fullscreen.");
+
+        yield return new("pad.index", "Controller", "Controller number", OptionKind.Integer, OptionValue.From(0),
+            "0 is the first connected controller.", 0, 15);
+        yield return new("pad.deadzone", "Controller", "Stick deadzone", OptionKind.Integer, OptionValue.From(16000),
+            "Left stick movement needed before Adol moves (0 to 32767).", 0, 32767);
+        var buttons = PadButtons.Select(b => C(b, PadLabels[b])).ToArray();
+        foreach (var (action, label, _, pad) in Actions)
+            yield return new($"pad.{action}", "Controller", label, OptionKind.Choice, OptionValue.From(pad), "Controller button for this action.", Choices: buttons);
+    }
+
+    private static readonly GameDefinition Game = new(
+        "ys3", "Ys III: Wanderers from Ys",
+        "Native PC port. Each launch verifies the qualified build before it starts.",
+        Options().ToArray(),
+        Branding: new LauncherTheme("#0E0B10", "#1C1520", "#C9963B", "#F3ECE0", "#A99F92"));
+
+    public GameAdapter(string? dataRoot = null) : base(Game, new[] { new ProfileDescriptor("original", "Original", "original") }, dataRoot ??
+        Environment.GetEnvironmentVariable("COMPANION_DATA_ROOT") ?? CompanionDataPaths.DesktopRoot()) { }
+
+    internal static string DefaultCheckout()
+    {
+        // launcher/bin/<configuration>/net8.0-windows -> repository root.
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        for (var i = 0; i < 6 && dir != null; i++, dir = dir.Parent)
+            if (File.Exists(Path.Combine(dir.FullName, "scripts", "play_local.py"))) return dir.FullName;
+        return "";
+    }
+
+    private static string S(IReadOnlyDictionary<string, JsonElement> v, string id) => v[id].GetString() ?? "";
+    private static int I(IReadOnlyDictionary<string, JsonElement> v, string id) => v[id].GetInt32();
+
+    internal static List<string> SplitKeys(string text) =>
+        text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+
+    public override IReadOnlyList<string> ValidateCustom(ProfileDescriptor profile, IReadOnlyDictionary<string, JsonElement> values)
+    {
+        var errors = new List<string>();
+        var owner = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (action, label, _, _) in Actions)
+        {
+            var keys = SplitKeys(S(values, $"key.{action}"));
+            if (keys.Count > 4) errors.Add($"{label}: at most four keys.");
+            foreach (var key in keys)
+            {
+                if (key.Length > 32 || key.Any(ch => ch > 127)) errors.Add($"{label}: '{key}' is not an SDL key name.");
+                else if (key is "Escape" or "Space" or "F11") errors.Add($"{label}: {key} is reserved by the game window.");
+                else if (owner.TryGetValue(key, out var other)) errors.Add($"{key} is used by both {other} and {label}.");
+                else owner[key] = label;
+            }
+        }
+        var pads = new Dictionary<string, string>();
+        foreach (var (action, label, _, _) in Actions)
+        {
+            var button = S(values, $"pad.{action}");
+            if (pads.TryGetValue(button, out var other)) errors.Add($"Controller button {button} is used by both {other} and {label}.");
+            else pads[button] = label;
+        }
+        return errors;
+    }
+
+    public override Readiness CheckReady(ProfileDescriptor profile, IReadOnlyDictionary<string, JsonElement> values)
+    {
+        var checkout = S(values, "game.checkout");
+        if (!Path.IsPathFullyQualified(checkout) || !File.Exists(Path.Combine(checkout, "scripts", "play_local.py")))
+            return new(false, "Set the Ys III project folder under Game, then Apply.");
+        if (!File.Exists(Path.Combine(checkout, ".local", "launcher", "selection.json")))
+            return new(false, "No qualified native build is selected in this project folder yet.");
+        return new(true, "Ready. The first launch after an update verifies the whole build (about two minutes); later launches start in seconds.");
+    }
+
+    internal static Dictionary<string, object> InputProfile(IReadOnlyDictionary<string, JsonElement> values)
+    {
+        var keyboard = new Dictionary<string, List<string>>();
+        var buttons = new Dictionary<string, string>();
+        foreach (var (action, _, _, _) in Actions)
+        {
+            keyboard[action] = SplitKeys(S(values, $"key.{action}"));
+            buttons[action] = S(values, $"pad.{action}");
+        }
+        var slot = new Dictionary<string, object>
+        {
+            ["port"] = 0, ["keyboard"] = keyboard,
+            ["gamepad"] = new Dictionary<string, object> { ["index"] = I(values, "pad.index"), ["deadzone"] = I(values, "pad.deadzone"), ["buttons"] = buttons },
+        };
+        return new() { ["format"] = "pce-desktop-input-1", ["schema"] = 1, ["slots"] = new[] { slot } };
+    }
+
+    internal static Dictionary<string, object> Presentation(IReadOnlyDictionary<string, JsonElement> values, string inputProfile)
+    {
+        var p = new Dictionary<string, object>
+        {
+            ["mode"] = S(values, "display.mode"), ["filter"] = S(values, "display.filter"),
+            ["fullscreen"] = values["display.fullscreen"].GetBoolean(), ["scale"] = I(values, "display.scale"),
+            ["softness"] = I(values, "display.softness"), ["persistence"] = I(values, "display.persistence"),
+            ["input_profile"] = inputProfile,
+        };
+        var shader = S(values, "display.shader");
+        if (shader != "off")
+        {
+            p["shader"] = shader;
+            foreach (var k in new[] { "scanline", "mask", "grid", "vignette", "brightness", "saturation" }) p[k] = I(values, $"display.{k}");
+        }
+        return p;
+    }
+
+    private static void WriteAtomic(string path, object value)
+    {
+        var temporary = path + ".tmp";
+        File.WriteAllText(temporary, JsonSerializer.Serialize(value, new JsonSerializerOptions { WriteIndented = true }));
+        File.Move(temporary, path, overwrite: true);
+    }
+
+    public override LaunchPlan BuildLaunchPlan(ProfileDescriptor profile, IReadOnlyDictionary<string, JsonElement> values, bool resume)
+    {
+        var checkout = S(values, "game.checkout");
+        var directory = Path.Combine(ProfileDirectory(profile), "launch");
+        Directory.CreateDirectory(directory);
+        var input = Path.Combine(directory, "input-profile.json");
+        var settings = Path.Combine(directory, "launch-settings.json");
+        WriteAtomic(input, InputProfile(values));
+        WriteAtomic(settings, new Dictionary<string, object> { ["schema"] = 1, ["presentation"] = Presentation(values, input) });
+        return new(S(values, "game.python"), checkout,
+            new[] { Path.Combine(checkout, "scripts", "play_local.py"), "--settings", settings });
+    }
+}
