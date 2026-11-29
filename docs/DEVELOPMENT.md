@@ -1,5 +1,22 @@
 # Consumer development
 
+## Static closure first
+
+Start every batch from the current catalogue, not from a playthrough. Export
+the emitted identities, run `scripts/ys3_static_closure.py` with the private
+numeric layout config (disc loads, loaded range, bank-call thunks), and declare
+the result with the toolkit's `declare-cd-loads` / `verify-cd-loads`. Prepare
+with `module.kind = "cd-loads"` and the unchanged observation history, build
+once, and gate that every prior emitted identity survives. Then run one fresh
+cold baseline (only when the SDK changed) and a hidden 136-selector sweep. The
+sweep's interpreted identities and guard misses are the next batch's inputs.
+
+Do not re-prove old routes whose identities are carried unchanged. Static
+candidates are declared-only until a fresh run executes them; report witnessed
+and unwitnessed counts separately. When a toolkit limit blocks the work, file an
+upstream issue with measured numbers and no game bytes, even if a consumer
+workaround exists.
+
 ## Area-first discovery
 
 Discover code through the title's file directory, area selectors and original

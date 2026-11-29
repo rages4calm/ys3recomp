@@ -1,4 +1,41 @@
-# Consumer status - 28 November 2026
+# Consumer status - 29 November 2026
+
+## 29 November - Static closure adds 32,597 native instructions on the latest toolkit
+
+Play selects the **127,164-identity** B074 build on toolkit
+[`4dda374`](https://github.com/rages4calm/pcenginerecomp/commit/4dda374477a1b4a10fe8adb42d3c895c68ddbb99)
+(ABI29, 146 files). The catalogue is 94,438 observed plus 32,726 declared-only
+identities. All 94,567 B073 identities survive; none is lost.
+
+**Method.** `scripts/ys3_static_closure.py` walks outward from every emitted
+identity through authenticated disc bytes: both sides of conditional branches,
+direct jumps and calls, call continuations only where an executed continuation
+proves the callee returns, and the title's bank-call thunks only under banks
+observed in executed code. Paths that reach only `BRK`, unsupported opcodes or
+unloaded bytes are pruned. The 32,597 new candidates plus the 129 prior
+declared-only entries are declared as single-instruction offline CD-load roots in
+59 groups. The toolkit re-derives and verifies every byte from the original
+disc. No guest ran to find them, and no old route was re-proven.
+
+**Baseline.** A fresh 22,570-frame opening from reset runs native, repeat and
+reference: **652,222,842 native / zero interpreted / zero guards**, equal to
+reference, with byte-identical native/repeat checkpoints. The 600-frame paced
+audio check accepts at least 441,881 native PCM frames with no unexpected active
+loss. No cross-SDK checkpoint was imported.
+
+**Sweep.** A hidden, muted 136-selector native room sweep ran 6,232,907,157
+native instructions. It executed only **166** of the new static candidates
+(4,745 retirements in 8 areas); the other candidates are compiled and guarded but
+not yet witnessed. It also exposed **88** byte-variant identities outside the
+catalogue, giving 3,233,937 interpreted retirements, 3,220,428 of them from two
+identities in one area-28 loop. These are the next batch's inputs. Sweep cases are
+discovery evidence, not native qualification.
+
+Upstream: [#73](https://github.com/rages4calm/pcenginerecomp/issues/73) (analysis
+graph over 64 MiB; a digest record fix was measured on this title) and
+[#75](https://github.com/rages4calm/pcenginerecomp/issues/75) (bank-call thunk
+effect contract). Story remains the living Tigre Mine boss opening. Campaign,
+listening and hardware parity remain unqualified.
 
 ## 28 November - Fast room variants close 979 more native gaps
 

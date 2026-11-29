@@ -155,11 +155,11 @@ class ManifestTests(unittest.TestCase):
     def test_published_identity_and_inputs(self):
         manifest = json.loads((ROOT / "toolchain.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["tool"]["runtime_abi"], 29)
-        self.assertEqual(manifest["tool"]["revision"], "31a69682345face7495862c90ce9387833027231")
+        self.assertEqual(manifest["tool"]["revision"], "4dda374477a1b4a10fe8adb42d3c895c68ddbb99")
         self.assertEqual(manifest["tool"]["source_sha256"],
-                         "f4da9deb88950384df409057a036ef73c6dad5a1dd21c3b3aa4fdfbc26a3e283")
-        self.assertEqual(manifest["tool"]["source_files"], 144)
-        self.assertEqual(manifest["tool"]["checkout"], ".deps/pcenginerecomp-current71")
+                         "a04506a1566f9e78e37345286771c24d54367ffe01dab540902d261aff4c5c2e")
+        self.assertEqual(manifest["tool"]["source_files"], 146)
+        self.assertEqual(manifest["tool"]["checkout"], ".deps/pcenginerecomp-current73")
         for item in manifest["inputs"].values():
             self.assertRegex(item["sha256"], r"^[0-9a-f]{64}$")
             self.assertEqual(item["access"], "read-only")
@@ -182,7 +182,8 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(manifest["latest_toolkit_review"]["current_consumer_revision"], manifest["tool"]["revision"])
         self.assertEqual(manifest["latest_toolkit_review"]["revision"],
                          manifest["native_expansion73"]["latest_toolkit_review"]["revision"])
-        self.assertFalse(manifest["latest_toolkit_review"]["runtime_adopted"])
+        self.assertTrue(manifest["latest_toolkit_review"]["runtime_adopted"])
+        self.assertFalse(manifest["previous_latest_toolkit_review73"]["runtime_adopted"])
         self.assertEqual(manifest["available_upstream_review"]["current_consumer_revision"], manifest["tool"]["revision"])
         self.assertFalse(manifest["available_upstream_review"]["consumer_adopted"])
 
@@ -223,14 +224,14 @@ class ManifestTests(unittest.TestCase):
         self.assertFalse(current["discovery"]["native_qualified"])
         self.assertFalse(current["full_matrix"])
         self.assertFalse(current["latest_toolkit_review"]["runtime_adopted"])
-        self.assertEqual(current["latest_toolkit_review"]["current_consumer_revision"], manifest["tool"]["revision"])
-        self.assertNotEqual(current["latest_toolkit_review"]["revision"], manifest["tool"]["revision"])
+        self.assertEqual(current["latest_toolkit_review"]["current_consumer_revision"], manifest["previous_qualified_tool73"]["revision"])
+        self.assertNotEqual(current["latest_toolkit_review"]["revision"], manifest["previous_qualified_tool73"]["revision"])
 
     def test_current_short_baseline_keeps_campaign_historical(self):
         manifest = json.loads((ROOT / "toolchain.json").read_text(encoding="utf-8"))
         current = manifest["native_expansion72"]
-        self.assertEqual(current["revision"], manifest["tool"]["revision"])
-        self.assertEqual(current["source_sha256"], manifest["tool"]["source_sha256"])
+        self.assertEqual(current["revision"], manifest["previous_qualified_tool73"]["revision"])
+        self.assertEqual(current["source_sha256"], manifest["previous_qualified_tool73"]["source_sha256"])
         self.assertEqual(current["emitted"], 88153 + current["added_original_identities"])
         self.assertGreater(current["added_original_identities"], 0)
         self.assertEqual(current["original_discovery_identities"], current["added_original_identities"])
@@ -251,6 +252,23 @@ class ManifestTests(unittest.TestCase):
         self.assertTrue(current["process_muted"])
         self.assertTrue(manifest["previous_qualified_tool67"]["story_checkpoint_historical"])
         self.assertEqual(manifest["native_expansion67"]["emitted"], 86229)
+
+
+    def test_static_expansion_keeps_prior_identities_and_scopes(self):
+        manifest = json.loads((ROOT / "toolchain.json").read_text(encoding="utf-8"))
+        current = manifest["static_expansion74"]
+        self.assertEqual(current["revision"], manifest["tool"]["revision"])
+        self.assertEqual(current["prior_emitted"], manifest["native_expansion73"]["emitted"])
+        self.assertEqual(current["lost"], 0)
+        self.assertEqual(current["emitted"], current["prior_emitted"] + current["added"])
+        self.assertEqual(current["emitted"], current["observed"] + current["declared_only"])
+        self.assertEqual(current["fresh_native_steps"], current["fresh_reference_interpreted_steps"])
+        self.assertEqual(current["fresh_native_interpreted_steps"], 0)
+        self.assertEqual(current["fresh_native_guard_misses"], 0)
+        self.assertFalse(current["sweep"]["native_qualified"])
+        for field in ("old_routes_requalified", "cross_sdk_checkpoint_import", "story_progression", "listening_or_hardware_qualified"):
+            self.assertFalse(current[field], field)
+        self.assertEqual(manifest["previous_qualified_tool73"]["revision"], manifest["native_expansion73"]["revision"])
 
 
 class PublicationAuditTests(unittest.TestCase):

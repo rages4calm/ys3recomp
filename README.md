@@ -8,23 +8,23 @@ The opening fight, fire and blue projectiles are captured; Adol is alive with
 Power Ring, Crystal, Tablet and Plate Mail remain held; Plate Mail and Power Ring
 are equipped.
 
-Play uses the qualified **94,567-identity** build on frozen ABI29
-[SDK31a6968](https://github.com/rages4calm/pcenginerecomp/commit/31a69682345face7495862c90ce9387833027231).
-Fast bounded room/input variants found 979 original fallback identities.
-The 64 selected native/repeat/reference windows now pass TCP,
-whole source/state/digital-PCM and hidden process-muted paced-audio checks.
-All 93,588 prior identities survive; 979 new full-source keys execute natively.
-31 windows replay full original routes and
-33 use authenticated original-frontier prefixes. Every original
-fallback key/count is promoted; omitted old-native tails are not claimed.
-Fresh witnesses cover 67,942 identities; 26,625 compiled identities
-remain unexercised in this milestone. Unvisited flags and combat phases may expose gaps.
+Play uses the qualified **127,164-identity** B074 build on the latest toolkit,
+ABI29 [`4dda374`](https://github.com/rages4calm/pcenginerecomp/commit/4dda374477a1b4a10fe8adb42d3c895c68ddbb99).
+A static closure walked outward from every already-native instruction through
+authenticated disc bytes and declared **32,597** new instructions as offline
+CD-load roots. All 94,567 prior identities survive (zero lost). No story walking
+was used, and no old route was re-proven.
 
-The newer tested [toolkit4dda374](https://github.com/rages4calm/pcenginerecomp/commit/4dda374477a1b4a10fe8adb42d3c895c68ddbb99)
-was reviewed separately and used for offline deterministic input authoring.
-Its changed runtime endpoint is not adopted in this frozen producer. No old
-checkpoint was rebound. Historical story remains the living Tigre Mine boss
-opening. Whole-game completion, listening and hardware parity remain unqualified.
+A fresh 22,570-frame opening from reset passes native, repeat and reference:
+652,222,842 native / zero interpreted / zero guards, with byte-identical
+native/repeat checkpoints. Paced 600-frame audio passes with no unexpected loss.
+A hidden 136-selector room sweep then ran 6.23 billion native instructions. It
+exercised only 166 of the new static candidates; the rest are compiled and
+guarded but not yet witnessed. It exposed 88 byte-variant identities outside the
+catalogue (3.23 million interpreted retirements, 3.22 million of them in one
+area-28 loop); these carry to the next batch. Historical story remains the living
+Tigre Mine boss opening. Whole-game completion, listening and hardware parity
+remain unqualified.
 
 Typed checkpoint diagnostics and upstream rendering helpers are available.
 Softness and persistence remain at zero; the original world view remains selected.
@@ -67,7 +67,7 @@ Keyboard controls remain available for pause, fullscreen and exit. The shared
 host's virtual-device checks cover mapping, hot-plugging and input release;
 physical-controller verification is separate.
 
-The build [ABI29 toolkit](https://github.com/rages4calm/pcenginerecomp/commit/31a69682345face7495862c90ce9387833027231)
+The build [ABI29 toolkit](https://github.com/rages4calm/pcenginerecomp/commit/4dda374477a1b4a10fe8adb42d3c895c68ddbb99)
 provides mixed live-overlay and history preparation, feedback, shared emission
 and audited additive checkpoint continuation. It also supplies optional title
 adapters and operation-local verified-input reuse; game enhancements still need
@@ -100,8 +100,8 @@ profile is not selected. Default synthesized Q remains in use for this disc.
 Requires Python 3.11+, CMake 3.20+, a C++20 compiler, Ninja and Git.
 
 ```sh
-git clone -c core.autocrlf=false https://github.com/rages4calm/pcenginerecomp .deps/pcenginerecomp-current70
-git -C .deps/pcenginerecomp-current70 checkout --detach 31a69682345face7495862c90ce9387833027231
+git clone -c core.autocrlf=false https://github.com/rages4calm/pcenginerecomp .deps/pcenginerecomp-current73
+git -C .deps/pcenginerecomp-current73 checkout --detach 4dda374477a1b4a10fe8adb42d3c895c68ddbb99
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++
 cmake --build build --parallel 4
 ctest --test-dir build --output-on-failure
