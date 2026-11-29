@@ -8,21 +8,22 @@ The opening fight, fire and blue projectiles are captured; Adol is alive with
 Power Ring, Crystal, Tablet and Plate Mail remain held; Plate Mail and Power Ring
 are equipped.
 
-Play uses the qualified **135,097-identity** build (batch 75) on toolkit
-ABI29 [`f05edae`](https://github.com/rages4calm/pcenginerecomp/commit/f05edae65043b7f6eaeae05ea654788aa6d92d0f).
-All 127,164 identities from the previous build survive. The 165 fallback gaps
-found by three hidden room sweeps are now native, and the toolkit's own static
-traversal, using its new bank-call thunk contract, declared 7,794 more.
+Play uses the qualified **137,626-identity** build (batch 76) on toolkit
+ABI29 [`c85dd03`](https://github.com/rages4calm/pcenginerecomp/commit/c85dd03cd85d3aee86611db7e459914d1202ccd7).
+All 135,097 identities from the previous build survive. Four new hidden sweep
+profiles (escape-right, left-combat, right-combat and low HP; 544 cases) found
+549 fallback gaps, all now native. The toolkit's evidence-checked traversal
+(proven returns, bank-call thunks and jump tables) declared 2,275 more.
 
 A fresh 22,570-frame opening from reset passes native, repeat and reference
-(652,222,842 native / zero interpreted / zero guards; native/repeat checkpoints
-byte-identical), and paced audio passes. A hidden 136-selector room sweep then
-runs **6,236,141,094 native and zero interpreted instructions with zero guard
-misses**. The same sweep on the previous build fell back for 3.23 million.
+(652,222,842 native / zero interpreted / zero guards), and paced audio passes.
+Two full 136-selector sweeps, seeded and low HP (272 cases), run
+**11,258,876,182 native and zero interpreted instructions with zero guard
+misses**. The low-HP sweep fell back for 8.5 million on the previous build.
 
-Static candidates stay declared-only until executed: 167 of 40,520 were
-witnessed by this sweep. Code reached only through later story states, other
-input patterns or unvisited disc files can still fall back. Historical story
+Static candidates stay declared-only until executed. Code reached only through
+later story states, bosses, cutscenes or unvisited disc files can still fall
+back to the interpreter, which remains correct but slower. Historical story
 remains the living Tigre Mine boss opening. Whole-game completion, listening
 and hardware parity remain unqualified.
 
@@ -67,7 +68,7 @@ Keyboard controls remain available for pause, fullscreen and exit. The shared
 host's virtual-device checks cover mapping, hot-plugging and input release;
 physical-controller verification is separate.
 
-The build [ABI29 toolkit](https://github.com/rages4calm/pcenginerecomp/commit/f05edae65043b7f6eaeae05ea654788aa6d92d0f)
+The build [ABI29 toolkit](https://github.com/rages4calm/pcenginerecomp/commit/c85dd03cd85d3aee86611db7e459914d1202ccd7)
 provides mixed live-overlay and history preparation, feedback, shared emission
 and audited additive checkpoint continuation. It also supplies optional title
 adapters and operation-local verified-input reuse; game enhancements still need
@@ -100,8 +101,8 @@ profile is not selected. Default synthesized Q remains in use for this disc.
 Requires Python 3.11+, CMake 3.20+, a C++20 compiler, Ninja and Git.
 
 ```sh
-git clone -c core.autocrlf=false https://github.com/rages4calm/pcenginerecomp .deps/pcenginerecomp-current79
-git -C .deps/pcenginerecomp-current79 checkout --detach f05edae65043b7f6eaeae05ea654788aa6d92d0f
+git clone -c core.autocrlf=false https://github.com/rages4calm/pcenginerecomp .deps/pcenginerecomp-current87
+git -C .deps/pcenginerecomp-current87 checkout --detach c85dd03cd85d3aee86611db7e459914d1202ccd7
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++
 cmake --build build --parallel 4
 ctest --test-dir build --output-on-failure

@@ -1,5 +1,35 @@
 # Consumer status - 29 November 2026
 
+## 29 November - Four new sweep profiles closed; low-HP sweep fully native
+
+Play selects the **137,626-identity** batch-76 build on toolkit
+[`c85dd03`](https://github.com/rages4calm/pcenginerecomp/commit/c85dd03cd85d3aee86611db7e459914d1202ccd7)
+(ABI29, 153 files): 95,648 observed plus 41,994 declared-only identities; all
+135,097 previous identities survive. 16 toolkit-derived roots use opcodes the
+emitter does not support.
+
+**Inputs.** Hidden sweeps on the previous build with four new profiles
+(escape-right, left-combat, right-combat, low HP; 544 cases) found 549 fallback
+identities carrying 8,554,843 interpreted retirements, mostly on the low-HP
+damage/death path. 105 genuine captures carry them into history; all 549 are
+emitted. The toolkit's RAM/CD traversal with execution evidence
+([#80](https://github.com/rages4calm/pcenginerecomp/issues/80)), the bank-call
+thunk contract and 7 jump-table contracts
+([#81](https://github.com/rages4calm/pcenginerecomp/issues/81)) declared 2,275
+identities. Only executed targets and banks are followed.
+
+**Baseline and checks.** The fresh 22,570-frame opening passes native, repeat
+and reference (652,222,842 native / zero interpreted / zero guards; byte-identical
+native/repeat checkpoints). Paced 600-frame audio accepts at least 441,728
+native PCM frames with no unexpected active loss. Two 136-selector sweeps
+(seeded and low HP, 272 cases) run **11,258,876,182 native / zero interpreted /
+zero guard misses**, with 86 deaths by design. 407 declared roots executed.
+
+Not yet covered: later story states and bosses, cutscenes, the ending and disc
+files outside the 20 area-code files. A BIOS-free boot (System Card routine
+replacement, [#89](https://github.com/rages4calm/pcenginerecomp/issues/89)) is
+requested upstream for the launcher phase.
+
 ## 29 November - Room sweep fully native on toolkit f05edae
 
 Play selects the **135,097-identity** batch-75 build on toolkit
