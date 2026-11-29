@@ -1,5 +1,129 @@
 # Consumer status - 28 November 2026
 
+## 28 November - Broad transition sweep closes 5,435 more gaps
+
+Play retains tested SDK31a6968, ABI29, production SHA256 `f4da9deb88950384df409057a036ef73c6dad5a1dd21c3b3aa4fdfbc26a3e283`,
+144 source files. The expanded catalogue preserves all 88,153 prior full-source
+identities and adds **5,435 genuine original keys**, all freshly native:
+**93,588 emitted / 93,458 observed / 2,619 declared**.
+History3 retains all 273 inherited raw captures and chronological selection
+stages; 72 new originals produce 345 inputs, without pruning or rewriting.
+
+Cheap fresh-process discovery covers **136 starting selectors**, using immediate
+leftward jump/combat input and at most four observed natural area changes.
+Living-only HP assists do not prevent instant hazards or resurrect Adol.
+Those older-package windows retire **7,259,302,188 native /
+2,846,432 interpreted instructions**, with 2,846,432 guards.
+Their counts remain discovery evidence; they are not fresh work in the new
+qualification and do not establish every flag, encounter or boss phase.
+
+The selected 72 original phase recipes close 5,435 fallback identities
+and exactly promote 2,667,631 interpreted retirements.
+36 windows replay their full original routes; 36 stop at authenticated
+original boundaries after the final fallback. Every original fallback
+key/count is promoted exactly. The omitted native-only tails are not
+replayed or claimed. This omits 20,000 original exercise frames per role; no
+host wall-time speedup is inferred.
+A fresh
+22,570-frame opening and its own loader checkpoint replace any need to rebind
+older-package state. Native/repeat/reference windows pass:
+
+| Starting selector | Fresh native instructions | Interpreted / guards |
+| --- | ---: | ---: |
+| 0 | 24,943,713 | 0 / 0 |
+| 8 | 50,124,924 | 0 / 0 |
+| 15 | 65,009,571 | 0 / 0 |
+| 16 | 52,106,038 | 0 / 0 |
+| 17 | 55,804,432 | 0 / 0 |
+| 25 | 57,456,774 | 0 / 0 |
+| 31 | 38,019,581 | 0 / 0 |
+| 32 | 60,457,314 | 0 / 0 |
+| 36 | 35,539,090 | 0 / 0 |
+| 40 | 18,534,628 | 0 / 0 |
+| 42 | 61,353,117 | 0 / 0 |
+| 43 | 60,268,273 | 0 / 0 |
+| 44 | 35,028,735 | 0 / 0 |
+| 45 | 60,500,172 | 0 / 0 |
+| 46 | 63,334,371 | 0 / 0 |
+| 48 | 60,494,870 | 0 / 0 |
+| 49 | 44,974,298 | 0 / 0 |
+| 51 | 33,481,913 | 0 / 0 |
+| 52 | 53,552,919 | 0 / 0 |
+| 54 | 24,605,698 | 0 / 0 |
+| 61 | 61,685,977 | 0 / 0 |
+| 62 | 45,807,915 | 0 / 0 |
+| 63 | 49,780,188 | 0 / 0 |
+| 64 | 43,464,318 | 0 / 0 |
+| 67 | 54,090,217 | 0 / 0 |
+| 70 | 60,820,327 | 0 / 0 |
+| 72 | 46,829,191 | 0 / 0 |
+| 73 | 59,845,897 | 0 / 0 |
+| 74 | 62,906,922 | 0 / 0 |
+| 75 | 62,654,316 | 0 / 0 |
+| 76 | 60,685,242 | 0 / 0 |
+| 78 | 61,208,405 | 0 / 0 |
+| 79 | 61,582,526 | 0 / 0 |
+| 80 | 7,322,914 | 0 / 0 |
+| 81 | 62,068,108 | 0 / 0 |
+| 82 | 62,967,079 | 0 / 0 |
+| 83 | 58,440,172 | 0 / 0 |
+| 84 | 59,747,742 | 0 / 0 |
+| 85 | 5,258,521 | 0 / 0 |
+| 89 | 15,247,302 | 0 / 0 |
+| 90 | 14,592,891 | 0 / 0 |
+| 92 | 15,620,132 | 0 / 0 |
+| 93 | 15,158,724 | 0 / 0 |
+| 95 | 30,807,216 | 0 / 0 |
+| 96 | 14,366,606 | 0 / 0 |
+| 99 | 61,232,926 | 0 / 0 |
+| 100 | 48,997,450 | 0 / 0 |
+| 101 | 18,113,269 | 0 / 0 |
+| 102 | 38,483,807 | 0 / 0 |
+| 103 | 6,020,639 | 0 / 0 |
+| 104 | 39,170,802 | 0 / 0 |
+| 105 | 7,217,316 | 0 / 0 |
+| 107 | 28,042,351 | 0 / 0 |
+| 109 | 14,595,887 | 0 / 0 |
+| 111 | 16,772,049 | 0 / 0 |
+| 112 | 60,566,840 | 0 / 0 |
+| 113 | 21,524,105 | 0 / 0 |
+| 114 | 60,705,740 | 0 / 0 |
+| 117 | 62,377,889 | 0 / 0 |
+| 118 | 62,726,379 | 0 / 0 |
+| 119 | 29,379,199 | 0 / 0 |
+| 121 | 55,747,339 | 0 / 0 |
+| 123 | 59,932,013 | 0 / 0 |
+| 124 | 59,618,250 | 0 / 0 |
+| 127 | 14,123,265 | 0 / 0 |
+| 128 | 10,561,352 | 0 / 0 |
+| 129 | 32,164,404 | 0 / 0 |
+| 130 | 62,545,460 | 0 / 0 |
+| 131 | 60,267,248 | 0 / 0 |
+| 132 | 42,031,461 | 0 / 0 |
+| 133 | 59,757,398 | 0 / 0 |
+| 134 | 67,808,684 | 0 / 0 |
+
+Primary cold, loader, phases and separate paced audio total **3,817,310,192 native /
+zero interpreted / zero guards**, equal to reference source counts, RAM/RGB,
+digital PCM and whole CORE/HOST under only the four-tier-counter projection.
+Native/repeat checkpoint bytes match. Fresh witnesses total 71,748; 21,840
+compiled identities remain unexercised in this milestone, not 21,840 known gaps.
+
+Hidden PID-muted paced audio runs 600 frames per role. Fresh nonzero accepted
+lower bounds are 441,881 native /
+441,523 reference; generated frames are
+442,268/442,268. Planned pause tails are
+355/713; queue equations hold with no
+unexpected active loss. Listening and hardware equivalence remain unqualified.
+
+Latest tested [`ea11f01`](https://github.com/rages4calm/pcenginerecomp/commit/ea11f01c44d7c70661eb1f86f9b0e966ee91372c)
+was reviewed as an analysis-only update: 57 affected checks pass and
+1 optional probe check is skipped. Its startup-stack option is for HuCard
+boot sources, not the CD overlay loader. Runtime SDK31 remains selected; no
+new retail or atlas execution proof is inferred from that review.
+Story progress remains the historical living Tigre Mine boss opening. Whole-game,
+full-matrix, boss-defeat and campaign-completion claims remain unproven.
+
 ## 28 November - Low-HP and room-transition sweeps close 311 new gaps
 
 Play selects ABI29 [`31a6968`](https://github.com/rages4calm/pcenginerecomp/commit/31a69682345face7495862c90ce9387833027231),

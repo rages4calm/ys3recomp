@@ -195,30 +195,43 @@ and natural story progression remain separate evidence classes.
 
 ## Current discovery boundary
 
-The selected SDK is `31a69682345face7495862c90ce9387833027231`, ABI29, 144 production files,
+The runtime remains SDK `31a69682345face7495862c90ce9387833027231`, ABI29, 144 files,
 SHA256 `f4da9deb88950384df409057a036ef73c6dad5a1dd21c3b3aa4fdfbc26a3e283` in
-`.deps/pcenginerecomp-current71`. Play selects 88,153 compiled identities.
-Keep the pin fixed through coherent discovery batches; adopt tested updates at
-milestones rather than resetting after every small room.
+`.deps/pcenginerecomp-current71`. Play selects 93,588 compiled identities.
+The newer tested ea11f01 checkout under `.deps/pcenginerecomp-current72` is
+analysis-only. Its startup-stack option cannot analyze CD overlay loading;
+do not imply runtime adoption from an advisory review.
 
-Five retained low-HP/transition captures close 311 new identities. The new
-22,570-frame authentic-reset baseline and five native/repeat/reference recipes
-use owning-package checkpoints only. Full source maps, RAM/RGB, digital PCM and
-complete CORE/HOST agree under the four-tier-counter policy; repeat checkpoint
-bytes match. Fresh milestone witnesses total 45,660; 42,493 emitted identities remain
-unexercised. Historical story/campaign evidence stays bound to its own package.
+Cheap natural-transition sweeps cover 136 starting selectors before one combined
+expansion. The selected 72 native/repeat/reference windows close 5,435
+fallback identities.
+36 windows replay their full original routes; 36 stop
+at authenticated original boundaries after the final fallback. Every
+original fallback key/count is promoted exactly. The omitted native-only
+tails are not replayed or claimed. This omits 20,000 original exercise
+frames per role; no host wall-time speedup is inferred.
+Fresh whole-source counts, RAM/RGB/PCM and CORE/HOST agree
+with only four tier counters projected; repeat checkpoint bytes match. Current
+witnesses total 71,748; 21,840 compiled identities are unexercised in this milestone.
+Historical story and other-package measurements remain separately bound.
 
-History version 3 retains 268 inherited original captures and selection stages;
-five new originals bring the ledger to 273. Use
-`history.history_limits(3)['input_limit']` (4,096), not legacy `MAX_INPUTS` (256).
-Never prune raw provenance, flatten recovery receipts or rebind older-SDK states.
+History3 preserves 273 inherited originals/stages plus 72 new inputs (345
+total). Use `history.history_limits(3)['input_limit']`; never prune provenance or
+flatten build receipts. The new package owns a genuine 22,570-frame cold prefix
+and loader checkpoint. Imported suffix-origin counters stay separate from fresh
+work. Do not relabel another package's checkpoint or claim a whole campaign.
 
-Use fast fresh-process sweeps with bounded seeded input, living-only HP assists,
-low-HP/death windows and verified multi-room transitions. Journal expected-byte
-writes and reject code or mirrored-code overlap. Keep cheap fallback counts
-separate; batch missing keys into one expansion and qualify at milestones.
-Prioritize untested flags and combat phases over repeating already closed rooms.
-An assisted endpoint or selector change is not campaign or boss completion.
+Use immediate ordinary input after verified room initialization, bounded natural
+transitions, seeded combat and separately verified low-HP death recipes. Keep
+source code original, journal expected-byte data edits and exclude every code
+alias. Living-only refills do not prevent instant hazards. Chapter/item flags
+need independent source/reference evidence; a raw context byte is not a preset.
+
+Retain all closed cheap worker receipts and useful original captures, including
+zero-gap cases. Keep cheap discovery separate from milestone qualification.
+Workers own bounded verified-input epochs and fresh admitted processes per case.
+Do not chase toolkit pins between small cases. Prefer the measured shorter
+supported baseline/continuation route, with exact package/SDK/machine gates.
 
 Latest `coverage-compose` preserves up to 32 original same-source atlas layers;
 retain original hashes/counts/mappings and unmapped full contexts. Composition
@@ -229,12 +242,16 @@ requires a headless package. Existing hidden desktop sweep controllers remain
 supported; do not bypass that headless check or build a duplicate retail package
 only to try an advisory feature.
 
-Discovery runs hidden/unthrottled with guest PCM intact. Separate paced audio
-runs hidden and PID-muted before any advance; verify queue conservation and
-fresh nonzero acceptance. Listening and hardware parity remain separate.
-Keep the current build runnable, one compact prior package and required source
-ancestry; archive closed proof with per-file hashes, restore only needed files
-and release temporary replay inputs. Do not relocate obsolete data elsewhere.
+Keep constructor inputs loose after compaction: original guard qualification,
+snapshot/meta, decoded table, literal opening plan, small helpers and current
+own checkpoints. Per-file archives preserve closed evidence; restore only exact
+needed members. Current build and one compact prior package remain runnable
+or explicitly restorable; obsolete raw proof retirement stays documented.
+
+Discovery remains hidden/unthrottled with guest PCM intact. Paced audio remains
+hidden and PID-muted before any advance, with exact queue/nonzero checks.
+Listening, hardware fidelity, full-game native coverage and remaster enhancements
+remain separate qualifications.
 
 Position edits synchronize both persistent and temporary actor copies using
 reviewed source mappings, expected full RAM, ordered CAS, field readback and

@@ -179,10 +179,12 @@ class ManifestTests(unittest.TestCase):
         self.assertFalse(candidate["planned_full136_replay"])
         self.assertFalse(candidate["old_package_checkpoint_import"])
         self.assertFalse(candidate["initial_BRAM_asset_changed"])
-        self.assertEqual(manifest["latest_toolkit_review"]["revision"], manifest["tool"]["revision"])
-        self.assertTrue(manifest["latest_toolkit_review"]["issue60_fix_in_current_consumer"])
+        self.assertEqual(manifest["latest_toolkit_review"]["current_consumer_revision"], manifest["tool"]["revision"])
+        self.assertEqual(manifest["latest_toolkit_review"]["revision"],
+                         manifest["native_expansion72"]["latest_toolkit_review"]["revision"])
+        self.assertFalse(manifest["latest_toolkit_review"]["runtime_adopted"])
         self.assertEqual(manifest["available_upstream_review"]["current_consumer_revision"], manifest["tool"]["revision"])
-        self.assertTrue(manifest["available_upstream_review"]["consumer_adopted"])
+        self.assertFalse(manifest["available_upstream_review"]["consumer_adopted"])
 
 
     def test_history3_adoption_preserves_original_ledger(self):
@@ -212,12 +214,24 @@ class ManifestTests(unittest.TestCase):
         self.assertFalse(current["advisory_tools"]["code_admission"])
         self.assertEqual(current["selectors"], [43, 84, 102, 115, 124])
 
+    def test_current_sweep_keeps_latest_analysis_separate(self):
+        manifest = json.loads((ROOT / "toolchain.json").read_text(encoding="utf-8"))
+        current = manifest["native_expansion72"]
+        self.assertEqual(manifest["native_expansion71"]["emitted"], 88153)
+        self.assertEqual(current["history_transport"]["inherited_inputs"], 273)
+        self.assertEqual(current["discovery"]["cases"], 136)
+        self.assertFalse(current["discovery"]["native_qualified"])
+        self.assertFalse(current["full_matrix"])
+        self.assertFalse(current["latest_toolkit_review"]["runtime_adopted"])
+        self.assertEqual(current["latest_toolkit_review"]["current_consumer_revision"], manifest["tool"]["revision"])
+        self.assertNotEqual(current["latest_toolkit_review"]["revision"], manifest["tool"]["revision"])
+
     def test_current_short_baseline_keeps_campaign_historical(self):
         manifest = json.loads((ROOT / "toolchain.json").read_text(encoding="utf-8"))
-        current = manifest["native_expansion71"]
+        current = manifest["native_expansion72"]
         self.assertEqual(current["revision"], manifest["tool"]["revision"])
         self.assertEqual(current["source_sha256"], manifest["tool"]["source_sha256"])
-        self.assertEqual(current["emitted"], 87842 + current["added_original_identities"])
+        self.assertEqual(current["emitted"], 88153 + current["added_original_identities"])
         self.assertGreater(current["added_original_identities"], 0)
         self.assertEqual(current["original_discovery_identities"], current["added_original_identities"])
         self.assertEqual(current["new_original_identities_unexercised"], 0)

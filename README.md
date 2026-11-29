@@ -8,38 +8,42 @@ The opening fight, fire and blue projectiles are captured; Adol is alive with
 Power Ring, Crystal, Tablet and Plate Mail remain held; Plate Mail and Power Ring
 are equipped.
 
-Play uses the qualified **88,153-identity** build on frozen ABI29
+Play uses the qualified **93,588-identity** build on frozen ABI29
 [`31a6968`](https://github.com/rages4calm/pcenginerecomp/commit/31a69682345face7495862c90ce9387833027231).
-Fast low-HP and multi-room transition sweeps found **311 new original source
-identities** across five retained captures. All 311 are now compiled and freshly
-exercised natively; all 87,842 prior compiled identities remain preserved.
-Unvisited paths and source variants may still expose gaps.
+A broad fast sweep of **136 starting selectors** tested bounded ordinary-input
+transitions and combat paths. It found **5,435 original fallback identities**;
+the selected 72 assisted phase windows now pass native/repeat/reference
+verification through TCP. The catalogue preserves all 88,153 prior identities
+and adds 5,435 genuine original keys, all freshly executed natively.
+36 windows replay their full original routes; 36 stop at authenticated
+original boundaries after the final fallback. Every original fallback
+key/count is promoted exactly. The omitted native-only tails are not
+replayed or claimed. This omits 20,000 original exercise frames per role; no
+host wall-time speedup is inferred.
+Unvisited flags and source variants may still expose gaps.
 
-History version 3 retains all 268 inherited originals and selection stages;
-five new originals bring the ledger to 273, without rewriting raw bytes.
-One new **22,570-frame authentic-reset opening** creates owning checkpoints,
-then **five assisted native/repeat/reference windows** test low-HP room 102
-and transitions 43→48, 84→85, 115→117 and 124→125 through TCP.
-This is coverage discovery and verification; story progress stays at the living
-Tigre Mine boss opening recorded above.
+History version 3 preserves all 273 inherited originals and selection stages;
+72 new originals bring the ledger to 345, without rewriting raw bytes.
+One new **22,570-frame authentic-reset opening** creates owning checkpoints.
+The runtime SDK remains unchanged; no earlier-package checkpoint is rebound.
+Story progress remains the living Tigre Mine boss opening recorded above.
 
-Cold, loader, room and audio primary windows total **924,458,334 fresh native /
-zero interpreted instructions / zero guards**. Full source retirement maps,
-RAM/RGB, digital PCM and complete CORE/HOST agree with reference, projecting
-only four execution-tier counters. Native/repeat checkpoint bytes match.
-Fresh captures witness **45,660 identities**; **42,493 emitted identities**
-remain unexercised in this milestone. Whole-game native completion remains unproven.
+Cold, loader, selected phases and audio primary windows total **3,817,310,192 fresh
+native / zero interpreted instructions / zero guards**. Full source retirement
+maps, RAM/RGB, digital PCM and complete CORE/HOST agree with reference,
+projecting only four execution-tier counters. Native/repeat checkpoint bytes
+match. Fresh captures witness **71,748 identities**; **21,840 emitted identities**
+remain unexercised in this milestone. This is not whole-game native completion.
 
-Separate 600-frame paced native/reference audio checks remain hidden and
-process-muted. SDL delivery accepts at least **441,440 fresh nonzero PCM
-frames** per role with exact queue accounting and no unexpected active loss.
-Listening and hardware equivalence remain unqualified.
+Separate 600-frame paced native/reference audio checks stay hidden and
+process-muted. SDL accepts at least **441,523 fresh nonzero PCM frames** per
+role with exact queue accounting and no unexpected active loss. Listening and
+hardware parity remain unqualified.
 
-Latest-toolkit layered coverage composition and the improved dark viewer were
-exercised on two genuine retained source-bound layers. Original documents and
-unmapped contexts remain explicit; advisory maps never authorize code admission
-or prove new execution. The input explorer still requires a headless package;
-this milestone uses qualified hidden desktop room controllers.
+The newer tested toolkit [`ea11f01`](https://github.com/rages4calm/pcenginerecomp/commit/ea11f01c44d7c70661eb1f86f9b0e966ee91372c)
+was reviewed separately. Its startup-stack analysis applies to HuCard boot
+sources, not Ys III's CD overlays; the qualified runtime remains SDK31a6968.
+Advisory analysis and toolkit checks do not prove new game execution.
 
 Typed checkpoint diagnostics and upstream rendering helpers are available.
 Softness and persistence remain at zero; the original world view remains selected.
