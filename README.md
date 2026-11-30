@@ -8,8 +8,11 @@ The opening fight, fire and blue projectiles are captured; Adol is alive with
 Power Ring, Crystal, Tablet and Plate Mail remain held; Plate Mail and Power Ring
 are equipped.
 
-Play uses the qualified **137,626-identity** build (batch 77) on toolkit ABI29
-[`8c31797`](https://github.com/rages4calm/pcenginerecomp/commit/8c317971e5957f256817c0e79e31144056712dc3).
+Play uses the qualified **137,640-identity** build (batch 78) on toolkit ABI29
+[`2caa103`](https://github.com/rages4calm/pcenginerecomp/commit/2caa1030a3c27a150ca1b628744ef25d3d4def7e). It adds 227 operand-live
+sites, so runtime-patched operands compile natively even in variants never recorded.
+A first attempt that also dropped the recorded variants fell back 9,334 times in one
+room (toolkit #102) and was not published.
 **105,271** of its native instructions are now declared from a numbers-only map of
 the player's own disc (which instruction, which disc file and address; no game
 bytes). Only 32,355 still come from recorded runs, from 239 captures instead of 576:
@@ -93,7 +96,7 @@ Keyboard controls remain available for pause, fullscreen and exit. The shared
 host's virtual-device checks cover mapping, hot-plugging and input release;
 physical-controller verification is separate.
 
-The build [ABI29 toolkit](https://github.com/rages4calm/pcenginerecomp/commit/8c317971e5957f256817c0e79e31144056712dc3)
+The build [ABI29 toolkit](https://github.com/rages4calm/pcenginerecomp/commit/2caa1030a3c27a150ca1b628744ef25d3d4def7e)
 provides mixed live-overlay and history preparation, feedback, shared emission
 and audited additive checkpoint continuation. It also supplies optional title
 adapters and operation-local verified-input reuse; game enhancements still need
@@ -126,8 +129,8 @@ profile is not selected. Default synthesized Q remains in use for this disc.
 Requires Python 3.11+, CMake 3.20+, a C++20 compiler, Ninja and Git.
 
 ```sh
-git clone -c core.autocrlf=false https://github.com/rages4calm/pcenginerecomp .deps/pcenginerecomp-8c31797
-git -C .deps/pcenginerecomp-8c31797 checkout --detach 8c317971e5957f256817c0e79e31144056712dc3
+git clone -c core.autocrlf=false https://github.com/rages4calm/pcenginerecomp .deps/pcenginerecomp-2caa103
+git -C .deps/pcenginerecomp-2caa103 checkout --detach 2caa1030a3c27a150ca1b628744ef25d3d4def7e
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++
 cmake --build build --parallel 4
 ctest --test-dir build --output-on-failure
