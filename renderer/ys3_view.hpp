@@ -217,9 +217,9 @@ inline std::optional<Window> displayed_window(Room& room, const Video& v) {
                 if (ok > best.matched) { best.matched = ok; best.tx = tx; best.ty = ty; best_ctr = room.ctr_ref; }
             }
     // Animated scenes (waves, falling light) rewrite a share of cells every pass and often repeat, so no position
-    // reaches 90% and neighbours score alike. Then trust the game's own camera: its position must match half the
+    // reaches 85% and neighbours score alike. Then trust the game's own camera: its position must match half the
     // cells and come within 2% of the best. The exact check that follows compares the guest pixels themselves.
-    if (best.matched * 10 < window_cells * 9) {
+    if (best.matched * 100 < window_cells * 85) {
         const unsigned own = at[12];   // d(0,0)
         if (own * 2 < window_cells || (best.matched - own) * 50 > window_cells) return std::nullopt;   // not a room scene we model
         best.matched = own; best.tx = room.cam_x >> 3; best.ty = room.cam_y >> 3;
@@ -266,15 +266,15 @@ inline std::optional<Output> compose(Room& room, const Video& v, unsigned width,
         const int wy = win->world_y0 + int(line - play_top);
         for (unsigned x = 0; x < width; ++x) {
             const int wx = view_left + int(x);
+            // Displayed cells come from the shown buffer even past the declared room size (some scenes scroll
+            // through a wrapping map); the declared size only limits the modelled extension.
             unsigned bg = 0;
-            if (wx >= 0 && wx < room.right && wy >= 0 && wy < room.bottom) {
-                const int col = wx >> 3, row = wy >> 3, j = col - win->tx, r = row - win->ty;
-                std::uint16_t word;
-                if (j >= 2 && j < 33 && r >= 0 && r < 16) word = v.vram[((win->buffer_row + unsigned(r)) & 63) * 64 + unsigned(j)];
-                else {
-                    word = room.bat(col, row, col - win->tx - 2, win->ty);
-                    if (auto it = subst.find(word); it != subst.end()) word = it->second;
-                }
+            const int col = wx >> 3, row = wy >> 3, j = col - win->tx, r = row - win->ty;
+            if (j >= 2 && j < 33 && r >= 0 && r < 16)
+                bg = bg_index(v.vram, v.vram[((win->buffer_row + unsigned(r)) & 63) * 64 + unsigned(j)], unsigned(wx & 7), unsigned(wy & 7));
+            else if (wx >= 0 && wx < room.right && wy >= 0 && wy < room.bottom) {
+                auto word = room.bat(col, row, col - win->tx - 2, win->ty);
+                if (auto it = subst.find(word); it != subst.end()) word = it->second;
                 bg = bg_index(v.vram, word, unsigned(wx & 7), unsigned(wy & 7));
             }
             const auto at = line * width + x;
