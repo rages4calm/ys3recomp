@@ -177,7 +177,7 @@ actual['shared_source_identity']=p['tool_identity']
 if actual!=expected:raise ValueError('Selected clean toolkit identity differs from its qualification')
 command=project.command_for(p,binary)
 # Launcher display/input options use the toolkit's own validator (desktop package verified by the caller).
-command+=project._presentation_args({'desktop':True},presentation) if presentation else []
+command+=project._presentation_args({'desktop':True},presentation,renderer='port_renderer' in p['config']) if presentation else []
 raw={str(path):p['identities'][name] for name,path in p['files'].items()}
 raw[str(descriptor)]=p['descriptor_sha256']
 directories=[tool/name for name in ('runtime','pcerecomp','cmake','scripts') if (tool/name).is_dir()]
