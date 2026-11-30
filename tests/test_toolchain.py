@@ -155,11 +155,11 @@ class ManifestTests(unittest.TestCase):
     def test_published_identity_and_inputs(self):
         manifest = json.loads((ROOT / "toolchain.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["tool"]["runtime_abi"], 29)
-        self.assertEqual(manifest["tool"]["revision"], "c85dd03cd85d3aee86611db7e459914d1202ccd7")
+        self.assertEqual(manifest["tool"]["revision"], "8c317971e5957f256817c0e79e31144056712dc3")
         self.assertEqual(manifest["tool"]["source_sha256"],
-                         "5ff6ef484b83c264ae5625b83c1046872779dd3101227f1bace9402d6a3b26b4")
-        self.assertEqual(manifest["tool"]["source_files"], 153)
-        self.assertEqual(manifest["tool"]["checkout"], ".deps/pcenginerecomp-current87")
+                         "503abcc5e924a5a741219823c1fba79a7388e93ba249fcac53a61f899df2f26e")
+        self.assertEqual(manifest["tool"]["source_files"], 155)
+        self.assertEqual(manifest["tool"]["checkout"], ".deps/pcenginerecomp-8c31797")
         for item in manifest["inputs"].values():
             self.assertRegex(item["sha256"], r"^[0-9a-f]{64}$")
             self.assertEqual(item["access"], "read-only")
@@ -290,7 +290,7 @@ class ManifestTests(unittest.TestCase):
     def test_profile_sweeps_close_all_gaps_without_loss(self):
         manifest = json.loads((ROOT / "toolchain.json").read_text(encoding="utf-8"))
         current = manifest["static_expansion76"]
-        self.assertEqual(current["revision"], manifest["tool"]["revision"])
+        self.assertEqual(current["revision"], manifest["previous_qualified_tool76"]["revision"])
         self.assertEqual(current["prior_emitted"], manifest["static_expansion75"]["emitted"])
         self.assertEqual(current["lost"], 0)
         self.assertEqual(current["emitted"], current["prior_emitted"] + current["added"])
@@ -300,6 +300,18 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(current["fresh_native_interpreted_steps"], 0)
         for field in ("old_routes_requalified", "cross_sdk_checkpoint_import", "story_progression", "listening_or_hardware_qualified"):
             self.assertFalse(current[field], field)
+
+
+    def test_numeric_map_build_keeps_every_identity(self):
+        manifest = json.loads((ROOT / "toolchain.json").read_text(encoding="utf-8"))
+        current = manifest["numeric_map77"]
+        self.assertEqual(current["revision"], manifest["tool"]["revision"])
+        self.assertEqual(current["prior_emitted"], manifest["static_expansion76"]["emitted"])
+        self.assertEqual(current["lost"], 0)
+        self.assertEqual(current["disc_declared"] + current["history_only"], current["emitted"])
+        self.assertLess(current["history_captures"], current["previous_history_captures"])
+        self.assertEqual(current["sweep"]["interpreted_steps"], 0)
+        self.assertEqual(current["fresh_native_interpreted_steps"], 0)
 
 
 class PublicationAuditTests(unittest.TestCase):

@@ -1,5 +1,17 @@
 # Consumer development
 
+## Build pipeline
+
+Builds run through one private, resumable pipeline: preflight (inputs, toolkit
+cleanliness, controller name check), history, declare, produce, gate, cold,
+sweep, audio and qualify. Each step records its result; a failed step stops the
+run, and the same command resumes there. The module input is a numbers-only
+`pce-cd-load-map-1` of the disc plus a minimal observation history for code the
+disc cannot reproduce. The gate refuses any lost identity. The cold opening runs
+all three roles only when the toolkit changed. Sweeps use up to nine parallel guests.
+Full 136-selector sweeps are for builds that add code; toolkit-branch checks
+use the cold opening.
+
 ## Static closure first
 
 Start every batch from the current catalogue, not from a playthrough. Export

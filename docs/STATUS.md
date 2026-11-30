@@ -1,4 +1,26 @@
-# Consumer status - 29 November 2026
+# Consumer status - 30 November 2026
+
+## 30 November - Numbers-only disc map replaces most capture history (batch 77)
+
+Play selects batch 77 on toolkit [`8c31797`](https://github.com/rages4calm/pcenginerecomp/commit/8c317971e5957f256817c0e79e31144056712dc3)
+(ABI29, 155 files). All 137,626 identities of batch 76 survive. 105,271 are declared
+from a `pce-cd-load-map-1` of the original disc (103 groups: the 20 area-code files
+with the resident program, plus five program files that load at `$100800`). The
+other 32,355 remain observation history, now composed from 239 captures (was 576):
+14,653 self-modified operand variants at 245 sites, 17,483 System Card ROM, 117
+work-RAM and 102 opcode-changed identities.
+
+The build ran through the new resumable pipeline. Prepare took 144 s (formerly about
+45 min) and the compile 602 s. The fresh 22,570-frame opening passes native, repeat
+and reference with zero interpreted and zero guards. Paced audio accepts at least
+441,637 native PCM frames. The 136-selector seeded sweep on 9 parallel guests runs
+6,236,141,094 native / zero interpreted / zero guard misses. A launch verifies in
+32 s the first time and 2 s after that.
+
+The toolkit's System Card routine replacement (milestone 1, eight routines) was
+verified on Ys III: 66,902 calls, zero mismatches; replace mode reaches
+byte-identical WRAM and frames, while the guest PCM hash still differs. Upstream:
+[#99](https://github.com/rages4calm/pcenginerecomp/issues/99) operand-live sites.
 
 ## 29 November - Four new sweep profiles closed; low-HP sweep fully native
 
