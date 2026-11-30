@@ -202,6 +202,7 @@ inline std::optional<Window> displayed_window(Room& room, const Video& v) {
     best.buffer_row = y >> 3 & 63;   // the game shows BAT rows from here (second buffer starts at row 18)
     // The shown buffer was built one logic pass earlier, so the animation counter may be one step behind.
     int best_ctr = room.ctr;
+    std::array<unsigned, 25> at{};   // best match per camera position (over the counter candidates)
     for (int dc = 0; dc >= -1; --dc)
         for (int dty = -2; dty <= 2; ++dty)
             for (int dtx = -2; dtx <= 2; ++dtx) {
@@ -211,9 +212,19 @@ inline std::optional<Window> displayed_window(Room& room, const Video& v) {
                 for (int r = 0; r < 16; ++r)
                     for (int j = 2; j < 33; ++j)
                         ok += room.bat(tx + j, ty + r, j - 2, ty) == v.vram[((best.buffer_row + unsigned(r)) & 63) * 64 + unsigned(j)];
+                auto& slot = at[unsigned((dty + 2) * 5 + dtx + 2)];
+                slot = std::max(slot, ok);
                 if (ok > best.matched) { best.matched = ok; best.tx = tx; best.ty = ty; best_ctr = room.ctr_ref; }
             }
-    if (best.matched * 10 < window_cells * 9) return std::nullopt;   // not a room scene we model
+    // Animated scenes (waves, falling light) rewrite a share of cells every pass and often repeat, so no position
+    // reaches 90% and neighbours score alike. Then trust the game's own camera: its position must match half the
+    // cells and come within 2% of the best. The exact check that follows compares the guest pixels themselves.
+    if (best.matched * 10 < window_cells * 9) {
+        const unsigned own = at[12];   // d(0,0)
+        if (own * 2 < window_cells || (best.matched - own) * 50 > window_cells) return std::nullopt;   // not a room scene we model
+        best.matched = own; best.tx = room.cam_x >> 3; best.ty = room.cam_y >> 3;
+        // keep best_ctr: the counter that scored best at any position also builds this one
+    }
     room.tx_ref = best.tx; room.ctr_ref = best_ctr;
     best.world_x0 = best.tx * 8 + int(x);
     best.world_y0 = best.ty * 8 + int(y & 7);
