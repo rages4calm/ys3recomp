@@ -17,6 +17,7 @@ constexpr unsigned guest_width = 288, guest_height = 240;
 constexpr unsigned play_top = 24, play_bottom = 151;   // line 151 already uses the HUD scroll
 constexpr unsigned edge = 16;                          // guest border columns (sprites) on each side
 constexpr std::uint32_t wram = 0x1F0000, plane_a = 0x10E000, plane_b = 0x10F000, area_file = 0x106000;
+constexpr std::uint32_t code_81 = 0x102000;   // bank $81 (logical $6000): the room builder and its tables
 
 struct Video {
     const std::uint16_t* vram;       // 32768 words
@@ -26,7 +27,8 @@ struct Video {
     const std::uint16_t* scroll_y;
 };
 
-// The toolkit latches the VDC's internal SAT after the end-of-frame SATB DMA, i.e. the next frame's sprites.
+// Toolkits before #117 latched the SAT after the end-of-frame SATB DMA, i.e. the next frame's sprites; the
+// harness still uses this for captures from those builds.
 // Ys III double-buffers its SATB in VRAM ($0E00/$0F00) and points R19 at the next page before that DMA, so the
 // displayed frame's table is the other page, still intact in the latched VRAM. Measured on real frames: 100%.
 inline std::array<std::uint16_t, 256> displayed_satb(const std::uint16_t* vram, std::uint16_t r19) {
@@ -38,25 +40,64 @@ inline std::array<std::uint16_t, 256> displayed_satb(const std::uint16_t* vram, 
 
 struct Room {
     int cam_x = 0, cam_y = 0;
-    std::uint8_t f54 = 0, f55 = 0;
+    std::uint8_t f24 = 0, f54 = 0, f55 = 0;
     unsigned stride = 0, rows = 0, mask = 0;
     std::array<std::uint16_t, 3> tiles{};
     std::array<std::uint8_t, 128> flag{};
-    std::array<std::uint8_t, 512> strip{};
+    std::array<std::uint8_t, 2048> strip{};   // 16 rows of 32, plus the pages the $24 strip modes step into
     std::vector<std::uint8_t> a, b;
     int right = 0, bottom = 0;
-    int tx_ref = 0;   // tile camera of the displayed window (parallax origin)
+    int tx_ref = 0;    // tile camera of the displayed window (parallax origin)
+    int ctr = 0;       // $37B5 animation counter as read; ctr_ref is the value the displayed window was built with
+    int ctr_ref = 0;
+    // $55 bit6: layer-A cells take palette 14, or palette 0 inside a per-row column window ($6ED3/$6EF4)
+    // that is active only while $2D67 == 5. Window start = the builder's own operand at $6ED9 + table $6EFD.
+    bool dim = false, spot = false;
+    int spot_base = 0;
+    std::array<std::uint8_t, 32> spot_table{};
+    std::uint16_t a_palette(int brow, int screen_col) const {
+        if (!dim) return 0;
+        if (spot) {
+            const int x0 = spot_base + spot_table[2 * brow], x1 = x0 + spot_table[2 * brow + 1];
+            if (screen_col >= x0 && screen_col < x1) return 0;
+        }
+        return 0xE000;
+    }
+
+    // Layer-B byte offset for window row brow at window column screen_col ($6D70: base + ((screen + add) & mask)).
+    unsigned b_offset(int brow, int screen_col) const {
+        const int tl = tx_ref & 0xFF, c = ctr_ref & 0xFF;
+        int base = 0, add = 0, wrap = 0x1F;
+        if (f24 & 0x20) { base = 32 * (c & 3); add = tl >> 1; }
+        else if (f24 & 0x02) { add = c >> 1; wrap = 0x7F; }
+        else if (f24 & 0x40) { base = (tl & 1) ? 0 : 0x20; add = tl >> 1; }
+        else if (f54 & 0x10)   // half-speed parallax; the wide view wraps by the 128-column layer
+            return unsigned(brow * 0x100 + (((tl >> 1) + 1 + screen_col) % 128 + 128) % 128) & 0xFFF;
+        else if (f24 & 0x04) { add = c >> 1; }
+        else if (f54 & 0x20) { base = 32 * (c & 3); }
+        else if (f54 & 0x40) { base = 32 * (c & 7); }
+        else if (f54 & 0x08) { add = c; }
+        return unsigned(brow * 0x100 + base + ((screen_col + add) & wrap)) & 0xFFF;
+    }
+    // Strip byte offset ($6E26: page step and column add, then & $1F).
+    unsigned strip_offset(int brow, int screen_col) const {
+        const int tl = tx_ref & 0xFF;
+        int page = 0, add = 0;
+        if (f24 & 0x08) { page = (tl & 1) ? 0 : 2; add = tl >> 1; }
+        else if (f24 & 0x40) { page = 6 - 2 * (tl & 3); add = tl >> 1; }
+        else if (f54 & 0x04) { add = ctr_ref & 0xFF; }
+        return unsigned(page * 0x100 + 32 * brow + ((screen_col + add) & 0x1F)) & 0x7FF;
+    }
 
     // BAT word the game would write for map cell (col,row) at window column screen_col ($6CD8 rule).
     std::uint16_t bat(int col, int row, int screen_col, int top_row) const {
         const auto cell = a[unsigned(row * int(stride) + col) & mask] & 0x7F;
         const auto sel = f55 & 0x30;
-        if (!(flag[cell] & 0x80) || sel == 0x10) return std::uint16_t(tiles[0] + cell);
         const int brow = ((row - top_row) % 16 + 16) % 16;
-        const int bc = (f54 & 0x10) ? ((((tx_ref & 0xFF) >> 1) + 1 + screen_col) % 128 + 128) % 128 : (screen_col & 0x1F);
-        const std::uint8_t v = (f55 & 2) ? 0 : b[unsigned(brow * 0x100 + bc) & 0xFFF];
+        if (!(flag[cell] & 0x80) || sel == 0x10) return std::uint16_t(a_palette(brow, screen_col) | (tiles[0] + cell));
+        const std::uint8_t v = (f55 & 2) ? 0 : b[b_offset(brow, screen_col)];
         if (sel == 0x30 || (v == 0 && sel == 0x20))
-            return std::uint16_t(0x2000 + tiles[2] + strip[32 * brow + (screen_col & 0x1F)]);
+            return std::uint16_t(0x2000 + tiles[2] + strip[strip_offset(brow, screen_col)]);
         return std::uint16_t(0x1000 + tiles[1] + v);
     }
 };
@@ -68,18 +109,29 @@ template <class Peek> std::optional<Room> read_room(Peek&& peek) {
     auto s16 = [&](std::uint32_t at) { const int v = w16(at); return v & 0x8000 ? v - 0x10000 : v; };
     Room r;
     r.cam_x = s16(0xD0C); r.cam_y = s16(0xD0E);
-    r.f54 = std::uint8_t(w8(0x54)); r.f55 = std::uint8_t(w8(0x55));
+    r.f24 = std::uint8_t(w8(0x24)); r.f54 = std::uint8_t(w8(0x54)); r.f55 = std::uint8_t(w8(0x55));
+    r.ctr = r.ctr_ref = w8(0x17B5);
+    if (r.f55 & 0x40) {
+        r.dim = true;
+        r.spot = w8(0xD67) == 5;
+        auto code = [&](std::uint32_t at) { auto v = peek(code_81 + at); if (!v) fail = 1; return int(v.value_or(0)); };
+        if (code(0xED8) != 0xA9) return std::nullopt;   // not the builder we decoded
+        r.spot_base = code(0xED9);
+        for (unsigned i = 0; i < 32; ++i) r.spot_table[i] = std::uint8_t(code(0xEFD + i));
+    }
     r.stride = r.f55 & 2 ? 0x80 : r.f55 & 1 ? 0x40 : 0x100;
     r.rows = r.f55 & 3 ? 64 : 16;
     r.mask = r.stride * r.rows - 1;
     for (unsigned i = 0; i < 3; ++i) r.tiles[i] = std::uint16_t(w16(0x66 + 4 * i));
     const int flag_ptr = w16(0x59), strip_ptr = w16(0xD2F);
-    if (flag_ptr < 0x8000 || flag_ptr >= 0xBF80 || strip_ptr < 0x8000 || strip_ptr >= 0xBE00) return std::nullopt;
+    // A room in strip mode $10 (every cell drawn from layer A) has no strip: pointer $FFFF.
+    const bool no_strip = strip_ptr == 0xFFFF && (r.f55 & 0x30) == 0x10;
+    if (flag_ptr < 0x8000 || flag_ptr >= 0xBF80 || (!no_strip && (strip_ptr < 0x8000 || strip_ptr >= 0xC000))) return std::nullopt;
     auto bytes = [&](std::uint32_t at, auto& out) {
         for (std::size_t i = 0; i < out.size(); ++i) { auto v = peek(at + std::uint32_t(i)); if (!v) fail = 1; out[i] = v.value_or(0); }
     };
     bytes(area_file + std::uint32_t(flag_ptr - 0x8000), r.flag);
-    bytes(area_file + std::uint32_t(strip_ptr - 0x8000), r.strip);
+    if (!no_strip) bytes(area_file + std::uint32_t(strip_ptr - 0x8000), r.strip);
     r.a.resize(r.mask + 1); bytes(plane_a, r.a);
     r.b.resize(0x1000); bytes(plane_b, r.b);
     r.right = std::min(int(w8(0xD33) + 1) * 128, int(r.stride) * 8);
@@ -148,18 +200,21 @@ inline std::optional<Window> displayed_window(Room& room, const Video& v) {
     if (x >= 16) return std::nullopt;                         // window always starts at BAT column 2
     Window best;
     best.buffer_row = y >> 3 & 63;   // the game shows BAT rows from here (second buffer starts at row 18)
-    for (int dty = -2; dty <= 2; ++dty)
-        for (int dtx = -2; dtx <= 2; ++dtx) {
-            const int tx = (room.cam_x >> 3) + dtx, ty = (room.cam_y >> 3) + dty;
-            room.tx_ref = tx;
-            unsigned ok = 0;
-            for (int r = 0; r < 16; ++r)
-                for (int j = 2; j < 33; ++j)
-                    ok += room.bat(tx + j, ty + r, j - 2, ty) == v.vram[((best.buffer_row + unsigned(r)) & 63) * 64 + unsigned(j)];
-            if (ok > best.matched) { best.matched = ok; best.tx = tx; best.ty = ty; }
-        }
+    // The shown buffer was built one logic pass earlier, so the animation counter may be one step behind.
+    int best_ctr = room.ctr;
+    for (int dc = 0; dc >= -1; --dc)
+        for (int dty = -2; dty <= 2; ++dty)
+            for (int dtx = -2; dtx <= 2; ++dtx) {
+                const int tx = (room.cam_x >> 3) + dtx, ty = (room.cam_y >> 3) + dty;
+                room.tx_ref = tx; room.ctr_ref = room.ctr + dc;
+                unsigned ok = 0;
+                for (int r = 0; r < 16; ++r)
+                    for (int j = 2; j < 33; ++j)
+                        ok += room.bat(tx + j, ty + r, j - 2, ty) == v.vram[((best.buffer_row + unsigned(r)) & 63) * 64 + unsigned(j)];
+                if (ok > best.matched) { best.matched = ok; best.tx = tx; best.ty = ty; best_ctr = room.ctr_ref; }
+            }
     if (best.matched * 10 < window_cells * 9) return std::nullopt;   // not a room scene we model
-    room.tx_ref = best.tx;
+    room.tx_ref = best.tx; room.ctr_ref = best_ctr;
     best.world_x0 = best.tx * 8 + int(x);
     best.world_y0 = best.ty * 8 + int(y & 7);
     return best;
@@ -183,7 +238,10 @@ inline std::optional<Output> compose(Room& room, const Video& v, unsigned width,
         }
     const int side = (int(width) - int(guest_width)) / 2;
     int view_left = win->world_x0 - side;
-    if (!exact_only && room.right >= int(width)) view_left = std::clamp(view_left, 0, room.right - int(width));
+    // At a room end the view stops one post-width past the scenery, as the original frame does: the post covers
+    // the empty margin, never a column the original shows.
+    if (!exact_only && room.right + 2 * int(edge) >= int(width))
+        view_left = std::clamp(view_left, -int(edge), room.right + int(edge) - int(width));
     const int shift = win->world_x0 - view_left;
     shift_out = shift;
     // Frame box: the scenery that exists (room columns) plus the 16-px posts, never narrower than the
