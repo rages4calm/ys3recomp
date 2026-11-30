@@ -20,7 +20,7 @@ class LauncherSettingsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             profile = Path(d) / 'input.json'
             profile.write_text('{}', encoding='utf-8')
-            value = {'schema': 1, 'presentation': {'mode': 'square', 'shader': 'crt', 'scanline': 40,
+            value = {'schema': 1, 'presentation': {'mode': 'square', 'shader': 'crt', 'scanline': 40, 'port_view': '16:9',
                                                    'input_profile': str(profile.resolve())}}
             self.assertEqual(play_local.load_settings(self.write(d, value)), value['presentation'])
 

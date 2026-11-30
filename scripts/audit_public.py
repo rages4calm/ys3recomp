@@ -33,6 +33,7 @@ def allowed_path(name: str) -> bool:
         or (directory == "scripts" and path.suffix == ".py")
         or (directory == "tests" and path.name.startswith("test_") and path.suffix == ".py")
         or (directory == "src" and path.suffix in {".cpp", ".in"})
+        or (directory == "renderer" and path.suffix in {".cpp", ".hpp"})
         or (directory == "launcher" and path.suffix in {".cs", ".csproj", ".md", ".config"})
         or name == "launcher/packages.lock.json"
     )

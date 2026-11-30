@@ -1,0 +1,253 @@
+// Ys III wide view: game-specific scene rules for the port renderer (authored; contains no game data).
+//
+// Everything is read at run time from guest RAM (room planes, BAT bases, flag/strip tables, camera)
+// and from the frame-latched video state (VRAM tiles, VCE palette, SAT, per-line scroll). The original
+// 256-px playfield is redrawn from the BAT the game actually displayed, then compared byte for byte
+// with the completed guest frame; any difference publishes the guest frame instead.
+#pragma once
+#include <algorithm>
+#include <array>
+#include <cstdint>
+#include <optional>
+#include <unordered_map>
+#include <vector>
+
+namespace ys3 {
+constexpr unsigned guest_width = 288, guest_height = 240;
+constexpr unsigned play_top = 24, play_bottom = 151;   // line 151 already uses the HUD scroll
+constexpr unsigned edge = 16;                          // guest border columns (sprites) on each side
+constexpr std::uint32_t wram = 0x1F0000, plane_a = 0x10E000, plane_b = 0x10F000, area_file = 0x106000;
+
+struct Video {
+    const std::uint16_t* vram;       // 32768 words
+    const std::uint16_t* palette;    // 512 GRB9 entries
+    const std::uint16_t* satb;       // 256 words
+    const std::uint16_t* scroll_x;   // per raster line
+    const std::uint16_t* scroll_y;
+};
+
+struct Room {
+    int cam_x = 0, cam_y = 0;
+    std::uint8_t f54 = 0, f55 = 0;
+    unsigned stride = 0, rows = 0, mask = 0;
+    std::array<std::uint16_t, 3> tiles{};
+    std::array<std::uint8_t, 128> flag{};
+    std::array<std::uint8_t, 512> strip{};
+    std::vector<std::uint8_t> a, b;
+    int right = 0, bottom = 0;
+    int tx_ref = 0;   // tile camera of the displayed window (parallax origin)
+
+    // BAT word the game would write for map cell (col,row) at window column screen_col ($6CD8 rule).
+    std::uint16_t bat(int col, int row, int screen_col, int top_row) const {
+        const auto cell = a[unsigned(row * int(stride) + col) & mask] & 0x7F;
+        const auto sel = f55 & 0x30;
+        if (!(flag[cell] & 0x80) || sel == 0x10) return std::uint16_t(tiles[0] + cell);
+        const int brow = ((row - top_row) % 16 + 16) % 16;
+        const int bc = (f54 & 0x10) ? ((((tx_ref & 0xFF) >> 1) + 1 + screen_col) % 128 + 128) % 128 : (screen_col & 0x1F);
+        const std::uint8_t v = (f55 & 2) ? 0 : b[unsigned(brow * 0x100 + bc) & 0xFFF];
+        if (sel == 0x30 || (v == 0 && sel == 0x20))
+            return std::uint16_t(0x2000 + tiles[2] + strip[32 * brow + (screen_col & 0x1F)]);
+        return std::uint16_t(0x1000 + tiles[1] + v);
+    }
+};
+
+template <class Peek> std::optional<Room> read_room(Peek&& peek) {
+    std::optional<std::uint8_t> fail;
+    auto w8 = [&](std::uint32_t at) -> int { auto v = peek(wram + at); if (!v) fail = 1; return v.value_or(0); };
+    auto w16 = [&](std::uint32_t at) { return w8(at) | w8(at + 1) << 8; };
+    auto s16 = [&](std::uint32_t at) { const int v = w16(at); return v & 0x8000 ? v - 0x10000 : v; };
+    Room r;
+    r.cam_x = s16(0xD0C); r.cam_y = s16(0xD0E);
+    r.f54 = std::uint8_t(w8(0x54)); r.f55 = std::uint8_t(w8(0x55));
+    r.stride = r.f55 & 2 ? 0x80 : r.f55 & 1 ? 0x40 : 0x100;
+    r.rows = r.f55 & 3 ? 64 : 16;
+    r.mask = r.stride * r.rows - 1;
+    for (unsigned i = 0; i < 3; ++i) r.tiles[i] = std::uint16_t(w16(0x66 + 4 * i));
+    const int flag_ptr = w16(0x59), strip_ptr = w16(0xD2F);
+    if (flag_ptr < 0x8000 || flag_ptr >= 0xBF80 || strip_ptr < 0x8000 || strip_ptr >= 0xBE00) return std::nullopt;
+    auto bytes = [&](std::uint32_t at, auto& out) {
+        for (std::size_t i = 0; i < out.size(); ++i) { auto v = peek(at + std::uint32_t(i)); if (!v) fail = 1; out[i] = v.value_or(0); }
+    };
+    bytes(area_file + std::uint32_t(flag_ptr - 0x8000), r.flag);
+    bytes(area_file + std::uint32_t(strip_ptr - 0x8000), r.strip);
+    r.a.resize(r.mask + 1); bytes(plane_a, r.a);
+    r.b.resize(0x1000); bytes(plane_b, r.b);
+    r.right = std::min(int(w8(0xD33) + 1) * 128, int(r.stride) * 8);
+    r.bottom = std::min(int(w8(0xD34)) * 128, int(r.rows) * 8);
+    if (fail || r.right <= 0 || r.bottom <= 0) return std::nullopt;
+    return r;
+}
+
+inline unsigned bg_index(const std::uint16_t* vram, std::uint16_t word, unsigned px, unsigned py) {
+    const unsigned base = (word & 0x7FFu) * 16;
+    const unsigned w01 = vram[base + py], w23 = vram[base + 8 + py], bit = 7 - px;
+    const unsigned ci = (w01 >> bit & 1) | (w01 >> (bit + 8) & 1) << 1 | (w23 >> bit & 1) << 2 | (w23 >> (bit + 8) & 1) << 3;
+    return ci ? ((word >> 12) * 16 + ci) : 0;
+}
+
+struct SpriteLayer {   // one candidate per pixel, SAT index 0 on top
+    unsigned width = 0;
+    std::vector<std::uint16_t> index;  // 0 or 256+pal*16+ci
+    std::vector<std::uint8_t> front;
+};
+
+// Sprites in guest screen space placed at output x = shift + screen_x. For wide views (hide_edges)
+// the frame-post sprites inside the guest's 16-px border columns go to the frame box edges instead.
+inline SpriteLayer sprites(const Video& v, unsigned width, int shift, bool hide_edges, int frame_left, int frame_right) {
+    SpriteLayer layer{width, std::vector<std::uint16_t>(width * guest_height), std::vector<std::uint8_t>(width * guest_height)};
+    for (int i = 63; i >= 0; --i) {
+        const std::uint16_t* e = v.satb + 4 * i;
+        const int y = int(e[0] & 0x3FF) - 64, x = int(e[1] & 0x3FF) - 32;
+        const unsigned attr = e[3], cgx = attr >> 8 & 1, cgy = attr >> 12 & 3;
+        const int w = 16 * int(cgx + 1), h = 16 * (cgy == 0 ? 1 : cgy == 1 ? 2 : 4);
+        // Frame posts: sprites entirely inside the guest's 16-px border columns move to the output edges.
+        int place = shift;
+        if (hide_edges && x >= 0 && x + w <= int(edge)) place = frame_left;
+        else if (hide_edges && x >= int(guest_width - edge) && x + w <= int(guest_width)) place = frame_right - int(guest_width);
+        unsigned p = e[2] >> 1 & 0x3FF;
+        if (cgx) p &= ~1u;
+        if (cgy == 1) p &= ~2u;
+        if (cgy >= 2) p &= ~6u;
+        for (int sy = 0; sy < h; ++sy) {
+            const int line = y + sy;
+            if (line < int(play_top) || line >= int(play_bottom)) continue;
+            const int fy = attr & 0x8000 ? h - 1 - sy : sy;
+            for (int sx = 0; sx < w; ++sx) {
+                const int ox = place + x + sx;
+                if (ox < 0 || ox >= int(width)) continue;
+                const int fx = attr & 0x800 ? w - 1 - sx : sx;
+                const unsigned cell = p + unsigned(fx >> 4) + unsigned(fy >> 4) * 2, a = cell * 64 + unsigned(fy & 15), bit = 15 - unsigned(fx & 15);
+                const unsigned ci = (v.vram[a & 0x7FFF] >> bit & 1) | (v.vram[(a + 16) & 0x7FFF] >> bit & 1) << 1 |
+                                    (v.vram[(a + 32) & 0x7FFF] >> bit & 1) << 2 | (v.vram[(a + 48) & 0x7FFF] >> bit & 1) << 3;
+                if (!ci) continue;
+                const auto at = unsigned(line) * width + unsigned(ox);
+                layer.index[at] = std::uint16_t(256 + (attr & 15) * 16 + ci);
+                layer.front[at] = attr & 0x80 ? 1 : 0;
+            }
+        }
+    }
+    return layer;
+}
+
+// The displayed window: BAT buffer rows and tile camera, matched against the room map.
+struct Window { unsigned buffer_row = 0; int tx = 0, ty = 0, world_x0 = 0, world_y0 = 0; unsigned matched = 0; };
+constexpr unsigned window_cells = 16 * 31;
+
+inline std::optional<Window> displayed_window(Room& room, const Video& v) {
+    const unsigned y = v.scroll_y[play_top] & 0x1FF, x = v.scroll_x[play_top] & 0x3FF;
+    if (x >= 16) return std::nullopt;                         // window always starts at BAT column 2
+    Window best;
+    best.buffer_row = (y >> 3 & 63) & ~15u;
+    for (int dty = -2; dty <= 2; ++dty)
+        for (int dtx = -2; dtx <= 2; ++dtx) {
+            const int tx = (room.cam_x >> 3) + dtx, ty = (room.cam_y >> 3) + dty;
+            room.tx_ref = tx;
+            unsigned ok = 0;
+            for (int r = 0; r < 16; ++r)
+                for (int j = 2; j < 33; ++j)
+                    ok += room.bat(tx + j, ty + r, j - 2, ty) == v.vram[((best.buffer_row + unsigned(r)) & 63) * 64 + unsigned(j)];
+            if (ok > best.matched) { best.matched = ok; best.tx = tx; best.ty = ty; }
+        }
+    if (best.matched * 10 < window_cells * 9) return std::nullopt;   // not a room scene we model
+    room.tx_ref = best.tx;
+    best.world_x0 = best.tx * 8 + int(x);
+    best.world_y0 = best.ty * 8 + int(y) - int(best.buffer_row) * 8;
+    return best;
+}
+
+constexpr std::uint16_t black = 0xFFFF;   // outside the frame box (not a VCE entry)
+struct Output { unsigned width = 0; std::vector<std::uint16_t> index; int frame_left = 0, frame_right = 0; };
+
+// Index image (0..511, VCE entries) of width `width`. Lines outside the playfield are left to the
+// caller (bands come from the guest frame). Returns guest x=0's output column via `shift_out`.
+inline std::optional<Output> compose(Room& room, const Video& v, unsigned width, int& shift_out, bool exact_only = false) {
+    const auto win = displayed_window(room, v);
+    if (!win) return std::nullopt;
+    // Runtime substitutions (animated cells): rule word -> shown word, learned from the window.
+    std::unordered_map<std::uint16_t, std::uint16_t> subst;
+    for (int r = 0; r < 16; ++r)
+        for (int j = 2; j < 33; ++j) {
+            const auto rule = room.bat(win->tx + j, win->ty + r, j - 2, win->ty);
+            const auto shown = v.vram[((win->buffer_row + unsigned(r)) & 63) * 64 + unsigned(j)];
+            if (rule != shown) subst.emplace(rule, shown);
+        }
+    const int side = (int(width) - int(guest_width)) / 2;
+    int view_left = win->world_x0 - side;
+    if (!exact_only && room.right >= int(width)) view_left = std::clamp(view_left, 0, room.right - int(width));
+    const int shift = win->world_x0 - view_left;
+    shift_out = shift;
+    // Frame box: the scenery that exists (room columns) plus the 16-px posts, never narrower than the
+    // original 288-px frame. Wide rooms fill the output; one-screen rooms keep their original box.
+    const int content_left = -view_left, content_right = room.right - view_left;
+    const int frame_left = std::clamp(std::min(shift, content_left - int(edge)), 0, int(width));
+    const int frame_right = std::clamp(std::max(shift + int(guest_width), content_right + int(edge)), frame_left, int(width));
+    Output out{width, std::vector<std::uint16_t>(width * guest_height), frame_left, frame_right};
+    const auto spr = sprites(v, width, shift, !exact_only, frame_left, frame_right);
+    for (unsigned line = play_top; line < play_bottom; ++line) {
+        const int wy = win->world_y0 + int(line - play_top);
+        for (unsigned x = 0; x < width; ++x) {
+            const int wx = view_left + int(x);
+            unsigned bg = 0;
+            if (wx >= 0 && wx < room.right && wy >= 0 && wy < room.bottom) {
+                const int col = wx >> 3, row = wy >> 3, j = col - win->tx, r = row - win->ty;
+                std::uint16_t word;
+                if (j >= 2 && j < 33 && r >= 0 && r < 16) word = v.vram[((win->buffer_row + unsigned(r)) & 63) * 64 + unsigned(j)];
+                else {
+                    word = room.bat(col, row, col - win->tx - 2, win->ty);
+                    if (auto it = subst.find(word); it != subst.end()) word = it->second;
+                }
+                bg = bg_index(v.vram, word, unsigned(wx & 7), unsigned(wy & 7));
+            }
+            const auto at = line * width + x;
+            const auto s = spr.index[at];
+            out.index[at] = !exact_only && (int(x) < frame_left || int(x) >= frame_right) ? black
+                          : std::uint16_t(s && (spr.front[at] || !bg) ? s : bg);
+        }
+    }
+    return out;
+}
+
+// Final RGB frame: playfield from `wide`, bands from the guest frame. Ornate frame rows (dense across the
+// guest width) span the frame box with their 16-px caps at its ends and the 256-px art centred in it,
+// continued mirrored; every other band row is the guest row centred on black.
+template <class Rgb>
+void present(const std::uint8_t* guest_rgb, const Output& wide, Rgb&& rgb, std::vector<std::uint8_t>& out) {
+    const unsigned width = wide.width;
+    out.assign(std::size_t(width) * guest_height * 3, 0);
+    const int side = (int(width) - int(guest_width)) / 2;
+    const int box_left = wide.frame_left, box_right = wide.frame_right, art_left = (box_left + box_right) / 2 - 128;
+    auto copy = [&](unsigned gx, unsigned line, std::uint8_t* to) {
+        const auto* p = guest_rgb + (std::size_t(line) * guest_width + gx) * 3;
+        to[0] = p[0]; to[1] = p[1]; to[2] = p[2];
+    };
+    for (unsigned line = 0; line < guest_height; ++line) {
+        auto* row = &out[std::size_t(line) * width * 3];
+        const auto* g = guest_rgb + std::size_t(line) * guest_width * 3;
+        auto lit = [&](unsigned x) { return (g[3 * x] | g[3 * x + 1] | g[3 * x + 2]) != 0; };
+        if (line >= play_top && line < play_bottom) {
+            for (unsigned x = 0; x < width; ++x) {
+                const auto c = rgb(wide.index[line * width + x]);
+                row[3 * x] = c[0]; row[3 * x + 1] = c[1]; row[3 * x + 2] = c[2];
+            }
+            continue;
+        }
+        unsigned dense = 0;
+        for (unsigned x = 0; x < guest_width; ++x) dense += lit(x);
+        if (lit(2) && dense * 10 > guest_width * 8) {
+            for (int x = box_left; x < box_right; ++x) {
+                unsigned gx;
+                if (x < box_left + int(edge)) gx = unsigned(x - box_left);
+                else if (x >= box_right - int(edge)) gx = guest_width - unsigned(box_right - x);
+                else {
+                    const int a = ((x - art_left) % 512 + 512) % 512;
+                    gx = edge + unsigned(a < 256 ? a : 511 - a);
+                }
+                copy(gx, line, row + 3 * unsigned(x));
+            }
+        } else {
+            for (unsigned gx = 0; gx < guest_width; ++gx)
+                if (side + int(gx) >= 0 && side + int(gx) < int(width)) copy(gx, line, row + 3 * unsigned(side + int(gx)));
+        }
+    }
+}
+} // namespace ys3
