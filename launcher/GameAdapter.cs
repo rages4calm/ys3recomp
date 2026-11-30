@@ -50,6 +50,9 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
         yield return new("display.mode", "Display", "Picture", OptionKind.Choice, OptionValue.From("integer"),
             "Sharp keeps square pixels at a whole-number size. Fill keeps square pixels and fills the window. 4:3 and 16:9 stretch.",
             Choices: new[] { C("integer", "Sharp (whole-number scale)"), C("square", "Fill, square pixels"), C("4:3", "Stretch 4:3"), C("16:9", "Stretch 16:9") });
+        yield return new("display.view", "Display", "Widescreen", OptionKind.Choice, OptionValue.From("auto"),
+            "Shows more of each room using the game's own scenery; menus, cutscenes and one-screen rooms keep the original frame.",
+            Choices: new[] { C("auto", "Fit the window"), C("16:9", "16:9"), C("21:9", "21:9"), C("4:3", "4:3 (square pixels)"), C("guest", "Off (original picture)") });
         yield return new("display.filter", "Display", "Scaling filter", OptionKind.Choice, OptionValue.From("nearest"),
             "Nearest keeps every pixel crisp; Linear softens scaled edges.",
             Choices: new[] { C("nearest", "Nearest (crisp)"), C("linear", "Linear (soft)") });
@@ -166,6 +169,8 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
             ["softness"] = I(values, "display.softness"), ["persistence"] = I(values, "display.persistence"),
             ["input_profile"] = inputProfile,
         };
+        var view = S(values, "display.view");
+        if (view != "guest") p["port_view"] = view;
         var shader = S(values, "display.shader");
         if (shader != "off")
         {

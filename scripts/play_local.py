@@ -199,7 +199,7 @@ print(json.dumps(dict(tool=actual,verification=dict(schema=1,verified=True,**pro
 
 
 PRESENTATION_KEYS = {'mode', 'filter', 'shader', 'fullscreen', 'scale', 'input_profile', 'softness', 'persistence',
-                     'scanline', 'mask', 'grid', 'vignette', 'brightness', 'saturation'}
+                     'scanline', 'mask', 'grid', 'vignette', 'brightness', 'saturation', 'port_view'}
 
 
 def load_settings(path):
@@ -264,6 +264,10 @@ def prepare(presentation=None):
     built = load(built_path)
     config = tomllib.loads(descriptor.read_text(encoding='utf-8'))
     tool = (descriptor.parent / config['tool']['path']).resolve(strict=True)
+    if presentation and 'port_view' in presentation and 'port_renderer' not in config:
+        # Builds qualified before the widescreen renderer cannot present a port view: play the original picture.
+        presentation = {k: v for k, v in presentation.items() if k != 'port_view'}
+        print('This build has no widescreen renderer yet; using the original picture.', file=sys.stderr)
     if 'cut_policy' in receipt or receipt.get('kind') == 'ys3-composed-native-route':
         source = selected.get('shared_source_identity', selected)
         expected = dict(revision=source['revision'], runtime_abi=config['tool']['runtime_abi'],
