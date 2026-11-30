@@ -21,10 +21,20 @@ constexpr std::uint32_t wram = 0x1F0000, plane_a = 0x10E000, plane_b = 0x10F000,
 struct Video {
     const std::uint16_t* vram;       // 32768 words
     const std::uint16_t* palette;    // 512 GRB9 entries
-    const std::uint16_t* satb;       // 256 words
+    const std::uint16_t* satb;       // 256 words: the sprite table the displayed frame used (see displayed_satb)
     const std::uint16_t* scroll_x;   // per raster line
     const std::uint16_t* scroll_y;
 };
+
+// The toolkit latches the VDC's internal SAT after the end-of-frame SATB DMA, i.e. the next frame's sprites.
+// Ys III double-buffers its SATB in VRAM ($0E00/$0F00) and points R19 at the next page before that DMA, so the
+// displayed frame's table is the other page, still intact in the latched VRAM. Measured on real frames: 100%.
+inline std::array<std::uint16_t, 256> displayed_satb(const std::uint16_t* vram, std::uint16_t r19) {
+    std::array<std::uint16_t, 256> sat{};
+    const unsigned page = (r19 ^ 0x100u) & 0x7FFFu;
+    for (unsigned i = 0; i < 256; ++i) sat[i] = vram[(page + i) & 0x7FFF];
+    return sat;
+}
 
 struct Room {
     int cam_x = 0, cam_y = 0;
@@ -100,7 +110,7 @@ inline SpriteLayer sprites(const Video& v, unsigned width, int shift, bool hide_
         const int y = int(e[0] & 0x3FF) - 64, x = int(e[1] & 0x3FF) - 32;
         const unsigned attr = e[3], cgx = attr >> 8 & 1, cgy = attr >> 12 & 3;
         const int w = 16 * int(cgx + 1), h = 16 * (cgy == 0 ? 1 : cgy == 1 ? 2 : 4);
-        // Frame posts: sprites entirely inside the guest's 16-px border columns move to the output edges.
+        // Frame posts: sprites entirely inside the guest's 16-px border columns move to the frame box edges.
         int place = shift;
         if (hide_edges && x >= 0 && x + w <= int(edge)) place = frame_left;
         else if (hide_edges && x >= int(guest_width - edge) && x + w <= int(guest_width)) place = frame_right - int(guest_width);
@@ -137,7 +147,7 @@ inline std::optional<Window> displayed_window(Room& room, const Video& v) {
     const unsigned y = v.scroll_y[play_top] & 0x1FF, x = v.scroll_x[play_top] & 0x3FF;
     if (x >= 16) return std::nullopt;                         // window always starts at BAT column 2
     Window best;
-    best.buffer_row = (y >> 3 & 63) & ~15u;
+    best.buffer_row = y >> 3 & 63;   // the game shows BAT rows from here (second buffer starts at row 18)
     for (int dty = -2; dty <= 2; ++dty)
         for (int dtx = -2; dtx <= 2; ++dtx) {
             const int tx = (room.cam_x >> 3) + dtx, ty = (room.cam_y >> 3) + dty;
@@ -151,7 +161,7 @@ inline std::optional<Window> displayed_window(Room& room, const Video& v) {
     if (best.matched * 10 < window_cells * 9) return std::nullopt;   // not a room scene we model
     room.tx_ref = best.tx;
     best.world_x0 = best.tx * 8 + int(x);
-    best.world_y0 = best.ty * 8 + int(y) - int(best.buffer_row) * 8;
+    best.world_y0 = best.ty * 8 + int(y & 7);
     return best;
 }
 
@@ -231,9 +241,12 @@ void present(const std::uint8_t* guest_rgb, const Output& wide, Rgb&& rgb, std::
             }
             continue;
         }
+        // Frame rows exist only just above and just below the playfield (lines 8..23 and 151..162): HUD rows
+        // can be just as dense (a full enemy bar) and must never be mirrored.
         unsigned dense = 0;
         for (unsigned x = 0; x < guest_width; ++x) dense += lit(x);
-        if (lit(2) && dense * 10 > guest_width * 8) {
+        const bool frame_band = (line >= 8 && line < play_top) || (line >= play_bottom && line < play_bottom + 12);
+        if (frame_band && lit(2) && dense * 10 > guest_width * 8) {
             for (int x = box_left; x < box_right; ++x) {
                 unsigned gx;
                 if (x < box_left + int(edge)) gx = unsigned(x - box_left);

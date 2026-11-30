@@ -16,7 +16,10 @@ bool pce::render_desktop_frame(const pce::DesktopFrameInput& input, pce::VideoFr
     if (!state || guest.width != ys3::guest_width || guest.height != ys3::guest_height) return false;
     auto room = ys3::read_room([&](std::uint32_t at) { return input.peek(at); });
     if (!room) return false;
-    const ys3::Video video{state->vram.data(), state->palette.data(), state->satb.data(),
+    const auto r19 = state->vdc_registers[19];
+    if (r19 != 0x0E00 && r19 != 0x0F00) return false;   // not the game's double-buffered SATB layout
+    const auto satb = ys3::displayed_satb(state->vram.data(), r19);
+    const ys3::Video video{state->vram.data(), state->palette.data(), satb.data(),
                            state->line_scroll_x.data(), state->line_scroll_y.data()};
     auto rgb = [&](std::uint16_t index) {
         return index == ys3::black ? std::array<std::uint8_t, 3>{} : pce::vce_rgb(state->palette[index], state->vce_control);
