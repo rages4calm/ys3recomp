@@ -7,10 +7,12 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AssemblyName>ys3.Companion</AssemblyName>
+    <Version>0.1.0</Version>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Companion.Launcher.Core" Version="[0.2.0]" />
-    <PackageReference Include="Companion.Launcher.Windows" Version="[0.2.0]" />
+    <PackageReference Include="Companion.Launcher.Core" Version="[0.3.0]" />
+    <PackageReference Include="Companion.Launcher.Windows" Version="[0.3.0]" />
+    <PackageReference Include="Companion.Launcher.Updates" Version="[0.3.0]" />
   </ItemGroup>
 </Project>

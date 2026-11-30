@@ -1,10 +1,17 @@
 using System.Text.Json;
 using Companion.Launcher.Core;
+using Companion.Launcher.Updates;
 
 // Ys III adapter. Every option here maps to something the native host already implements;
 // unimplemented features (rebindable hotkeys, fast-forward, cheats) are not offered yet.
-public sealed class GameAdapter : JsonGameAdapterBase
+public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
 {
+    // Releases are published on this project's GitHub page; each zip carries a SHA-256 the updater verifies.
+    public UpdateSource UpdateSource { get; } = new("rages4calm", "ys3recomp",
+        new Dictionary<string, string> { ["windows-x64"] = "ys3-companion-{version}-windows-x64.zip" }, "ys3.Companion.exe");
+
+    public string UpdateDataDirectory => Path.Combine(DataRoot, Definition.Id);
+
     private static ChoiceItem C(string value, string label) => new(value, label);
 
     // Guest actions Ys III uses, in toolkit action names, with the original keyboard defaults.

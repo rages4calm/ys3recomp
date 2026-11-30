@@ -4,17 +4,24 @@
     "net8.0-windows7.0": {
       "Companion.Launcher.Core": {
         "type": "Direct",
-        "requested": "[0.2.0, 0.2.0]",
-        "resolved": "0.2.0",
-        "contentHash": "dA4SogrbRrQzt+lz3ZrhtKfLL1gPGhnqqTTkDIpdvDZt/JCHGxVeEIP3IVL4SWrHg30JDHbaz74/stR7Eemixw=="
+        "requested": "[0.3.0, 0.3.0]",
+        "resolved": "0.3.0",
+        "contentHash": "S20GVOkJocQmjIC59oOiiu21AZcciy6k5eoiCfv3Sr9T5IGrQqeu0tsjmgauERiiojphYNPyBLCeXurmnOKlZw=="
+      },
+      "Companion.Launcher.Updates": {
+        "type": "Direct",
+        "requested": "[0.3.0, 0.3.0]",
+        "resolved": "0.3.0",
+        "contentHash": "ZHx3Seidc93bXr0FbSU9H8MQhiNG+NwkT++XPgV2JQDH0kCBTyOvrGMJeDzghrU9gNg6St/q+mxIq+/64EnUYw=="
       },
       "Companion.Launcher.Windows": {
         "type": "Direct",
-        "requested": "[0.2.0, 0.2.0]",
-        "resolved": "0.2.0",
-        "contentHash": "yJKqghLKVDccEO7CrxJ1TxcWRTF70gaK8U1ZP3E/M3jix3wKcPS3d5uU7YPLgghWCzmZlqJhAmnR/3fxYRzvSA==",
+        "requested": "[0.3.0, 0.3.0]",
+        "resolved": "0.3.0",
+        "contentHash": "Nq0A7QwqBn/Jpgi6FWF262pWaWJ4wDsuvj9G3FMCR13jMJ/WpHL+gZyEhS8bTgaCmJkoH9TG5XxkY/+TzVtZFQ==",
         "dependencies": {
-          "Companion.Launcher.Core": "0.2.0"
+          "Companion.Launcher.Core": "0.3.0",
+          "Companion.Launcher.Updates": "0.3.0"
         }
       }
     }
