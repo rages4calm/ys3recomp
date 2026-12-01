@@ -46,6 +46,11 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
 
         yield return new("game.saves", "Game", "Keep saves between sessions", OptionKind.Boolean, OptionValue.From(true),
             "In-game saves are kept after you quit (the last 10 are backed up). A new slot starts with formatted backup memory.");
+        var boosts = new[] { C("1", "Off"), C("2", "2x"), C("4", "4x"), C("8", "8x"), C("16", "16x") };
+        yield return new("game.exp_boost", "Game", "EXP boost", OptionKind.Choice, OptionValue.From("1"),
+            "Multiplies EXP earned from enemies. Off plays the original game exactly.", Choices: boosts);
+        yield return new("game.gold_boost", "Game", "Gold boost", OptionKind.Choice, OptionValue.From("1"),
+            "Multiplies gold earned from enemies and chests; shop prices are unchanged.", Choices: boosts);
 
         yield return new("display.mode", "Display", "Picture", OptionKind.Choice, OptionValue.From("integer"),
             "Sharp keeps square pixels at a whole-number size. Fill keeps square pixels and fills the window. 4:3 and 16:9 stretch.",
@@ -83,7 +88,21 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
         var buttons = PadButtons.Select(b => C(b, PadLabels[b])).ToArray();
         foreach (var (action, label, _, pad) in Actions)
             yield return new($"pad.{action}", "Controller", label, OptionKind.Choice, OptionValue.From(pad), "Controller button for this action.", Choices: buttons);
+
+        foreach (var (action, label, key, _) in Hotkeys)
+            yield return new($"hotkey.{action}", "Hotkeys", label, OptionKind.Text, OptionValue.From(key),
+                "SDL key name (leave empty to disable). A hotkey key cannot also be a game key.");
+        yield return new("hotkey.speed", "Hotkeys", "Fast-forward speed", OptionKind.Integer, OptionValue.From(4), "How many times faster while fast-forward is held (2 to 16).", 2, 16);
+        yield return new("hotkey.pad", "Hotkeys", "Controller hotkeys", OptionKind.Boolean, OptionValue.From(true),
+            "Hold Back and press RB (quick save), LB (quick load), RT (fast-forward) or Y (screenshot). Back alone is still Select.");
     }
+
+    // Hotkey action, label, default key, controller button (held with Back).
+    internal static readonly (string Action, string Label, string Key, string Pad)[] Hotkeys =
+    {
+        ("quick_save", "Quick save", "F5", "rightshoulder"), ("quick_load", "Quick load", "F9", "leftshoulder"),
+        ("fast_forward", "Fast-forward (hold)", "Tab", "righttrigger"), ("screenshot", "Screenshot", "F12", "north"),
+    };
 
     private static readonly GameDefinition Game = new(
         "ys3", "Ys III: Wanderers from Ys",
@@ -159,7 +178,17 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
             ["port"] = 0, ["keyboard"] = keyboard,
             ["gamepad"] = new Dictionary<string, object> { ["index"] = I(values, "pad.index"), ["deadzone"] = I(values, "pad.deadzone"), ["buttons"] = buttons },
         };
-        return new() { ["format"] = "pce-desktop-input-1", ["schema"] = 1, ["slots"] = new[] { slot } };
+        var hotKeyboard = new Dictionary<string, List<string>>();
+        var hotPad = new Dictionary<string, object> { ["index"] = I(values, "pad.index"), ["modifier"] = "back" };
+        foreach (var (action, _, _, pad) in Hotkeys)
+        {
+            var keys = SplitKeys(S(values, $"hotkey.{action}"));
+            if (keys.Count > 0) hotKeyboard[action] = keys;
+            hotPad[action] = pad;
+        }
+        var hotkeys = new Dictionary<string, object> { ["keyboard"] = hotKeyboard };
+        if (values["hotkey.pad"].GetBoolean()) hotkeys["gamepad"] = hotPad;
+        return new() { ["format"] = "pce-desktop-input-1", ["schema"] = 1, ["slots"] = new[] { slot }, ["hotkeys"] = hotkeys };
     }
 
     internal static Dictionary<string, object> Presentation(IReadOnlyDictionary<string, JsonElement> values, string inputProfile)
@@ -171,6 +200,8 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
             ["softness"] = I(values, "display.softness"), ["persistence"] = I(values, "display.persistence"),
             ["input_profile"] = inputProfile,
         };
+        p["exp_boost"] = int.Parse(S(values, "game.exp_boost"));
+        p["gold_boost"] = int.Parse(S(values, "game.gold_boost"));
         var view = S(values, "display.view");
         if (view != "guest") p["port_view"] = view;
         var shader = S(values, "display.shader");
@@ -200,7 +231,15 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
         var input = Path.Combine(directory, "input-profile.json");
         var settings = Path.Combine(directory, "launch-settings.json");
         WriteAtomic(input, InputProfile(values));
-        WriteAtomic(settings, new Dictionary<string, object> { ["schema"] = 1, ["presentation"] = Presentation(values, input) });
+        var presentation = Presentation(values, input);
+        var states = Path.Combine(ProfileDirectory(profile), "quick-states");
+        var shots = Path.Combine(ProfileDirectory(profile), "screenshots");
+        Directory.CreateDirectory(states);
+        Directory.CreateDirectory(shots);
+        presentation["quick_state_dir"] = states;
+        presentation["screenshot_dir"] = shots;
+        presentation["fast_forward_speed"] = I(values, "hotkey.speed");
+        WriteAtomic(settings, new Dictionary<string, object> { ["schema"] = 1, ["presentation"] = presentation });
         var arguments = new List<string> { Path.Combine(checkout, "scripts", "play_local.py"), "--settings", settings };
         if (values["game.saves"].GetBoolean())
         {

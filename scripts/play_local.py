@@ -177,7 +177,21 @@ actual['shared_source_identity']=p['tool_identity']
 if actual!=expected:raise ValueError('Selected clean toolkit identity differs from its qualification')
 command=project.command_for(p,binary)
 # Launcher display/input options use the toolkit's own validator (desktop package verified by the caller).
+# Reward boosts are the consumer title adapter's settings, not display options (toolkit title adapters).
+boost={k:presentation.pop(k) for k in ('exp_boost','gold_boost') if k in presentation}
+# Hotkeys (toolkit #148 part 2): older toolkits refuse the keys and the profile's hotkeys object, so drop both there.
+import inspect
+if 'quick_state_dir' not in inspect.getsource(project._presentation_args):
+ for k in ('quick_state_dir','screenshot_dir','fast_forward_speed'):presentation.pop(k,None)
+ if presentation.get('input_profile'):
+  source=Path(presentation['input_profile']);profile=json.loads(source.read_text(encoding='utf-8'))
+  if 'hotkeys' in profile:
+   profile.pop('hotkeys');plain=source.with_name(source.stem+'.no-hotkeys.json');plain.write_text(json.dumps(profile),encoding='utf-8')
+   presentation['input_profile']=str(plain)
 command+=project._presentation_args({'desktop':True},presentation,renderer='port_renderer' in p['config']) if presentation else []
+if any(v!=1 for v in boost.values()) and 'title_adapter' in p['config']:   # builds without the adapter ignore boosts
+ title=project._title_options(p,'enhanced',{'exp':boost.get('exp_boost',1),'gold':boost.get('gold_boost',1)})
+ command+=['--title-mode',title['mode'],'--title-settings',title['canonical']]
 raw={str(path):p['identities'][name] for name,path in p['files'].items()}
 raw[str(descriptor)]=p['descriptor_sha256']
 directories=[tool/name for name in ('runtime','pcerecomp','cmake','scripts') if (tool/name).is_dir()]
@@ -199,7 +213,8 @@ print(json.dumps(dict(tool=actual,verification=dict(schema=1,verified=True,**pro
 
 
 PRESENTATION_KEYS = {'mode', 'filter', 'shader', 'fullscreen', 'scale', 'input_profile', 'softness', 'persistence',
-                     'scanline', 'mask', 'grid', 'vignette', 'brightness', 'saturation', 'dedither', 'port_view'}
+                     'scanline', 'mask', 'grid', 'vignette', 'brightness', 'saturation', 'dedither', 'port_view',
+                     'exp_boost', 'gold_boost', 'quick_state_dir', 'screenshot_dir', 'fast_forward_speed'}
 
 
 def load_settings(path):

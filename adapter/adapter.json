@@ -1,0 +1,14 @@
+{
+  "format": "pce-title-adapter-1",
+  "schema": 1,
+  "id": "ys3-reward-boost",
+  "state_bytes": 0,
+  "settings": [
+    {"name": "exp", "min": 1, "max": 16, "default": 1},
+    {"name": "gold", "min": 1, "max": 16, "default": 1}
+  ],
+  "events": [
+    {"name": "earned_exp", "pc": 27738, "mpr": [255, 248, 128, 130, 131, 132, 135, 0], "selector": 0, "data": "a500"},
+    {"name": "earned_gold", "pc": 27764, "mpr": [255, 248, 128, 130, 131, 132, 135, 0], "selector": 0, "data": "a500"}
+  ]
+}
