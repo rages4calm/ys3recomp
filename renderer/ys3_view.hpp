@@ -7,6 +7,8 @@
 #pragma once
 #include <algorithm>
 #include <array>
+#include <cmath>
+#include <cstring>
 #include <cstdint>
 #include <optional>
 #include <unordered_map>
@@ -329,6 +331,54 @@ void present(const std::uint8_t* guest_rgb, const Output& wide, Rgb&& rgb, std::
         } else {
             for (unsigned gx = 0; gx < guest_width; ++gx)
                 if (side + int(gx) >= 0 && side + int(gx) < int(width)) copy(gx, line, row + 3 * unsigned(side + int(gx)));
+        }
+    }
+}
+
+// One-screen rooms: the guest frame already holds every column the room has, so the wide view is the guest frame
+// centred in its original 288-px box. Outside the box, on the frame and playfield rows (8..162), an ambient glow:
+// each line's average colour of the 32 playfield columns nearest that side, blurred vertically and dimmed with
+// distance and eased out above and below the frame, so the gold frame stays the border and the sides only echo
+// the scene. HUD rows stay black.
+inline void ambient_one_screen(const std::uint8_t* guest_rgb, unsigned width, std::vector<std::uint8_t>& out) {
+    out.assign(std::size_t(width) * guest_height * 3, 0);
+    const int box = (int(width) - int(guest_width)) / 2;
+    for (unsigned line = 0; line < guest_height; ++line)
+        std::memcpy(&out[(std::size_t(line) * width + unsigned(box)) * 3], guest_rgb + std::size_t(line) * guest_width * 3, guest_width * 3);
+    if (box <= 0) return;
+    constexpr unsigned top = 0, bottom = play_bottom + 24, strip = 32, radius = 12, soft = 20;   // soft: vertical fade-out rows
+    std::array<std::array<float, 3>, guest_height> left{}, right{};
+    auto strip_avg = [&](unsigned line, unsigned from) {
+        std::array<float, 3> c{};
+        for (unsigned x = from; x < from + strip; ++x)
+            for (unsigned k = 0; k < 3; ++k) c[k] += guest_rgb[(std::size_t(line) * guest_width + x) * 3 + k];
+        for (auto& v : c) v /= float(strip);
+        return c;
+    };
+    std::array<std::array<float, 3>, guest_height> l0{}, r0{};
+    for (unsigned line = play_top; line < play_bottom; ++line) { l0[line] = strip_avg(line, edge); r0[line] = strip_avg(line, guest_width - edge - strip); }
+    for (unsigned line = top; line < bottom; ++line) {
+        std::array<float, 3> a{}, b{}; unsigned n = 0;
+        for (int d = -int(radius); d <= int(radius); ++d) {
+            const int s = std::clamp(int(line) + d, int(play_top), int(play_bottom) - 1);   // frame rows borrow the nearest playfield rows
+            for (unsigned k = 0; k < 3; ++k) { a[k] += l0[unsigned(s)][k]; b[k] += r0[unsigned(s)][k]; }
+            ++n;
+        }
+        for (unsigned k = 0; k < 3; ++k) { left[line][k] = a[k] / float(n); right[line][k] = b[k] / float(n); }
+    }
+    for (unsigned line = top; line < bottom; ++line) {
+        // Full strength beside the framed playfield (lines 8..162), easing out above and below it.
+        const float above = line < 8 ? float(8 - line) / float(soft) : 0.0f, below = line >= play_bottom + 12 ? float(line - (play_bottom + 12) + 1) / float(soft) : 0.0f;
+        const float v = std::clamp(1.0f - std::max(above, below), 0.0f, 1.0f), vertical = v * v * (3.0f - 2.0f * v);
+        for (int i = 0; i < box; ++i) {
+            const float t = 1.0f - float(i) / float(box);   // 1 at the frame, 0 at the screen edge
+            const float fade = vertical * (0.05f + 0.55f * t * std::sqrt(t));
+            auto* lp = &out[(std::size_t(line) * width + unsigned(box - 1 - i)) * 3];
+            auto* rp = &out[(std::size_t(line) * width + unsigned(box + int(guest_width) + i)) * 3];
+            for (unsigned k = 0; k < 3; ++k) {
+                lp[k] = std::uint8_t(std::min(255.0f, left[line][k] * fade));
+                rp[k] = std::uint8_t(std::min(255.0f, right[line][k] * fade));
+            }
         }
     }
 }

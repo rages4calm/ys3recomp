@@ -27,6 +27,19 @@ void overlay_guest(const pce::VideoFrame& guest, int shift, pce::VideoFrame& out
         }
 }
 
+// The ornate gold frame rows above and below the playfield (measured: lines 16..23 and 152..159; 17 and 158 are
+// fully lit): lit at column 2 and across more than 80% of the frame, the same test ys3::present uses.
+bool frame_row_visible(const pce::VideoFrame& guest) {
+    auto dense_row = [&](unsigned line) {
+        const auto* g = &guest.rgb[std::size_t(line) * guest.width * 3];
+        auto lit = [&](unsigned x) { return (g[3 * x] | g[3 * x + 1] | g[3 * x + 2]) != 0; };
+        unsigned dense = 0;
+        for (unsigned x = 0; x < ys3::guest_width; ++x) dense += lit(x);
+        return lit(2) && dense * 10 > ys3::guest_width * 8;
+    };
+    return dense_row(17) && dense_row(158);
+}
+
 bool black_playfield(const pce::VideoFrame& guest) {
     for (unsigned line = ys3::play_top; line < ys3::play_bottom; ++line)
         for (unsigned gx = ys3::edge; gx < ys3::guest_width - ys3::edge; ++gx) {
@@ -68,6 +81,21 @@ bool pce::render_desktop_frame(const pce::DesktopFrameInput& input, pce::VideoFr
     auto rgb = [&](std::uint16_t index) {
         return index == ys3::black ? std::array<std::uint8_t, 3>{} : pce::vce_rgb(state->palette[index], state->vce_control);
     };
+
+    // One screen wide: the guest frame already shows every column the room has, so publish it as drawn (exact by
+    // construction) in its original box, with an ambient glow outside. The displayed window confirms a room scene.
+    if (room->right <= int(ys3::guest_width - 2 * ys3::edge)) {
+        // A gameplay room shows its displayed window, or at least the gold frame row above the playfield (animated
+        // scenes such as the light-beam room can rewrite too many cells for the window search on some frames).
+        auto probe = *room;
+        if (!ys3::displayed_window(probe, video) && !frame_row_visible(guest)) return hold_box(guest, width, output);
+        output.width = width;
+        output.height = ys3::guest_height;
+        ys3::ambient_one_screen(guest.rgb.data(), width, output.rgb);
+        const int box = (int(width) - int(ys3::guest_width)) / 2;
+        last_box = {width, box, box + int(ys3::guest_width)};
+        return true;
+    }
 
     // Check at original geometry. Exact frames are published as drawn; a frame that differs only locally
     // (a glyph typed or a tile changed during display: at most 2% of the playfield) is published with the
