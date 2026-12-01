@@ -214,7 +214,7 @@ print(json.dumps(dict(tool=actual,verification=dict(schema=1,verified=True,**pro
 
 PRESENTATION_KEYS = {'mode', 'filter', 'shader', 'fullscreen', 'scale', 'input_profile', 'softness', 'persistence',
                      'scanline', 'mask', 'grid', 'vignette', 'brightness', 'saturation', 'dedither', 'port_view',
-                     'exp_boost', 'gold_boost', 'quick_state_dir', 'screenshot_dir', 'fast_forward_speed', 'hd'}
+                     'exp_boost', 'gold_boost', 'quick_state_dir', 'screenshot_dir', 'fast_forward_speed', 'hd', 'smooth'}
 # HD frame & HUD (renderer/ys3_hd.hpp): the renderer reads the private art pack named by YS3_HD.
 HD_PACK = ROOT / '.local/hd-art/ys3-hd.pack'
 
@@ -226,6 +226,15 @@ def hd_environment(presentation):
     scales 4x (the display shader cannot see one-pixel dithering after that), so the shader's is turned off.
     """
     presentation = dict(presentation or {})
+    # Smooth scrolling (renderer ys3::compose): wide rooms drawn at the game's own camera. Needs the widescreen view.
+    smooth = presentation.pop('smooth', False) and presentation.get('port_view') not in (None, 'guest')
+    presentation, extra = _hd(presentation)
+    if smooth:
+        extra['YS3_SMOOTH'] = '1'
+    return presentation, extra
+
+
+def _hd(presentation):
     if not presentation.pop('hd', False):
         return presentation, {}
     if presentation.get('port_view') in (None, 'guest'):
