@@ -6,8 +6,10 @@
 // 2. Draw the wide playfield from the room map with the game's own cell rule, sprites from the SAT,
 //    and the frame-post sprites moved to the edges of the frame box (scenery + posts).
 // 3. Bands (top band, HUD): see ys3::present. Outside the frame box is black.
+// 4. Optional HD layer (ys3_hd.hpp): with YS3_HD set, a published frame is redrawn at 4x with HD frame/HUD art.
 #include "pce/desktop_view.hpp"
 #include "ys3_view.hpp"
+#include "ys3_hd.hpp"
 #include <cstring>
 
 
@@ -65,9 +67,8 @@ bool hold_box(const pce::VideoFrame& guest, unsigned width, pce::VideoFrame& out
         }
     return true;
 }
-}   // namespace
 
-bool pce::render_desktop_frame(const pce::DesktopFrameInput& input, pce::VideoFrame& output) {
+bool render_wide(const pce::DesktopFrameInput& input, pce::VideoFrame& output) {
     const auto* state = input.video_state();
     const auto& guest = input.guest;
     if (!state || guest.width != ys3::guest_width || guest.height != ys3::guest_height) return false;
@@ -120,5 +121,14 @@ bool pce::render_desktop_frame(const pce::DesktopFrameInput& input, pce::VideoFr
     ys3::present(guest.rgb.data(), *wide, rgb, output.rgb);
     if (differ) overlay_guest(guest, shift, output);
     last_box = {width, wide->frame_left, wide->frame_right};
+    return true;
+}
+}   // namespace
+
+bool pce::render_desktop_frame(const pce::DesktopFrameInput& input, pce::VideoFrame& output) {
+    if (!render_wide(input, output)) return false;
+    if (const auto* art = ys3hd::art())
+        if (const auto* state = input.video_state(); state && output.height == ys3::guest_height && last_box.width == output.width)
+            ys3hd::enhance(*art, *state, input.guest, last_box.left, last_box.right, output);
     return true;
 }

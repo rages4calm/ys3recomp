@@ -21,8 +21,21 @@ class LauncherSettingsTests(unittest.TestCase):
             profile = Path(d) / 'input.json'
             profile.write_text('{}', encoding='utf-8')
             value = {'schema': 1, 'presentation': {'mode': 'square', 'shader': 'crt', 'scanline': 40, 'dedither': 100, 'port_view': '16:9', 'exp_boost': 4, 'gold_boost': 2,
-                                                   'input_profile': str(profile.resolve())}}
+                                                   'hd': True, 'input_profile': str(profile.resolve())}}
             self.assertEqual(play_local.load_settings(self.write(d, value)), value['presentation'])
+
+    def test_hd_moves_dedither_to_the_renderer_and_needs_view_and_pack(self):
+        with tempfile.TemporaryDirectory() as d:
+            pack = Path(d) / 'ys3-hd.pack'
+            pack.write_bytes(b'YS3HD001')
+            with mock.patch.object(play_local, 'HD_PACK', pack):
+                presentation, extra = play_local.hd_environment({'hd': True, 'port_view': '16:9', 'dedither': 60})
+                self.assertEqual(presentation, {'port_view': '16:9', 'dedither': 0})
+                self.assertEqual(extra, {'YS3_HD': str(pack), 'YS3_HD_DEDITHER': '60'})
+                self.assertEqual(play_local.hd_environment({'hd': True}), ({}, {}))
+                self.assertEqual(play_local.hd_environment({'hd': False, 'port_view': 'auto'}), ({'port_view': 'auto'}, {}))
+            with mock.patch.object(play_local, 'HD_PACK', Path(d) / 'missing.pack'):
+                self.assertEqual(play_local.hd_environment({'hd': True, 'port_view': 'auto'}), ({'port_view': 'auto'}, {}))
 
     def test_unknown_keys_and_layouts_are_refused(self):
         with tempfile.TemporaryDirectory() as d:

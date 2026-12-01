@@ -214,7 +214,30 @@ print(json.dumps(dict(tool=actual,verification=dict(schema=1,verified=True,**pro
 
 PRESENTATION_KEYS = {'mode', 'filter', 'shader', 'fullscreen', 'scale', 'input_profile', 'softness', 'persistence',
                      'scanline', 'mask', 'grid', 'vignette', 'brightness', 'saturation', 'dedither', 'port_view',
-                     'exp_boost', 'gold_boost', 'quick_state_dir', 'screenshot_dir', 'fast_forward_speed'}
+                     'exp_boost', 'gold_boost', 'quick_state_dir', 'screenshot_dir', 'fast_forward_speed', 'hd'}
+# HD frame & HUD (renderer/ys3_hd.hpp): the renderer reads the private art pack named by YS3_HD.
+HD_PACK = ROOT / '.local/hd-art/ys3-hd.pack'
+
+
+def hd_environment(presentation):
+    """Pop the launcher's 'hd' switch; return (presentation, extra environment) for the port renderer.
+
+    HD needs the widescreen view and the private art pack. The renderer applies dedither itself before it
+    scales 4x (the display shader cannot see one-pixel dithering after that), so the shader's is turned off.
+    """
+    presentation = dict(presentation or {})
+    if not presentation.pop('hd', False):
+        return presentation, {}
+    if presentation.get('port_view') in (None, 'guest'):
+        print('HD frame & HUD needs the widescreen view; using the original picture.', file=sys.stderr)
+        return presentation, {}
+    if not HD_PACK.is_file():
+        print('HD art pack not found; using the original frame and HUD.', file=sys.stderr)
+        return presentation, {}
+    extra = dict(YS3_HD=str(HD_PACK), YS3_HD_DEDITHER=str(int(presentation.get('dedither', 0))))
+    if 'dedither' in presentation:
+        presentation['dedither'] = 0
+    return presentation, extra
 
 
 def load_settings(path):
@@ -283,6 +306,8 @@ def prepare(presentation=None):
         # Builds qualified before the widescreen renderer cannot present a port view: play the original picture.
         presentation = {k: v for k, v in presentation.items() if k != 'port_view'}
         print('This build has no widescreen renderer yet; using the original picture.', file=sys.stderr)
+    presentation, hd_extra = hd_environment(presentation)
+    presentation = presentation or None
     if 'cut_policy' in receipt or receipt.get('kind') == 'ys3-composed-native-route':
         source = selected.get('shared_source_identity', selected)
         expected = dict(revision=source['revision'], runtime_abi=config['tool']['runtime_abi'],
@@ -313,6 +338,8 @@ def prepare(presentation=None):
     module = (descriptor.parent / config['module']['source']['path']).resolve(strict=True)
     require(module.is_file(), 'Selected generated native module is missing')
     environment, isolation = packaged_environment(package['binary'], environment)
+    environment.update(hd_extra)
+    isolation['hd'] = hd_extra
     bound(qfile, qualification_digest)
     bound(receipt_path, qualification['evidence_sha256'][str(receipt_path)])
     bound(descriptor, descriptor_binding[1], graph)
