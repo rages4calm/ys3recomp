@@ -62,6 +62,10 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
             "Redraws the gold frame and status bar in high resolution (with Widescreen on). Fades, menus and cutscenes keep the original pixels.");
         yield return new("display.smooth", "Display", "Smooth scrolling", OptionKind.Boolean, OptionValue.From(true),
             "Scrolls the world 2 pixels every frame, as the camera moves, instead of the original 8-pixel steps (with Widescreen on). Off is the original motion.");
+        yield return new("display.refresh", "Display", "Match display refresh", OptionKind.Boolean, OptionValue.From(true),
+            "Shows a frame on every refresh of your screen (75, 120, 144 Hz...) with the world drawn between game frames, so motion stays even. Needs Widescreen; the game itself still runs at its own 60 Hz.");
+        yield return new("display.vsync", "Display", "VSync", OptionKind.Boolean, OptionValue.From(true),
+            "Tear-free frames at the game's own rate when Match display refresh is off or Widescreen is off.");
         yield return new("display.filter", "Display", "Scaling filter", OptionKind.Choice, OptionValue.From("nearest"),
             "Nearest keeps every pixel crisp; Linear softens scaled edges.",
             Choices: new[] { C("nearest", "Nearest (crisp)"), C("linear", "Linear (soft)") });
@@ -210,6 +214,8 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
         if (view != "guest") p["port_view"] = view;
         if (view != "guest" && values["display.hd"].GetBoolean()) p["hd"] = true;
         if (view != "guest" && values["display.smooth"].GetBoolean()) p["smooth"] = true;
+        if (view != "guest" && values["display.refresh"].GetBoolean()) p["present_rate"] = "display";
+        else if (values["display.vsync"].GetBoolean()) p["vsync"] = true;
         var shader = S(values, "display.shader");
         var dedither = I(values, "display.dedither");
         // Dedither runs inside the GPU shader, so with Shader off it uses Sharp (crisp scaling, the same picture otherwise).

@@ -69,14 +69,17 @@ bool hold_box(const pce::VideoFrame& guest, unsigned width, pce::VideoFrame& out
     return true;
 }
 
-bool render_wide(const pce::DesktopFrameInput& input, pce::VideoFrame& output) {
+// Display-paced presents: draw `input` with the camera and sprites moved part of the way to the next frame.
+struct Between { int camera; const std::uint16_t* satb; };
+
+bool render_wide(const pce::DesktopFrameInput& input, pce::VideoFrame& output, const Between* between = nullptr) {
     const auto* state = input.video_state();
     const auto& guest = input.guest;
     if (!state || guest.width != ys3::guest_width || guest.height != ys3::guest_height) return false;
     const unsigned width = input.camera_width(ys3::guest_height, ys3::guest_width, 512);
     if (width == ys3::guest_width) return false;   // nothing to add: publish the guest frame itself
     auto room = ys3::read_room([&](std::uint32_t at) { return input.peek(at); });
-    if (!room) return hold_box(guest, width, output);
+    if (!room) return !between && hold_box(guest, width, output);
     // Toolkit #117/#118: vram, palette and satb as the frame's first displayed line saw them.
     const ys3::Video video{state->vram.data(), state->palette.data(), state->satb.data(),
                            state->line_scroll_x.data(), state->line_scroll_y.data()};
@@ -87,6 +90,7 @@ bool render_wide(const pce::DesktopFrameInput& input, pce::VideoFrame& output) {
     // One screen wide: the guest frame already shows every column the room has, so publish it as drawn (exact by
     // construction) in its original box, with an ambient glow outside. The displayed window confirms a room scene.
     if (room->right <= int(ys3::guest_width - 2 * ys3::edge)) {
+        if (between) return false;   // the guest image itself: nothing to move between frames
         // A gameplay room shows its displayed window, or at least the gold frame row above the playfield (animated
         // scenes such as the light-beam room can rewrite too many cells for the window search on some frames).
         auto probe = *room;
@@ -104,7 +108,7 @@ bool render_wide(const pce::DesktopFrameInput& input, pce::VideoFrame& output) {
     // guest's own middle, so only the side extension comes from the model for that frame.
     int shift = 0;
     const auto reference = ys3::compose(*room, video, ys3::guest_width, shift, true);
-    if (!reference || shift != 0) return hold_box(guest, width, output);
+    if (!reference || shift != 0) return !between && hold_box(guest, width, output);
     unsigned differ = 0;
     constexpr unsigned playfield = (ys3::play_bottom - ys3::play_top) * (ys3::guest_width - 2 * ys3::edge);
     for (unsigned line = ys3::play_top; line < ys3::play_bottom; ++line)
@@ -113,12 +117,15 @@ bool render_wide(const pce::DesktopFrameInput& input, pce::VideoFrame& output) {
             const auto* g = &guest.rgb[(line * guest.width + x) * 3];
             differ += c[0] != g[0] || c[1] != g[1] || c[2] != g[2];
         }
-    if (differ * 50 > playfield) return hold_box(guest, width, output);
+    if (differ * 50 > playfield) return !between && hold_box(guest, width, output);
+    if (between && differ) return false;   // a near-miss frame shows the guest's own middle: not moved
 
-    // Smooth scrolling (YS3_SMOOTH=1, ys3_view.hpp compose): not on a near-miss frame, whose middle is the guest's
+    // Smooth scrolling (setting smooth, ys3_view.hpp compose): not on a near-miss frame, whose middle is the guest's
     // own (coarse) pixels.
-    static const bool smooth = ys3hd::environment("YS3_SMOOTH").value_or("") == "1";
-    const auto wide = ys3::compose(*room, video, width, shift, false, smooth && !differ);
+    const bool smooth = input.setting("smooth").value_or(1) != 0;
+    const ys3::Video wide_video{video.vram, video.palette, between ? between->satb : video.satb, video.scroll_x, video.scroll_y};
+    const auto wide = ys3::compose(*room, wide_video, width, shift, false, smooth && !differ,
+                                   between ? std::optional<int>(between->camera) : std::nullopt);
     if (!wide) return false;
     output.width = width;
     output.height = ys3::guest_height;
@@ -127,12 +134,66 @@ bool render_wide(const pce::DesktopFrameInput& input, pce::VideoFrame& output) {
     last_box = {width, wide->frame_left, wide->frame_right};
     return true;
 }
+
+// HD layer, when chosen and the pack loads.
+void enhance(const pce::DesktopFrameInput& input, pce::VideoFrame& output) {
+    if (input.setting("hd").value_or(1) == 0) return;
+    const auto* art = ys3hd::art(input.file("hd_pack"));
+    const auto* state = input.video_state();
+    if (!art || !state || output.height != ys3::guest_height || last_box.width != output.width) return;
+    const auto dedither = unsigned(std::clamp<std::int64_t>(input.setting("dedither").value_or(0), 0, 100));
+    ys3hd::enhance(*art, dedither, *state, input.guest, last_box.left, last_box.right, output);
+}
+
+// Between `previous` and `current` (consecutive frames of one epoch, toolkit #154). Only what can be proven moves:
+// the game's camera (the same room, at most 8 px apart) and sprites matched slot by slot (same palette and size,
+// at most 16 px apart). Adol (palette 13) is placed from the camera, so his screen position is interpolated as
+// is; every other sprite is placed from the coarse window, so it is interpolated in world terms. Anything else:
+// return false and the previous frame's image is shown.
+bool between(const pce::DesktopFrameInput& previous, const pce::DesktopFrameInput& current, double phase, pce::VideoFrame& output) {
+    if (previous.setting("smooth").value_or(1) == 0) return false;
+    const auto* sp = previous.video_state();
+    const auto* sc = current.video_state();
+    if (!sp || !sc) return false;
+    auto rp = ys3::read_room([&](std::uint32_t at) { return previous.peek(at); });
+    auto rc = ys3::read_room([&](std::uint32_t at) { return current.peek(at); });
+    if (!rp || !rc || rp->right <= int(ys3::guest_width - 2 * ys3::edge)) return false;
+    if (rp->f24 != rc->f24 || rp->f54 != rc->f54 || rp->f55 != rc->f55 || rp->right != rc->right || rp->bottom != rc->bottom ||
+        rp->tiles != rc->tiles || rp->cam_y != rc->cam_y || std::abs(rc->cam_x - rp->cam_x) > 8)
+        return false;
+    const ys3::Video vp{sp->vram.data(), sp->palette.data(), sp->satb.data(), sp->line_scroll_x.data(), sp->line_scroll_y.data()};
+    const ys3::Video vc{sc->vram.data(), sc->palette.data(), sc->satb.data(), sc->line_scroll_x.data(), sc->line_scroll_y.data()};
+    auto pp = *rp, pc = *rc;
+    const auto wp = ys3::displayed_window(pp, vp), wc = ys3::displayed_window(pc, vc);
+    if (!wp || !wc) return false;
+    const int window_move = wc->world_x0 - wp->world_x0;
+    if (std::abs(window_move) > 16) return false;
+    auto lerp = [&](int a, int b) { return a + int(std::lround(phase * double(b - a))); };
+    std::array<std::uint16_t, 256> sat{};
+    std::copy(sp->satb.begin(), sp->satb.end(), sat.begin());
+    for (unsigned i = 0; i < 64; ++i) {
+        const auto* a = &sp->satb[4 * i];
+        const auto* b = &sc->satb[4 * i];
+        if ((a[3] & 0x310F) != (b[3] & 0x310F)) continue;   // palette and size must agree
+        const bool adol = (a[3] & 15) == 13;
+        const int ax = int(a[1] & 0x3FF), ay = int(a[0] & 0x3FF);
+        const int bx = int(b[1] & 0x3FF) + (adol ? 0 : window_move), by = int(b[0] & 0x3FF);
+        if (std::abs(bx - ax) > 16 || std::abs(by - ay) > 16) continue;
+        sat[4 * i + 1] = std::uint16_t((a[1] & ~0x3FFu) | (unsigned(lerp(ax, bx)) & 0x3FF));
+        sat[4 * i] = std::uint16_t((a[0] & ~0x3FFu) | (unsigned(lerp(ay, by)) & 0x3FF));
+    }
+    const Between move{lerp(rp->cam_x, rc->cam_x), sat.data()};
+    const auto kept = last_box;   // the published frame's box belongs to render_desktop_frame
+    const bool drawn = render_wide(previous, output, &move);
+    if (drawn) enhance(previous, output);
+    last_box = kept;
+    return drawn;
+}
+pce::RegisterDesktopBetween register_between(&between);
 }   // namespace
 
 bool pce::render_desktop_frame(const pce::DesktopFrameInput& input, pce::VideoFrame& output) {
     if (!render_wide(input, output)) return false;
-    if (const auto* art = ys3hd::art())
-        if (const auto* state = input.video_state(); state && output.height == ys3::guest_height && last_box.width == output.width)
-            ys3hd::enhance(*art, *state, input.guest, last_box.left, last_box.right, output);
+    enhance(input, output);
     return true;
 }

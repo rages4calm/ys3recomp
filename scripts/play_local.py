@@ -188,7 +188,10 @@ if 'quick_state_dir' not in inspect.getsource(project._presentation_args):
   if 'hotkeys' in profile:
    profile.pop('hotkeys');plain=source.with_name(source.stem+'.no-hotkeys.json');plain.write_text(json.dumps(profile),encoding='utf-8')
    presentation['input_profile']=str(plain)
-command+=project._presentation_args({'desktop':True},presentation,renderer='port_renderer' in p['config']) if presentation else []
+# VSync / display-paced presents (toolkit #154): older toolkits refuse the keys, so drop them there.
+if 'present_rate' not in inspect.getsource(project._presentation_args):
+ for k in ('vsync','present_rate'):presentation.pop(k,None)
+command+=project._presentation_args({'desktop':True},presentation,renderer=p['config'].get('port_renderer',False)) if presentation else []
 if any(v!=1 for v in boost.values()) and 'title_adapter' in p['config']:   # builds without the adapter ignore boosts
  title=project._title_options(p,'enhanced',{'exp':boost.get('exp_boost',1),'gold':boost.get('gold_boost',1)})
  command+=['--title-mode',title['mode'],'--title-settings',title['canonical']]
@@ -214,40 +217,46 @@ print(json.dumps(dict(tool=actual,verification=dict(schema=1,verified=True,**pro
 
 PRESENTATION_KEYS = {'mode', 'filter', 'shader', 'fullscreen', 'scale', 'input_profile', 'softness', 'persistence',
                      'scanline', 'mask', 'grid', 'vignette', 'brightness', 'saturation', 'dedither', 'port_view',
-                     'exp_boost', 'gold_boost', 'quick_state_dir', 'screenshot_dir', 'fast_forward_speed', 'hd', 'smooth'}
-# HD frame & HUD (renderer/ys3_hd.hpp): the renderer reads the private art pack named by YS3_HD.
+                     'exp_boost', 'gold_boost', 'quick_state_dir', 'screenshot_dir', 'fast_forward_speed', 'hd', 'smooth',
+                     'vsync', 'present_rate'}
+# HD frame & HUD (renderer/ys3_hd.hpp): the private art pack the renderer loads.
 HD_PACK = ROOT / '.local/hd-art/ys3-hd.pack'
 
 
-def hd_environment(presentation):
-    """Pop the launcher's 'hd' switch; return (presentation, extra environment) for the port renderer.
+def hd_environment(presentation, declared=None):
+    """Turn the launcher's 'hd' and 'smooth' switches into renderer input; return (presentation, extra environment).
 
-    HD needs the widescreen view and the private art pack. The renderer applies dedither itself before it
-    scales 4x (the display shader cannot see one-pixel dithering after that), so the shader's is turned off.
+    Both need the widescreen view; HD also needs the private art pack. The renderer applies dedither itself before
+    it scales 4x (the display shader cannot see one-pixel dithering after that), so the shader's is turned off.
+    `declared`: the build's declared renderer settings (toolkit #155). With them the switches become port_settings
+    and the pack a port_file; builds before #155 read environment variables instead.
     """
     presentation = dict(presentation or {})
-    # Smooth scrolling (renderer ys3::compose): wide rooms drawn at the game's own camera. Needs the widescreen view.
-    smooth = presentation.pop('smooth', False) and presentation.get('port_view') not in (None, 'guest')
-    presentation, extra = _hd(presentation)
+    view = presentation.get('port_view') not in (None, 'guest')
+    smooth = bool(presentation.pop('smooth', False)) and view
+    hd = bool(presentation.pop('hd', False))
+    if hd and not view:
+        print('HD frame & HUD needs the widescreen view; using the original picture.', file=sys.stderr)
+        hd = False
+    if hd and not HD_PACK.is_file():
+        print('HD art pack not found; using the original frame and HUD.', file=sys.stderr)
+        hd = False
+    dedither = int(presentation.get('dedither', 0))
+    if hd and 'dedither' in presentation:
+        presentation['dedither'] = 0
+    if declared is not None:
+        if view:
+            settings = {k: v for k, v in (('smooth', int(smooth)), ('hd', int(hd)), ('dedither', dedither if hd else 0)) if k in declared}
+            presentation['port_settings'] = settings
+            if hd:
+                presentation['port_files'] = {'hd_pack': str(HD_PACK)}
+        return presentation, {}
+    extra = {}
+    if hd:
+        extra.update(YS3_HD=str(HD_PACK), YS3_HD_DEDITHER=str(dedither))
     if smooth:
         extra['YS3_SMOOTH'] = '1'
     return presentation, extra
-
-
-def _hd(presentation):
-    if not presentation.pop('hd', False):
-        return presentation, {}
-    if presentation.get('port_view') in (None, 'guest'):
-        print('HD frame & HUD needs the widescreen view; using the original picture.', file=sys.stderr)
-        return presentation, {}
-    if not HD_PACK.is_file():
-        print('HD art pack not found; using the original frame and HUD.', file=sys.stderr)
-        return presentation, {}
-    extra = dict(YS3_HD=str(HD_PACK), YS3_HD_DEDITHER=str(int(presentation.get('dedither', 0))))
-    if 'dedither' in presentation:
-        presentation['dedither'] = 0
-    return presentation, extra
-
 
 def load_settings(path):
     """Launcher settings: {"schema": 1, "presentation": {...}}; unknown keys are refused."""
@@ -315,7 +324,7 @@ def prepare(presentation=None):
         # Builds qualified before the widescreen renderer cannot present a port view: play the original picture.
         presentation = {k: v for k, v in presentation.items() if k != 'port_view'}
         print('This build has no widescreen renderer yet; using the original picture.', file=sys.stderr)
-    presentation, hd_extra = hd_environment(presentation)
+    presentation, hd_extra = hd_environment(presentation, (config.get('port_renderer') or {}).get('settings'))
     presentation = presentation or None
     if 'cut_policy' in receipt or receipt.get('kind') == 'ys3-composed-native-route':
         source = selected.get('shared_source_identity', selected)

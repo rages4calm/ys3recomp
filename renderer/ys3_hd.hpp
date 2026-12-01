@@ -1,8 +1,9 @@
 #pragma once
-// Ys III HD layer (authored): an optional 4x pass over a published port frame. Enabled only when the environment
-// variable YS3_HD names an art pack; without it the renderer's output is unchanged.
+// Ys III HD layer (authored): an optional 4x pass over a published port frame. Enabled by the declared renderer
+// settings (toolkit #155): setting hd = 1 and the owner's art pack chosen as file hd_pack; without them the
+// renderer's output is unchanged.
 //
-// - Everything is first scaled 4x nearest-neighbour (after the toolkit's CPU dedither when YS3_HD_DEDITHER > 0:
+// - Everything is first scaled 4x nearest-neighbour (after the toolkit's CPU dedither when setting dedither > 0:
 //   at 4x the display shader can no longer see one-pixel dithering, so it is applied here at guest size).
 // - Gold frame: redrawn from the pack's band/side/corner art, but only when the guest frame rows hold exactly the
 //   game's frame colours (a fade or a dimmed scene keeps the original pixels).
@@ -30,52 +31,36 @@ namespace ys3hd {
 constexpr unsigned scale = 4, guest_width = 288, guest_height = 240;
 
 struct Image { unsigned w = 0, h = 0; std::vector<std::uint8_t> rgba; };
-struct Art { std::map<std::string, Image> images; unsigned dedither = 0; };
+struct Art { std::map<std::string, Image> images; };
 
-inline std::optional<std::string> environment(const char* name) {
-#ifdef _WIN32
-    char* value = nullptr; std::size_t size = 0;
-    if (_dupenv_s(&value, &size, name) || !value) return std::nullopt;
-    std::string out(value); std::free(value); return out;
-#else
-    const char* value = std::getenv(name);
-    return value ? std::optional<std::string>(value) : std::nullopt;
-#endif
-}
-
-inline std::optional<Art> load() {
-    const auto path = environment("YS3_HD");
-    if (!path || path->empty()) return std::nullopt;
+// Load an art pack once per path (the renderer is called every frame); nullptr when it cannot be read.
+inline const Art* art(const std::string* path) {
+    static std::string loaded_path;
+    static std::optional<Art> loaded;
+    if (!path || path->empty()) return nullptr;
+    if (*path == loaded_path) return loaded ? &*loaded : nullptr;
+    loaded_path = *path; loaded.reset();
     std::ifstream file(*path, std::ios::binary);
     const std::vector<std::uint8_t> blob{std::istreambuf_iterator<char>(file), {}};
-    if (blob.size() < 12 || std::memcmp(blob.data(), "YS3HD001", 8)) return std::nullopt;
+    if (blob.size() < 12 || std::memcmp(blob.data(), "YS3HD001", 8)) return nullptr;
     auto u16 = [&](std::size_t at) { return unsigned(blob[at] | blob[at + 1] << 8); };
     Art art;
     std::size_t at = 12;
     const unsigned count = unsigned(blob[8] | blob[9] << 8 | blob[10] << 16 | unsigned(blob[11]) << 24);
     for (unsigned i = 0; i < count; ++i) {
-        if (at + 20 > blob.size()) return std::nullopt;
+        if (at + 20 > blob.size()) return nullptr;
         std::string name(reinterpret_cast<const char*>(&blob[at]), strnlen(reinterpret_cast<const char*>(&blob[at]), 16));
         Image img{u16(at + 16), u16(at + 18), {}};
         at += 20;
         const std::size_t bytes = std::size_t(img.w) * img.h * 4;
-        if (!img.w || !img.h || at + bytes > blob.size()) return std::nullopt;
+        if (!img.w || !img.h || at + bytes > blob.size()) return nullptr;
         img.rgba.assign(blob.begin() + std::ptrdiff_t(at), blob.begin() + std::ptrdiff_t(at + bytes));
         at += bytes;
         art.images.emplace(std::move(name), std::move(img));
     }
-    if (const auto d = environment("YS3_HD_DEDITHER")) {
-        const int v = std::atoi(d->c_str());
-        art.dedither = unsigned(v < 0 ? 0 : v > 100 ? 100 : v);
-    }
-    return art;
+    loaded = std::move(art);
+    return &*loaded;
 }
-
-inline const Art* art() {
-    static const std::optional<Art> loaded = load();
-    return loaded ? &*loaded : nullptr;
-}
-
 using Rgb = std::array<std::uint8_t, 3>;
 
 struct Canvas {
@@ -263,15 +248,21 @@ inline void draw_bar(Canvas& hd, const pce::VideoFrame& guest, unsigned top, int
 }
 
 // Build the 4x frame from the published low-resolution frame. `box_left/right` is the gold frame box.
-inline void enhance(const Art& art, const pce::FrameVideoState& s, const pce::VideoFrame& guest, int box_left, int box_right,
+inline void enhance(const Art& art, unsigned dedither, const pce::FrameVideoState& s, const pce::VideoFrame& guest, int box_left, int box_right,
                     pce::VideoFrame& output) {
-    const pce::VideoFrame low = art.dedither ? pce::dedither(output, art.dedither) : output;
+    // Display-paced presents call this for every new and every in-between image (about 135 a second at 75 Hz),
+    // so everything that does not change between frames is drawn once and copied: the frame art per box, the
+    // status panel per width. Rows of the 4x upscale are built once and copied down.
+    const pce::VideoFrame low = dedither ? pce::dedither(output, dedither) : output;
     const unsigned W = low.width * scale, H = low.height * scale;
-    std::vector<std::uint8_t> rgb(std::size_t(W) * H * 3);
-    for (unsigned y = 0; y < H; ++y) {
-        const auto* src = &low.rgb[std::size_t(y / scale) * low.width * 3];
-        auto* dst = &rgb[std::size_t(y) * W * 3];
-        for (unsigned x = 0; x < W; ++x) std::memcpy(dst + 3 * x, src + 3 * (x / scale), 3);
+    static std::vector<std::uint8_t> rgb;
+    rgb.resize(std::size_t(W) * H * 3);
+    for (unsigned y = 0; y < low.height; ++y) {
+        const auto* src = &low.rgb[std::size_t(y) * low.width * 3];
+        auto* first = &rgb[std::size_t(y) * scale * W * 3];
+        for (unsigned x = 0; x < low.width; ++x)
+            for (unsigned k = 0; k < scale; ++k) std::memcpy(first + 3 * (x * scale + k), src + 3 * x, 3);
+        for (unsigned k = 1; k < scale; ++k) std::memcpy(first + std::size_t(k) * W * 3, first, std::size_t(W) * 3);
     }
     Canvas hd{W, H, rgb};
     auto find = [&](const char* name) -> const Image* {
@@ -285,8 +276,26 @@ inline void enhance(const Art& art, const pce::FrameVideoState& s, const pce::Vi
     // strips use one art scale: the top band grows up into lines 8..15, the bottom band down into 160..166 (15
     // lines, the band squeezed 64 -> 60), the sides keep their place. The playfield is never covered.
     const auto* band = find("band"); const auto* side = find("side");
-    if (band && side && band->h == 64 && side->w == 64 && box_right - box_left >= 64 && frame_exact(output, box_left, box_right))
-        hd.frame(*band, *side, box_left * S, box_right * S, 8 * S, 167 * S, 16 * S, 15 * S);
+    if (band && side && band->h == 64 && side->w == 64 && box_right - box_left >= 64 && frame_exact(output, box_left, box_right)) {
+        const int L = box_left * S, R = box_right * S, top = 8 * S, bottom = 167 * S, T = 16 * S;
+        static struct { const Art* art = nullptr; unsigned W = 0; int L = 0, R = 0; std::vector<std::uint8_t> rgb; } cache;
+        if (cache.art != &art || cache.W != W || cache.L != L || cache.R != R) {   // draw the art once per box
+            cache.rgb.assign(std::size_t(W) * H * 3, 0);
+            Canvas c{W, H, cache.rgb};
+            c.frame(*band, *side, L, R, top, bottom, T, 15 * S);
+            cache.art = &art; cache.W = W; cache.L = L; cache.R = R;
+        }
+        // The art is opaque, so the frame is exactly its spans: full rows in the bands, two side spans between.
+        for (int y = top; y < bottom; ++y) {
+            const std::size_t row = std::size_t(y) * W * 3;
+            if (y < top + T || y >= bottom - 15 * S)
+                std::memcpy(&rgb[row + std::size_t(L) * 3], &cache.rgb[row + std::size_t(L) * 3], std::size_t(R - L) * 3);
+            else {
+                std::memcpy(&rgb[row + std::size_t(L) * 3], &cache.rgb[row + std::size_t(L) * 3], std::size_t(T) * 3);
+                std::memcpy(&rgb[row + std::size_t(R - T) * 3], &cache.rgb[row + std::size_t(R - T) * 3], std::size_t(T) * 3);
+            }
+        }
+    }
 
     // Status area.
     if (const auto hud = read_hud(s, guest)) {
@@ -294,9 +303,17 @@ inline void enhance(const Art& art, const pce::FrameVideoState& s, const pce::Vi
         // The HD frame's bottom band reaches line 166, so the status area starts at line 167 and its rows move
         // down by dy (the redrawn status area is free to; only its contents must match the game).
         const int dy = 12, top = int(hud->player_top - 1) * S, bottom = int(hud->digit_top + 12) * S + dy;
-        if (const auto* panel = find("panel")) hd.tile(*panel, 0, int(W), top, bottom, 0, 0);
-        else hd.rect(0, top, int(W), bottom, {8, 8, 14});
-        hd.rect(0, top, int(W), top + 2, {0xFF, 0xB6, 0x00});
+        static struct { const Art* art = nullptr; unsigned W = 0; int top = 0, bottom = 0; std::vector<std::uint8_t> rgb; } panel_cache;
+        if (panel_cache.art != &art || panel_cache.W != W || panel_cache.top != top || panel_cache.bottom != bottom) {
+            panel_cache.rgb.assign(std::size_t(W) * H * 3, 0);
+            Canvas c{W, H, panel_cache.rgb};
+            if (const auto* panel = find("panel")) c.tile(*panel, 0, int(W), top, bottom, 0, 0);
+            else c.rect(0, top, int(W), bottom, {8, 8, 14});
+            c.rect(0, top, int(W), top + 2, {0xFF, 0xB6, 0x00});
+            panel_cache.art = &art; panel_cache.W = W; panel_cache.top = top; panel_cache.bottom = bottom;
+        }
+        const std::size_t first = std::size_t(top) * W * 3, last = std::size_t(std::min(bottom, int(H))) * W * 3;
+        std::memcpy(&rgb[first], &panel_cache.rgb[first], last - first);
         draw_bar(hd, guest, hud->player_top, ox, dy);
         draw_bar(hd, guest, hud->enemy_top, ox, dy);
         auto text = [&](const char* name, unsigned col, unsigned line) {
@@ -312,6 +329,6 @@ inline void enhance(const Art& art, const pce::FrameVideoState& s, const pce::Vi
                 text(name.c_str(), cols[i], hud->digit_top);
             }
     }
-    output.width = W; output.height = H; output.rgb = std::move(rgb);
+    output.width = W; output.height = H; output.rgb.assign(rgb.begin(), rgb.end());
 }
 }   // namespace ys3hd
