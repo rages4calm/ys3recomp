@@ -275,12 +275,15 @@ struct Output { unsigned width = 0; std::vector<std::uint16_t> index; int frame_
 // `smooth`: draw the view at the game's own camera instead of the coarse window the game drew (it steps the
 // foreground 8 px every 4 frames while its camera and Adol move 2 px every frame). fine = camera - window, which
 // is 0 whenever the camera rests, so a still frame is the original picture.
+// `camera` (display-paced presents): a camera between this frame's and the next one's, used instead of the frame's own.
 inline std::optional<Output> compose(Room& room, const Video& v, unsigned width, int& shift_out, bool exact_only = false,
-                                     bool smooth = false) {
+                                     bool smooth = false, std::optional<int> camera = std::nullopt) {
     const auto win = displayed_window(room, v);
     if (!win) return std::nullopt;
-    int fine = smooth && !exact_only ? room.cam_x - win->world_x0 : 0;
-    if (fine < -8 || fine > 8) fine = 0;   // not the scroll relation we measured: draw the window as the game did
+    int fine = smooth && !exact_only ? camera.value_or(room.cam_x) - win->world_x0 : 0;
+    // Measured: -2..8 at a frame, up to 2 more between frames. Anything else is not the scroll relation we measured:
+    // draw the window as the game did.
+    if (fine < -16 || fine > 16) fine = 0;
     const auto [plane_b, plane_s] = room.plane_shift(fine);
     // Runtime substitutions (animated cells): rule word -> shown word, learned from the window.
     std::unordered_map<std::uint16_t, std::uint16_t> subst;

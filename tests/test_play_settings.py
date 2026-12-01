@@ -37,6 +37,22 @@ class LauncherSettingsTests(unittest.TestCase):
             with mock.patch.object(play_local, 'HD_PACK', Path(d) / 'missing.pack'):
                 self.assertEqual(play_local.hd_environment({'hd': True, 'port_view': 'auto'}), ({'port_view': 'auto'}, {}))
 
+    def test_declared_settings_replace_environment_variables(self):
+        declared = {'hd': {}, 'dedither': {}, 'smooth': {}}
+        with tempfile.TemporaryDirectory() as d:
+            pack = Path(d) / 'ys3-hd.pack'
+            pack.write_bytes(b'YS3HD001')
+            with mock.patch.object(play_local, 'HD_PACK', pack):
+                presentation, extra = play_local.hd_environment(
+                    {'hd': True, 'smooth': True, 'port_view': 'auto', 'dedither': 70, 'present_rate': 'display'}, declared)
+                self.assertEqual(extra, {})
+                self.assertEqual(presentation, {'port_view': 'auto', 'dedither': 0, 'present_rate': 'display',
+                                                'port_settings': {'smooth': 1, 'hd': 1, 'dedither': 70},
+                                                'port_files': {'hd_pack': str(pack)}})
+                presentation, _ = play_local.hd_environment({'hd': False, 'smooth': False, 'port_view': '16:9'}, declared)
+                self.assertEqual(presentation, {'port_view': '16:9', 'port_settings': {'smooth': 0, 'hd': 0, 'dedither': 0}})
+                self.assertEqual(play_local.hd_environment({'hd': True, 'smooth': True}, declared), ({}, {}))
+
     def test_smooth_scrolling_needs_the_widescreen_view(self):
         with mock.patch.object(play_local, 'HD_PACK', Path(tempfile.gettempdir()) / 'no-such.pack'):
             self.assertEqual(play_local.hd_environment({'smooth': True, 'port_view': '16:9'}), ({'port_view': '16:9'}, {'YS3_SMOOTH': '1'}))
