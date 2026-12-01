@@ -247,9 +247,54 @@ inline void draw_bar(Canvas& hd, const pce::VideoFrame& guest, unsigned top, int
     hd.rect(x0 + 8, y0 + 9, fx - 2, y0 + 11, mix(light, {255, 255, 255}, 0.6f));
 }
 
+// Quarter-pixel in-between (display-paced presents). `full` and `world` are the same 4x image with and without Adol,
+// both drawn with the camera at a whole guest pixel; `layer` is world's per-pixel layer at guest size (ys3::Output:
+// 0 foreground cells and world sprites, 1 layer B, 2 strip). Inside the playfield rectangle [x0,x1)×[y0,y1) every
+// layer moves left by its own remaining quarters (q[0] foreground, q[1] layer B, q[2] strip): a pixel shows the
+// foreground found q[0] HD pixels to its right, else the plane found its own distance to the right, else (a sliver
+// a foreground edge uncovers, at most 3 HD pixels) the world pixel already there. Adol's pixels (where the two
+// images differ) are then laid over it, moved by his own remaining quarters (fx, fy). Outside the rectangle the
+// image is `full` unchanged.
+inline void quarter_merge(const pce::VideoFrame& full, const pce::VideoFrame& world, const std::vector<std::uint8_t>& layer,
+                          unsigned layer_width, int x0, int x1, int y0, int y1, const std::array<int, 3>& q, int fx, int fy,
+                          pce::VideoFrame& out) {
+    static_assert(scale == 4, "layer lookups use >> 2");
+    out = full;
+    if (full.width != world.width || full.height != world.height || x1 - x0 <= 4 || layer.size() != std::size_t(layer_width) * guest_height) return;
+    const std::size_t stride = std::size_t(full.width) * 3;
+    for (int y = y0; y < y1; ++y) {
+        const std::uint8_t* cls = &layer[std::size_t(y >> 2) * layer_width];
+        const std::uint8_t* src = &world.rgb[std::size_t(y) * stride];
+        std::uint8_t* dst = &out.rgb[std::size_t(y) * stride];
+        for (int x = x0; x < x1; ++x) {
+            int from = std::clamp(x + q[0], x0, x1 - 1);
+            if (cls[from >> 2] != 0) {
+                const int b = std::clamp(x + q[1], x0, x1 - 1), s = std::clamp(x + q[2], x0, x1 - 1);
+                from = cls[b >> 2] == 1 ? b : cls[s >> 2] == 2 ? s : x;
+            }
+            std::memcpy(dst + 3 * x, src + 3 * from, 3);
+        }
+    }
+    // Adol: only rows where the two images differ (a quick row compare skips the rest).
+    for (int y = y0; y < y1; ++y) {
+        const std::uint8_t* a = &full.rgb[std::size_t(y) * stride];
+        const std::uint8_t* b = &world.rgb[std::size_t(y) * stride];
+        if (!std::memcmp(a + 3 * x0, b + 3 * x0, std::size_t(x1 - x0) * 3)) continue;
+        const int dy = y + fy;
+        if (dy < y0 || dy >= y1) continue;
+        std::uint8_t* dst = &out.rgb[std::size_t(dy) * stride];
+        for (int x = x0; x < x1; ++x) {
+            if (a[3 * x] == b[3 * x] && a[3 * x + 1] == b[3 * x + 1] && a[3 * x + 2] == b[3 * x + 2]) continue;
+            const int dx = x + fx;
+            if (dx >= x0 && dx < x1) std::memcpy(dst + 3 * dx, a + 3 * x, 3);
+        }
+    }
+}
 // Build the 4x frame from the published low-resolution frame. `box_left/right` is the gold frame box.
+// `playfield_only` (the in-between renderer's image without Adol): only the playfield rows are scaled; no frame art
+// or status area, since quarter_merge reads nothing else from it.
 inline void enhance(const Art& art, unsigned dedither, const pce::FrameVideoState& s, const pce::VideoFrame& guest, int box_left, int box_right,
-                    pce::VideoFrame& output) {
+                    pce::VideoFrame& output, bool playfield_only = false) {
     // Display-paced presents call this for every new and every in-between image (about 135 a second at 75 Hz),
     // so everything that does not change between frames is drawn once and copied: the frame art per box, the
     // status panel per width. Rows of the 4x upscale are built once and copied down.
@@ -257,13 +302,14 @@ inline void enhance(const Art& art, unsigned dedither, const pce::FrameVideoStat
     const unsigned W = low.width * scale, H = low.height * scale;
     static std::vector<std::uint8_t> rgb;
     rgb.resize(std::size_t(W) * H * 3);
-    for (unsigned y = 0; y < low.height; ++y) {
+    for (unsigned y = playfield_only ? 24u : 0u; y < (playfield_only ? 151u : low.height); ++y) {
         const auto* src = &low.rgb[std::size_t(y) * low.width * 3];
         auto* first = &rgb[std::size_t(y) * scale * W * 3];
         for (unsigned x = 0; x < low.width; ++x)
             for (unsigned k = 0; k < scale; ++k) std::memcpy(first + 3 * (x * scale + k), src + 3 * x, 3);
         for (unsigned k = 1; k < scale; ++k) std::memcpy(first + std::size_t(k) * W * 3, first, std::size_t(W) * 3);
     }
+    if (playfield_only) { output.width = W; output.height = H; output.rgb.assign(rgb.begin(), rgb.end()); return; }
     Canvas hd{W, H, rgb};
     auto find = [&](const char* name) -> const Image* {
         const auto it = art.images.find(name);

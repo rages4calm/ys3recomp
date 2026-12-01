@@ -55,7 +55,7 @@ bool black_playfield(const pce::VideoFrame& guest) {
 // Room change: black playfield inside the previous box, the guest's bands and its border posts at the box edges.
 bool hold_box(const pce::VideoFrame& guest, unsigned width, pce::VideoFrame& output) {
     if (last_box.width != width || !black_playfield(guest)) return false;
-    ys3::Output box{width, std::vector<std::uint16_t>(std::size_t(width) * ys3::guest_height, ys3::black), last_box.left, last_box.right};
+    ys3::Output box{width, std::vector<std::uint16_t>(std::size_t(width) * ys3::guest_height, ys3::black), last_box.left, last_box.right, {}};
     output.width = width;
     output.height = ys3::guest_height;
     ys3::present(guest.rgb.data(), box, [](std::uint16_t) { return std::array<std::uint8_t, 3>{}; }, output.rgb);
@@ -70,7 +70,7 @@ bool hold_box(const pce::VideoFrame& guest, unsigned width, pce::VideoFrame& out
 }
 
 // Display-paced presents: draw `input` with the camera and sprites moved part of the way to the next frame.
-struct Between { int camera; const std::uint16_t* satb; };
+struct Between { int camera; const std::uint16_t* satb; bool adol = true; std::vector<std::uint8_t>* layer = nullptr; };
 
 bool render_wide(const pce::DesktopFrameInput& input, pce::VideoFrame& output, const Between* between = nullptr) {
     const auto* state = input.video_state();
@@ -106,18 +106,30 @@ bool render_wide(const pce::DesktopFrameInput& input, pce::VideoFrame& output, c
     // Check at original geometry. Exact frames are published as drawn; a frame that differs only locally
     // (a glyph typed or a tile changed during display: at most 2% of the playfield) is published with the
     // guest's own middle, so only the side extension comes from the model for that frame.
+    // The check depends only on the frame, so the in-between renderer reuses the result its publication stored.
+    struct Checked { std::uint64_t sequence = ~0ull; bool ok = false; unsigned differ = 0; };
+    static std::array<Checked, 4> checked;
     int shift = 0;
-    const auto reference = ys3::compose(*room, video, ys3::guest_width, shift, true);
-    if (!reference || shift != 0) return !between && hold_box(guest, width, output);
     unsigned differ = 0;
     constexpr unsigned playfield = (ys3::play_bottom - ys3::play_top) * (ys3::guest_width - 2 * ys3::edge);
-    for (unsigned line = ys3::play_top; line < ys3::play_bottom; ++line)
-        for (unsigned x = ys3::edge; x < ys3::guest_width - ys3::edge; ++x) {
-            const auto c = rgb(reference->index[line * ys3::guest_width + x]);
-            const auto* g = &guest.rgb[(line * guest.width + x) * 3];
-            differ += c[0] != g[0] || c[1] != g[1] || c[2] != g[2];
-        }
-    if (differ * 50 > playfield) return !between && hold_box(guest, width, output);
+    const auto known = std::find_if(checked.begin(), checked.end(), [&](const Checked& c) { return c.sequence == input.sequence; });
+    if (between && known != checked.end()) {
+        if (!known->ok) return false;
+        differ = known->differ;
+    } else {
+        const auto reference = ys3::compose(*room, video, ys3::guest_width, shift, true);
+        bool ok = reference && shift == 0;
+        if (ok)
+            for (unsigned line = ys3::play_top; line < ys3::play_bottom; ++line)
+                for (unsigned x = ys3::edge; x < ys3::guest_width - ys3::edge; ++x) {
+                    const auto c = rgb(reference->index[line * ys3::guest_width + x]);
+                    const auto* g = &guest.rgb[(line * guest.width + x) * 3];
+                    differ += c[0] != g[0] || c[1] != g[1] || c[2] != g[2];
+                }
+        ok = ok && differ * 50 <= playfield;
+        checked[input.sequence % checked.size()] = {input.sequence, ok, differ};
+        if (!ok) return !between && hold_box(guest, width, output);
+    }
     if (between && differ) return false;   // a near-miss frame shows the guest's own middle: not moved
 
     // Smooth scrolling (setting smooth, ys3_view.hpp compose): not on a near-miss frame, whose middle is the guest's
@@ -125,8 +137,9 @@ bool render_wide(const pce::DesktopFrameInput& input, pce::VideoFrame& output, c
     const bool smooth = input.setting("smooth").value_or(1) != 0;
     const ys3::Video wide_video{video.vram, video.palette, between ? between->satb : video.satb, video.scroll_x, video.scroll_y};
     const auto wide = ys3::compose(*room, wide_video, width, shift, false, smooth && !differ,
-                                   between ? std::optional<int>(between->camera) : std::nullopt);
+                                   between ? std::optional<int>(between->camera) : std::nullopt, !between || between->adol);
     if (!wide) return false;
+    if (between && between->layer) *between->layer = wide->layer;
     output.width = width;
     output.height = ys3::guest_height;
     ys3::present(guest.rgb.data(), *wide, rgb, output.rgb);
@@ -136,13 +149,13 @@ bool render_wide(const pce::DesktopFrameInput& input, pce::VideoFrame& output, c
 }
 
 // HD layer, when chosen and the pack loads.
-void enhance(const pce::DesktopFrameInput& input, pce::VideoFrame& output) {
+void enhance(const pce::DesktopFrameInput& input, pce::VideoFrame& output, bool playfield_only = false) {
     if (input.setting("hd").value_or(1) == 0) return;
     const auto* art = ys3hd::art(input.file("hd_pack"));
     const auto* state = input.video_state();
     if (!art || !state || output.height != ys3::guest_height || last_box.width != output.width) return;
     const auto dedither = unsigned(std::clamp<std::int64_t>(input.setting("dedither").value_or(0), 0, 100));
-    ys3hd::enhance(*art, dedither, *state, input.guest, last_box.left, last_box.right, output);
+    ys3hd::enhance(*art, dedither, *state, input.guest, last_box.left, last_box.right, output, playfield_only);
 }
 
 // Between `previous` and `current` (consecutive frames of one epoch, toolkit #154). Only what can be proven moves:
@@ -168,9 +181,15 @@ bool between(const pce::DesktopFrameInput& previous, const pce::DesktopFrameInpu
     if (!wp || !wc) return false;
     const int window_move = wc->world_x0 - wp->world_x0;
     if (std::abs(window_move) > 16) return false;
-    auto lerp = [&](int a, int b) { return a + int(std::lround(phase * double(b - a))); };
+    // Positions in quarter pixels. With the HD layer (4x) the remaining quarters are whole HD pixels: the world is
+    // drawn with the camera at a whole guest pixel and the image moved by the rest, and Adol is laid over it at his
+    // own quarter position (ys3hd::quarter_merge). Without it (1x output) positions round to whole pixels.
+    auto quarters = [&](int a, int b) { return int(std::lround(4.0 * (double(a) + phase * double(b - a)))); };
+    auto whole = [](int q4) { return q4 >= 0 ? q4 / 4 : -((-q4 + 3) / 4); };   // floor
     std::array<std::uint16_t, 256> sat{};
     std::copy(sp->satb.begin(), sp->satb.end(), sat.begin());
+    int adol_fx = 0, adol_fy = 0;
+    bool adol_seen = false;
     for (unsigned i = 0; i < 64; ++i) {
         const auto* a = &sp->satb[4 * i];
         const auto* b = &sc->satb[4 * i];
@@ -179,17 +198,51 @@ bool between(const pce::DesktopFrameInput& previous, const pce::DesktopFrameInpu
         const int ax = int(a[1] & 0x3FF), ay = int(a[0] & 0x3FF);
         const int bx = int(b[1] & 0x3FF) + (adol ? 0 : window_move), by = int(b[0] & 0x3FF);
         if (std::abs(bx - ax) > 16 || std::abs(by - ay) > 16) continue;
-        sat[4 * i + 1] = std::uint16_t((a[1] & ~0x3FFu) | (unsigned(lerp(ax, bx)) & 0x3FF));
-        sat[4 * i] = std::uint16_t((a[0] & ~0x3FFu) | (unsigned(lerp(ay, by)) & 0x3FF));
+        int x = whole(quarters(ax, bx) + 2), y = whole(quarters(ay, by) + 2);   // nearest whole pixel
+        if (adol) {   // whole pixel here, the rest moves his HD pixels; all his pieces move together
+            const int qx = quarters(ax, bx), qy = quarters(ay, by);
+            x = whole(qx); y = whole(qy);
+            if (!adol_seen) { adol_fx = qx - 4 * x; adol_fy = qy - 4 * y; adol_seen = true; }
+        }
+        sat[4 * i + 1] = std::uint16_t((a[1] & ~0x3FFu) | (unsigned(x) & 0x3FF));
+        sat[4 * i] = std::uint16_t((a[0] & ~0x3FFu) | (unsigned(y) & 0x3FF));
     }
-    const Between move{lerp(rp->cam_x, rc->cam_x), sat.data()};
+    const int camera_q = quarters(rp->cam_x, rc->cam_x), camera = whole(camera_q), camera_rest = camera_q - 4 * camera;
     const auto kept = last_box;   // the published frame's box belongs to render_desktop_frame
-    const bool drawn = render_wide(previous, output, &move);
+    const Between move{camera, sat.data(), true};
+    bool drawn = render_wide(previous, output, &move);
     if (drawn) enhance(previous, output);
+    const bool hd = drawn && output.height == ys3::guest_height * ys3hd::scale;
+    if (drawn && !hd && (camera_rest >= 2 || adol_fx >= 2 || adol_fy >= 2)) {
+        // 1x: round instead (camera and Adol to the nearest whole pixel)
+        for (unsigned i = 0; i < 64; ++i)
+            if ((sat[4 * i + 3] & 15) == 13) {
+                sat[4 * i + 1] = std::uint16_t((sat[4 * i + 1] & ~0x3FFu) | (unsigned(int(sat[4 * i + 1] & 0x3FF) + (adol_fx >= 2)) & 0x3FF));
+                sat[4 * i] = std::uint16_t((sat[4 * i] & ~0x3FFu) | (unsigned(int(sat[4 * i] & 0x3FF) + (adol_fy >= 2)) & 0x3FF));
+            }
+        const Between rounded_move{camera + (camera_rest >= 2), sat.data(), true};
+        drawn = render_wide(previous, output, &rounded_move);
+    } else if (hd && (camera_rest || adol_fx || adol_fy)) {
+        pce::VideoFrame world;
+        std::vector<std::uint8_t> layer;
+        const Between no_adol{camera, sat.data(), false, &layer};
+        const auto box = last_box;
+        if (render_wide(previous, world, &no_adol)) {
+            const unsigned layer_width = world.width;
+            enhance(previous, world, true);
+            // Each plane's remaining quarters: its ideal place (its rate times the camera's quarters past the drawn
+            // window) minus the whole pixels compose already moved it (ys3::Room::plane_shift, d / 2 at half speed).
+            const auto shifts = ys3::quarter_shifts(*rp, wp->world_x0, layer_width, camera - wp->world_x0, camera_rest);
+            const int S = int(ys3hd::scale);
+            pce::VideoFrame merged;
+            ys3hd::quarter_merge(output, world, layer, layer_width, (box.left + int(ys3::edge)) * S, (box.right - int(ys3::edge)) * S,
+                                 int(ys3::play_top) * S, int(ys3::play_bottom) * S, shifts.layer, shifts.adol_x + adol_fx, adol_fy, merged);
+            output = std::move(merged);
+        }
+    }
     last_box = kept;
     return drawn;
-}
-pce::RegisterDesktopBetween register_between(&between);
+}pce::RegisterDesktopBetween register_between(&between);
 }   // namespace
 
 bool pce::render_desktop_frame(const pce::DesktopFrameInput& input, pce::VideoFrame& output) {
