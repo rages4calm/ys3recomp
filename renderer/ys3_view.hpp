@@ -110,6 +110,18 @@ struct Room {
     // d px past the coarse camera (d = the game's camera - the drawn window). Measured on real scrolls: the game
     // steps the foreground 8 px per tile; half-speed planes step 4 px (pre-shifted pages) or 8 px every 2 tiles
     // (add = tile >> 1); other modes are screen-locked or counter-driven (0).
+    // Each plane's speed as a share of the camera's, in eighths (8 = moves with the foreground): what plane_shift
+    // implements, for the quarter-pixel remainder of an in-between frame.
+    std::pair<int, int> plane_rates() const {
+        int rb = 0, rs = 0;
+        if (f24 & 0x20) rb = 4;
+        else if (f24 & 0x02) rb = 0;
+        else if (f24 & 0x40) rb = 4;
+        else if (f54 & 0x10) rb = 4;
+        if (f24 & 0x08) rs = 4;
+        else if (f24 & 0x40) rs = 4;
+        return {rb, rs};
+    }
     std::pair<int, int> plane_shift(int d) const {
         const int tl = tx_ref & 0xFF;
         int sb = 0, ss = 0;
@@ -191,13 +203,16 @@ struct SpriteLayer {   // one candidate per pixel, SAT index 0 on top
 // Smooth scrolling (`fine` = px the view is drawn past the coarse camera): the game places Adol (the one sprite
 // with palette 13, measured in every captured room) from its fine camera and every other sprite from the coarse
 // window, so only Adol moves with the view; the others keep their place in the world.
-inline SpriteLayer sprites(const Video& v, unsigned width, int shift, bool hide_edges, int frame_left, int frame_right, int fine = 0) {
+// `adol` false leaves Adol out (the in-between renderer draws him on his own, at quarter-pixel positions).
+inline SpriteLayer sprites(const Video& v, unsigned width, int shift, bool hide_edges, int frame_left, int frame_right, int fine = 0,
+                           bool adol = true) {
     SpriteLayer layer{width, std::vector<std::uint16_t>(width * guest_height), std::vector<std::uint8_t>(width * guest_height)};
     for (int i = 63; i >= 0; --i) {
         const std::uint16_t* e = v.satb + 4 * i;
         const int y = int(e[0] & 0x3FF) - 64, x = int(e[1] & 0x3FF) - 32;
         const unsigned attr = e[3], cgx = attr >> 8 & 1, cgy = attr >> 12 & 3;
         const int w = 16 * int(cgx + 1), h = 16 * (cgy == 0 ? 1 : cgy == 1 ? 2 : 4);
+        if (!adol && (attr & 15) == 13) continue;
         // Frame posts: sprites entirely inside the guest's 16-px border columns move to the frame box edges.
         int place = (attr & 15) == 13 ? shift + fine : shift;
         if (hide_edges && x >= 0 && x + w <= int(edge)) place = frame_left;
@@ -267,8 +282,37 @@ inline std::optional<Window> displayed_window(Room& room, const Video& v) {
     return best;
 }
 
+// Quarter-pixel in-between frames: how far (in quarter pixels, positive = the content moves left, i.e. a pixel is
+// taken from that many quarters to its right) each layer of an image drawn at the whole fine offset `d` must still
+// move to show the fine offset d + rest/4. It follows compose exactly: a layer at x shows coarse place
+// x + view_left - fine + plane(fine), with view_left = world_x0 + fine - side (clamped at room ends, where the wide
+// view stops and the game's window moves inside it) and plane = the layer's share of fine (all of it for the
+// foreground, rate/8 for a plane, whole pixels truncated as plane_shift does). Adol sits at window + fine.
+struct QuarterShift { std::array<int, 3> layer{}; int adol_x = 0; };
+inline QuarterShift quarter_shifts(const Room& room, int world_x0, unsigned width, int d, int rest) {
+    const int side = (int(width) - int(guest_width)) / 2;
+    const bool clamp = room.right + 2 * int(edge) >= int(width);
+    auto view = [&](double f) {
+        const double v = world_x0 + f - side;
+        return clamp ? std::clamp(v, double(-int(edge)), double(room.right + int(edge) - int(width))) : v;
+    };
+    const auto [rate_b, rate_s] = room.plane_rates();
+    const double real = d + rest / 4.0;
+    auto offset = [&](double f, int rate, bool whole) {   // fine - plane(fine) - view_left: the layer's screen offset
+        const double plane = rate == 8 ? f : rate == 0 ? 0.0 : whole ? double(int(f) / 2) : f / 2.0;
+        return f - plane - view(f);
+    };
+    QuarterShift q;
+    const int rates[3] = {8, rate_b, rate_s};
+    for (int i = 0; i < 3; ++i) q.layer[i] = int(std::lround(4.0 * (offset(d, rates[i], true) - offset(real, rates[i], false))));
+    q.adol_x = int(std::lround(4.0 * ((real - view(real)) - (d - view(d)))));
+    return q;
+}
+
 constexpr std::uint16_t black = 0xFFFF;   // outside the frame box (not a VCE entry)
-struct Output { unsigned width = 0; std::vector<std::uint16_t> index; int frame_left = 0, frame_right = 0; };
+// layer: per pixel, what drew it (for quarter-pixel in-between frames): 0 foreground cell, world sprite or nothing,
+// 1 layer B, 2 strip, 3 Adol.
+struct Output { unsigned width = 0; std::vector<std::uint16_t> index; int frame_left = 0, frame_right = 0; std::vector<std::uint8_t> layer; };
 
 // Index image (0..511, VCE entries) of width `width`. Lines outside the playfield are left to the
 // caller (bands come from the guest frame). Returns guest x=0's output column via `shift_out`.
@@ -277,7 +321,7 @@ struct Output { unsigned width = 0; std::vector<std::uint16_t> index; int frame_
 // is 0 whenever the camera rests, so a still frame is the original picture.
 // `camera` (display-paced presents): a camera between this frame's and the next one's, used instead of the frame's own.
 inline std::optional<Output> compose(Room& room, const Video& v, unsigned width, int& shift_out, bool exact_only = false,
-                                     bool smooth = false, std::optional<int> camera = std::nullopt) {
+                                     bool smooth = false, std::optional<int> camera = std::nullopt, bool adol = true) {
     const auto win = displayed_window(room, v);
     if (!win) return std::nullopt;
     int fine = smooth && !exact_only ? camera.value_or(room.cam_x) - win->world_x0 : 0;
@@ -307,8 +351,9 @@ inline std::optional<Output> compose(Room& room, const Video& v, unsigned width,
     const int content_left = -view_left, content_right = room.right - view_left;
     const int frame_left = std::clamp(std::min(shift, content_left - int(edge)), 0, int(width));
     const int frame_right = std::clamp(std::max(shift + int(guest_width), content_right + int(edge)), frame_left, int(width));
-    Output out{width, std::vector<std::uint16_t>(width * guest_height), frame_left, frame_right};
-    const auto spr = sprites(v, width, shift, !exact_only, frame_left, frame_right, fine);
+    Output out{width, std::vector<std::uint16_t>(width * guest_height), frame_left, frame_right,
+               std::vector<std::uint8_t>(exact_only ? 0 : width * guest_height)};
+    const auto spr = sprites(v, width, shift, !exact_only, frame_left, frame_right, fine, adol);
     const bool layered = fine || plane_b || plane_s;
     auto shown = [&](int wxx, int row, std::uint16_t& word) {   // the game's own cell, inside the displayed window
         const int j = (wxx >> 3) - win->tx, r = row - win->ty;
@@ -328,9 +373,14 @@ inline std::optional<Output> compose(Room& room, const Video& v, unsigned width,
             const int col = wx >> 3, row = wy >> 3;
             const bool in_room = wx >= 0 && wx < room.right && wy >= 0 && wy < room.bottom;
             std::uint16_t word = 0;
+            std::uint8_t cls = 0;
+            auto plane = [](std::uint16_t w) { const unsigned n = w >> 12; return std::uint8_t(n == 1 ? 1 : n == 2 ? 2 : 0); };
             if (!layered) {
-                if (shown(wx, row, word)) bg = bg_index(v.vram, word, unsigned(wx & 7), unsigned(wy & 7));
-                else if (in_room) bg = bg_index(v.vram, substituted(room.bat(col, row, col - win->tx - 2, win->ty)), unsigned(wx & 7), unsigned(wy & 7));
+                if (shown(wx, row, word)) { bg = bg_index(v.vram, word, unsigned(wx & 7), unsigned(wy & 7)); cls = plane(word); }
+                else if (in_room) {
+                    word = substituted(room.bat(col, row, col - win->tx - 2, win->ty));
+                    bg = bg_index(v.vram, word, unsigned(wx & 7), unsigned(wy & 7)); cls = plane(word);
+                }
             } else {
                 // Foreground cells at the fine camera; where a cell shows the planes behind, sample them at their
                 // own place (the game's coarse place, moved by their share of the fine offset).
@@ -344,19 +394,20 @@ inline std::optional<Output> compose(Room& room, const Video& v, unsigned width,
                 }
                 if (behind) {
                     const int coarse = wx - fine, wb = coarse + plane_b, ws = coarse + plane_s;
-                    if (!plane_b && !plane_s && shown(coarse, row, word) && !foreground(word))
-                        bg = bg_index(v.vram, word, unsigned(coarse & 7), unsigned(wy & 7));
-                    else {
+                    if (!plane_b && !plane_s && shown(coarse, row, word) && !foreground(word)) {
+                        bg = bg_index(v.vram, word, unsigned(coarse & 7), unsigned(wy & 7)); cls = plane(word);
+                    } else {
                         bool strip = false;
                         word = substituted(room.under(row, win->ty, (wb >> 3) - win->tx - 2, (ws >> 3) - win->tx - 2, strip));
-                        bg = bg_index(v.vram, word, unsigned((strip ? ws : wb) & 7), unsigned(wy & 7));
+                        bg = bg_index(v.vram, word, unsigned((strip ? ws : wb) & 7), unsigned(wy & 7)); cls = strip ? 2 : 1;
                     }
                 }
             }
             const auto at = line * width + x;
             const auto s = spr.index[at];
-            out.index[at] = !exact_only && (int(x) < frame_left || int(x) >= frame_right) ? black
-                          : std::uint16_t(s && (spr.front[at] || !bg) ? s : bg);
+            const bool sprite = s && (spr.front[at] || !bg);
+            out.index[at] = !exact_only && (int(x) < frame_left || int(x) >= frame_right) ? black : std::uint16_t(sprite ? s : bg);
+            if (!exact_only) out.layer[at] = std::uint8_t(sprite ? (((s - 256) >> 4) == 13 ? 3 : 0) : cls);
         }
     }
     return out;
