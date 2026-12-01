@@ -199,7 +199,7 @@ print(json.dumps(dict(tool=actual,verification=dict(schema=1,verified=True,**pro
 
 
 PRESENTATION_KEYS = {'mode', 'filter', 'shader', 'fullscreen', 'scale', 'input_profile', 'softness', 'persistence',
-                     'scanline', 'mask', 'grid', 'vignette', 'brightness', 'saturation', 'port_view'}
+                     'scanline', 'mask', 'grid', 'vignette', 'brightness', 'saturation', 'dedither', 'port_view'}
 
 
 def load_settings(path):

@@ -67,6 +67,8 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
         yield return new("display.vignette", "Shader", "Vignette", OptionKind.Integer, OptionValue.From(8), "Darkened corners, 0 to 100.", 0, 100);
         yield return new("display.brightness", "Shader", "Brightness", OptionKind.Integer, OptionValue.From(100), "100 is unchanged; 0 to 200.", 0, 200);
         yield return new("display.saturation", "Shader", "Saturation", OptionKind.Integer, OptionValue.From(100), "100 is unchanged; 0 to 200.", 0, 200);
+        yield return new("display.dedither", "Shader", "Dedither", OptionKind.Integer, OptionValue.From(100),
+            "Blends the art's one-pixel dithering into the shade a CRT showed, keeping outlines sharp. 0 is off; uses the Sharp shader when Shader is Off.", 0, 100);
         yield return new("display.softness", "Shader", "Softness", OptionKind.Integer, OptionValue.From(0), "Horizontal blend like a composite TV; 0 is off.", 0, 100);
         yield return new("display.persistence", "Shader", "Phosphor persistence", OptionKind.Integer, OptionValue.From(0), "Bright trails between frames; 0 is off.", 0, 100);
 
@@ -172,10 +174,13 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
         var view = S(values, "display.view");
         if (view != "guest") p["port_view"] = view;
         var shader = S(values, "display.shader");
+        var dedither = I(values, "display.dedither");
+        // Dedither runs inside the GPU shader, so with Shader off it uses Sharp (crisp scaling, the same picture otherwise).
+        if (shader == "off" && dedither > 0) shader = "sharp";
         if (shader != "off")
         {
             p["shader"] = shader;
-            foreach (var k in new[] { "scanline", "mask", "grid", "vignette", "brightness", "saturation" }) p[k] = I(values, $"display.{k}");
+            foreach (var k in new[] { "scanline", "mask", "grid", "vignette", "brightness", "saturation", "dedither" }) p[k] = I(values, $"display.{k}");
         }
         return p;
     }
