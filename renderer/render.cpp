@@ -7,6 +7,7 @@
 //    and the frame-post sprites moved to the edges of the frame box (scenery + posts).
 // 3. Bands (top band, HUD): see ys3::present. Outside the frame box is black.
 // 4. Optional HD layer (ys3_hd.hpp): with YS3_HD set, a published frame is redrawn at 4x with HD frame/HUD art.
+// 5. Optional smooth scrolling (YS3_SMOOTH=1): wide rooms drawn at the game's own camera (ys3::compose).
 #include "pce/desktop_view.hpp"
 #include "ys3_view.hpp"
 #include "ys3_hd.hpp"
@@ -114,7 +115,10 @@ bool render_wide(const pce::DesktopFrameInput& input, pce::VideoFrame& output) {
         }
     if (differ * 50 > playfield) return hold_box(guest, width, output);
 
-    const auto wide = ys3::compose(*room, video, width, shift);
+    // Smooth scrolling (YS3_SMOOTH=1, ys3_view.hpp compose): not on a near-miss frame, whose middle is the guest's
+    // own (coarse) pixels.
+    static const bool smooth = ys3hd::environment("YS3_SMOOTH").value_or("") == "1";
+    const auto wide = ys3::compose(*room, video, width, shift, false, smooth && !differ);
     if (!wide) return false;
     output.width = width;
     output.height = ys3::guest_height;

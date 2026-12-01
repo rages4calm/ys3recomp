@@ -37,6 +37,12 @@ class LauncherSettingsTests(unittest.TestCase):
             with mock.patch.object(play_local, 'HD_PACK', Path(d) / 'missing.pack'):
                 self.assertEqual(play_local.hd_environment({'hd': True, 'port_view': 'auto'}), ({'port_view': 'auto'}, {}))
 
+    def test_smooth_scrolling_needs_the_widescreen_view(self):
+        with mock.patch.object(play_local, 'HD_PACK', Path(tempfile.gettempdir()) / 'no-such.pack'):
+            self.assertEqual(play_local.hd_environment({'smooth': True, 'port_view': '16:9'}), ({'port_view': '16:9'}, {'YS3_SMOOTH': '1'}))
+            self.assertEqual(play_local.hd_environment({'smooth': True}), ({}, {}))
+            self.assertEqual(play_local.hd_environment({'smooth': False, 'port_view': 'auto'}), ({'port_view': 'auto'}, {}))
+
     def test_unknown_keys_and_layouts_are_refused(self):
         with tempfile.TemporaryDirectory() as d:
             for bad in ({'schema': 2}, {'schema': 1, 'extra': 1}, {'schema': 1, 'presentation': {'dev_port': 1}},

@@ -60,6 +60,8 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
             Choices: new[] { C("auto", "Fit the window"), C("16:9", "16:9"), C("21:9", "21:9"), C("4:3", "4:3 (square pixels)"), C("guest", "Off (original picture)") });
         yield return new("display.hd", "Display", "HD frame & HUD", OptionKind.Boolean, OptionValue.From(true),
             "Redraws the gold frame and status bar in high resolution (with Widescreen on). Fades, menus and cutscenes keep the original pixels.");
+        yield return new("display.smooth", "Display", "Smooth scrolling", OptionKind.Boolean, OptionValue.From(true),
+            "Scrolls the world 2 pixels every frame, as the camera moves, instead of the original 8-pixel steps (with Widescreen on). Off is the original motion.");
         yield return new("display.filter", "Display", "Scaling filter", OptionKind.Choice, OptionValue.From("nearest"),
             "Nearest keeps every pixel crisp; Linear softens scaled edges.",
             Choices: new[] { C("nearest", "Nearest (crisp)"), C("linear", "Linear (soft)") });
@@ -207,6 +209,7 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
         var view = S(values, "display.view");
         if (view != "guest") p["port_view"] = view;
         if (view != "guest" && values["display.hd"].GetBoolean()) p["hd"] = true;
+        if (view != "guest" && values["display.smooth"].GetBoolean()) p["smooth"] = true;
         var shader = S(values, "display.shader");
         var dedither = I(values, "display.dedither");
         // Dedither runs inside the GPU shader, so with Shader off it uses Sharp (crisp scaling, the same picture otherwise).
