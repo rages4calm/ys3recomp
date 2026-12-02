@@ -153,6 +153,12 @@ bool render_wide(const pce::DesktopFrameInput& input, pce::VideoFrame& output, c
     return true;
 }
 
+// Pixels per game pixel of a published image (toolkit #176): 4 when the HD layer drew, so the display shaders put
+// scanlines and LCD cells on game pixels; toolkits without the field ignore it.
+template <class F> void set_pixel_scale(F& frame) {
+    if constexpr (requires { frame.pixel_scale; }) frame.pixel_scale = frame.height == ys3::guest_height * ys3hd::scale ? 4 : 1;
+}
+
 // The art pack last seen by the renderer, for the options menu (which gets no file settings of its own).
 const ys3hd::Art* menu_art = nullptr;
 
@@ -252,6 +258,7 @@ bool between(const pce::DesktopFrameInput& previous, const pce::DesktopFrameInpu
         }
     }
     last_box = kept;
+    if (drawn) set_pixel_scale(output);
     return drawn;
 }
 pce::RegisterDesktopBetween register_between(&between);
@@ -276,7 +283,9 @@ bool draw_menu(const pce::DesktopMenuView& view, pce::VideoFrame& output) {
         v.items.push_back({item.section, item.label, item.value_text(), item.help, i == view.selected, item.next_launch,
                            item.kind == pce::DesktopMenuItem::Kind::action});
     }
-    return ys3menu::draw(v, menu_art, output);
+    if (!ys3menu::draw(v, menu_art, output)) return false;
+    set_pixel_scale(output);
+    return true;
 }
 pce::RegisterDesktopMenu register_menu(&draw_menu);
 #endif
@@ -285,5 +294,6 @@ pce::RegisterDesktopMenu register_menu(&draw_menu);
 bool pce::render_desktop_frame(const pce::DesktopFrameInput& input, pce::VideoFrame& output) {
     if (!render_wide(input, output)) return false;
     enhance(input, output);
+    set_pixel_scale(output);
     return true;
 }
