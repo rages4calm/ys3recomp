@@ -113,7 +113,9 @@ def main() -> int:
                     hd_pack='data/ys3-hd.pack' if (staging / 'data' / 'ys3-hd.pack').is_file() else None,
                     save_identity=save['identity'], files=files,
                     # Owner playtest flags (toolkit #197) exist in this build's host.
-                    playtest='--marks-dir' in (Path(save['tool']) / 'pcerecomp' / 'project.py').read_text(encoding='utf-8'))
+                    playtest='--marks-dir' in (Path(save['tool']) / 'pcerecomp' / 'project.py').read_text(encoding='utf-8'),
+                    # Game window icon (toolkit #200) exists in this build's host.
+                    window_icon='--window-icon' in (Path(save['tool']) / 'pcerecomp' / 'project.py').read_text(encoding='utf-8'))
     (staging / 'runner' / 'package.json').write_text(json.dumps(manifest, indent=1), encoding='utf-8')
     (staging / 'README.txt').write_text(
         'Ys III native PC port: private package for the owner\'s own PC. Do not share it: it contains the game.\n\n'
