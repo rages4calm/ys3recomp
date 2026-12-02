@@ -102,7 +102,7 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
                 "SDL key name (leave empty to disable). A hotkey key cannot also be a game key.");
         yield return new("hotkey.speed", "Hotkeys", "Fast-forward speed", OptionKind.Integer, OptionValue.From(4), "How many times faster while fast-forward is held (2 to 16).", 2, 16);
         yield return new("hotkey.pad", "Hotkeys", "Controller hotkeys", OptionKind.Boolean, OptionValue.From(true),
-            "Hold Back and press RB (quick save), LB (quick load), RT (fast-forward) or Y (screenshot). Back alone is still Select.");
+            "Hold Back and press Start (options menu), RB (quick save), LB (quick load), RT (fast-forward) or Y (screenshot). Back alone is still Select.");
     }
 
     // Hotkey action, label, default key, controller button (held with Back).
@@ -110,6 +110,8 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
     {
         ("quick_save", "Quick save", "F5", "rightshoulder"), ("quick_load", "Quick load", "F9", "leftshoulder"),
         ("fast_forward", "Fast-forward (hold)", "Tab", "righttrigger"), ("screenshot", "Screenshot", "F12", "north"),
+        // In-game options menu (toolkit #172); it pauses the game and offers Quit, so it may take Escape.
+        ("menu", "Options menu", "Escape", "start"),
     };
 
     private static readonly GameDefinition Game = new(

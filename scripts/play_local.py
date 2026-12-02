@@ -191,6 +191,19 @@ if presentation and 'quick_state_dir' not in inspect.getsource(project._presenta
 # VSync / display-paced presents (toolkit #154): older toolkits refuse the keys, so drop them there.
 if presentation and 'present_rate' not in inspect.getsource(project._presentation_args):
  for k in ('vsync','present_rate'):presentation.pop(k,None)
+# In-game menu (toolkit #172): older toolkits refuse menu_settings and the profile's menu hotkey, so drop both there.
+if presentation and presentation.get('input_profile') and 'menu_settings' not in inspect.getsource(project._presentation_args):
+ source=Path(presentation['input_profile']);profile=json.loads(source.read_text(encoding='utf-8'))
+ hot=profile.get('hotkeys',{})
+ if any(type(v) is dict and 'menu' in v for v in hot.values()):
+  for v in hot.values():
+   if type(v) is dict:v.pop('menu',None)
+  plain=source.with_name(source.stem+'.no-menu.json');plain.write_text(json.dumps(profile),encoding='utf-8')
+  presentation['input_profile']=str(plain)
+# The host requires a menu hotkey with menu_settings.
+if presentation and 'menu_settings' in presentation:
+ hot=json.loads(Path(presentation['input_profile']).read_text(encoding='utf-8')).get('hotkeys',{}) if presentation.get('input_profile') else {}
+ if 'menu_settings' not in inspect.getsource(project._presentation_args) or not any('menu' in v for v in hot.values() if type(v) is dict):presentation.pop('menu_settings')
 command+=project._presentation_args({'desktop':True},presentation,renderer=p['config'].get('port_renderer',False)) if presentation else []
 if any(v!=1 for v in boost.values()) and 'title_adapter' in p['config']:   # builds without the adapter ignore boosts
  title=project._title_options(p,'enhanced',{'exp':boost.get('exp_boost',1),'gold':boost.get('gold_boost',1)})
@@ -246,9 +259,15 @@ def hd_environment(presentation, declared=None):
         presentation['dedither'] = 0
     if declared is not None:
         if view:
-            settings = {k: v for k, v in (('smooth', int(smooth)), ('hd', int(hd)), ('dedither', dedither if hd else 0)) if k in declared}
-            presentation['port_settings'] = settings
-            if hd:
+            # Every declared setting is passed explicitly, so the in-game menu (#172) starts from the launcher's
+            # choices: boosts and the refresh choice as menu indexes, the art pack whenever it exists so HD can be
+            # switched on in game.
+            boost = lambda key: BOOSTS.index(presentation.get(key, 1)) if presentation.get(key, 1) in BOOSTS else 0
+            values = (('smooth', int(smooth)), ('hd', int(hd)), ('dedither', dedither),
+                      ('exp_boost', boost('exp_boost')), ('gold_boost', boost('gold_boost')),
+                      ('present_rate', int(presentation.get('present_rate') == 'display')))
+            presentation['port_settings'] = {k: v for k, v in values if k in declared}
+            if HD_PACK.is_file():
                 presentation['port_files'] = {'hd_pack': str(HD_PACK)}
         return presentation, {}
     extra = {}
@@ -257,6 +276,59 @@ def hd_environment(presentation, declared=None):
     if smooth:
         extra['YS3_SMOOTH'] = '1'
     return presentation, extra
+
+# In-game options menu (toolkit #172). The boosts and the refresh choice are menu settings by index; the launcher
+# keeps them as multipliers and a present rate.
+BOOSTS = (1, 2, 4, 8, 16)
+
+
+def menu_values(menu):
+    """The launcher presentation values a saved menu file stands for ({key: value or None to remove})."""
+    ports, host = menu.get('port_settings', {}), menu.get('presentation', {})
+    out = {}
+    for key in ('hd', 'smooth'):
+        if key in ports: out[key] = bool(ports[key])
+    if 'dedither' in ports: out['dedither'] = int(ports['dedither'])
+    for key in ('exp_boost', 'gold_boost'):
+        if key in ports and 0 <= int(ports[key]) < len(BOOSTS): out[key] = BOOSTS[int(ports[key])]
+    if 'present_rate' in ports: out['present_rate'] = 'display' if int(ports['present_rate']) else None
+    if 'port_view' in host: out['port_view'] = None if host['port_view'] == 'guest' else host['port_view']
+    if 'fullscreen' in host: out['fullscreen'] = bool(host['fullscreen'])
+    if 'shader' in host: out['shader'] = None if host['shader'] == 'off' else host['shader']
+    return out
+
+
+def merge_menu(presentation, menu_file, base_file):
+    """Apply choices made in the in-game menu over the launcher's, key by key, whichever changed last.
+
+    The launcher writes its settings on every Play, so recency is tracked per key: `base_file` records the launcher
+    values of the previous launch. A key the launcher still has unchanged takes the menu's value; a key changed in
+    the launcher since then keeps the launcher's value, and that key is dropped from the menu file so an older
+    menu choice cannot return on a later launch.
+    """
+    launcher = dict(presentation or {})
+    base = json.loads(base_file.read_text(encoding='utf-8')) if base_file.is_file() else None
+    base_file.write_text(json.dumps(launcher, indent=1), encoding='utf-8')
+    if base is None or not menu_file.is_file():
+        return launcher
+    menu = json.loads(menu_file.read_text(encoding='utf-8'))
+    merged, stale = dict(launcher), []
+    for key, value in menu_values(menu).items():
+        if launcher.get(key) != base.get(key):
+            stale.append(key)
+        elif value is None:
+            merged.pop(key, None)
+        else:
+            merged[key] = value
+    if stale:
+        names = {'port_view': ('presentation', 'port_view'), 'fullscreen': ('presentation', 'fullscreen'),
+                 'shader': ('presentation', 'shader')}
+        for key in stale:
+            section, name = names.get(key, ('port_settings', key))
+            menu.get(section, {}).pop(name, None)
+        menu_file.write_text(json.dumps(menu), encoding='utf-8')
+    return merged
+
 
 def load_settings(path):
     """Launcher settings: {"schema": 1, "presentation": {...}}; unknown keys are refused."""
@@ -409,6 +481,11 @@ def main():
     args = parser.parse_args()
     try:
         presentation = load_settings(args.settings) if args.settings else None
+        if presentation is not None and not args.info and not args.native_files:
+            # Choices made in the in-game menu last time (toolkit #172), saved beside the launcher's settings.
+            menu_file = args.settings.resolve().parent / 'menu-settings.json'
+            presentation = merge_menu(presentation, menu_file, menu_file.with_name('menu-base.json'))
+            presentation['menu_settings'] = str(menu_file)
         selected, module, package, command, environment, isolation, save = prepare(presentation)
         print('Selected native runtime ABI:', selected['runtime_abi'])
         print('Native source folder:', module.parent)
