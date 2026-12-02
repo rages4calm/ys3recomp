@@ -49,9 +49,39 @@ class LauncherSettingsTests(unittest.TestCase):
                 self.assertEqual(presentation, {'port_view': 'auto', 'dedither': 0, 'present_rate': 'display',
                                                 'port_settings': {'smooth': 1, 'hd': 1, 'dedither': 70},
                                                 'port_files': {'hd_pack': str(pack)}})
+                # HD off still passes the pack, so the in-game menu can switch HD on.
                 presentation, _ = play_local.hd_environment({'hd': False, 'smooth': False, 'port_view': '16:9'}, declared)
-                self.assertEqual(presentation, {'port_view': '16:9', 'port_settings': {'smooth': 0, 'hd': 0, 'dedither': 0}})
+                self.assertEqual(presentation, {'port_view': '16:9', 'port_settings': {'smooth': 0, 'hd': 0, 'dedither': 0},
+                                                'port_files': {'hd_pack': str(pack)}})
                 self.assertEqual(play_local.hd_environment({'hd': True, 'smooth': True}, declared), ({}, {}))
+
+    def test_menu_settings_are_passed_as_indexes(self):
+        declared = {k: {} for k in ('hd', 'dedither', 'smooth', 'exp_boost', 'gold_boost', 'present_rate')}
+        with mock.patch.object(play_local, 'HD_PACK', Path(tempfile.gettempdir()) / 'no-such.pack'):
+            presentation, _ = play_local.hd_environment(
+                {'port_view': '16:9', 'exp_boost': 8, 'gold_boost': 1, 'present_rate': 'display'}, declared)
+        self.assertEqual(presentation['port_settings'],
+                         {'smooth': 0, 'hd': 0, 'dedither': 0, 'exp_boost': 3, 'gold_boost': 0, 'present_rate': 1})
+
+    def test_menu_choices_merge_key_by_key_whichever_changed_last(self):
+        with tempfile.TemporaryDirectory() as d:
+            menu, base = Path(d) / 'menu-settings.json', Path(d) / 'menu-base.json'
+            launcher = {'port_view': '16:9', 'hd': True, 'exp_boost': 1, 'shader': 'sharp'}
+            # First launch: nothing saved from the menu yet.
+            self.assertEqual(play_local.merge_menu(launcher, menu, base), launcher)
+            # In game: HD off, EXP 4x, widescreen off, shader off.
+            menu.write_text(json.dumps({'schema': 1, 'port_settings': {'hd': 0, 'exp_boost': 2, 'smooth': 1},
+                                        'presentation': {'port_view': 'guest', 'shader': 'off', 'fullscreen': False}}))
+            merged = play_local.merge_menu(launcher, menu, base)
+            self.assertEqual(merged, {'hd': False, 'exp_boost': 4, 'smooth': True, 'fullscreen': False})
+            # Then EXP changed in the launcher: the launcher wins for that key only, and the menu forgets it.
+            launcher2 = dict(launcher, exp_boost=16)
+            merged = play_local.merge_menu(launcher2, menu, base)
+            self.assertEqual(merged['exp_boost'], 16)
+            self.assertFalse(merged['hd'])
+            self.assertNotIn('exp_boost', json.loads(menu.read_text())['port_settings'])
+            # And the older menu choice does not come back on the launch after.
+            self.assertEqual(play_local.merge_menu(launcher2, menu, base)['exp_boost'], 16)
 
     def test_smooth_scrolling_needs_the_widescreen_view(self):
         with mock.patch.object(play_local, 'HD_PACK', Path(tempfile.gettempdir()) / 'no-such.pack'):
