@@ -48,10 +48,13 @@ Keep the vanilla native-coverage package adapter-free;
 qualify enhancements separately because adapter-bearing packages cannot use
 cross-package continuation in this API version. Initial settings and enhanced
 checkpoint state are bound together; pristine behavior remains the default.
-Use the Game UI/UX and gamedev skills with the
-[recomp-ui overlay contract](https://github.com/RetroPortingToolKit/recomp-ui#in-game-settings-overlay)
-for menus and controller navigation. Presentation callbacks are not gameplay
-mutation hooks; do not fork the shared runtime to expose unfinished options.
+The in-game options menu uses the toolkit's menu support
+([toolkit issue 172](https://github.com/rages4calm/pcenginerecomp/issues/172)). The
+toolkit owns opening, pausing, navigation, applying and saving. Ys III declares its
+items and draws the menu in the HD frame's own art and colours. recomp-ui's runtime
+overlay was not adopted because its renderer backend targets SDL2 and the host uses
+SDL3. Presentation callbacks are not gameplay mutation hooks; do not fork the
+shared runtime to expose unfinished options.
 
 ## Implementation and acceptance
 
@@ -78,6 +81,6 @@ status bar whose numbers are read from the game's own tiles, smooth scrolling at
 the game's own camera position, and display-paced in-between frames down to a
 quarter pixel with per-layer parallax. Each falls back to the original image
 whenever the frame cannot be reproduced exactly. Saves persist between
-sessions through the launcher. An in-game options overlay and additional shader
-choices are future implementation work. Bounded native route qualification does not establish
+sessions through the launcher, and an in-game options menu pauses the game to
+change settings. Player-side setup and packaging are future work. Bounded native route qualification does not establish
 full-game or campaign completion. Publication to a storefront is a separate task.

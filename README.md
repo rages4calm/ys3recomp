@@ -65,8 +65,14 @@ bound to the exact disc/firmware and to the documented vanilla save-layout contr
 in `scripts/play_local.py`; a mod that changes save interpretation must change it.
 
 The launcher also offers widescreen, HD, smooth motion and refresh-rate options, EXP
-and gold boosts (Off, 2x, 4x, 8x, 16x) and hotkeys. An updater, player-side setup and
-an in-game options overlay are planned in [the remaster direction](docs/REMASTER_DIRECTION.md).
+and gold boosts (Off, 2x, 4x, 8x, 16x) and hotkeys.
+
+**In-game options:** press Esc, or hold Back and press Start on a controller, to pause
+and open the options menu. HD frame, smooth motion, dedither, widescreen and fullscreen
+change at once. Boosts, the refresh choice and the shader are saved for the next launch
+(marked `*`). Choices made in game are applied at the next launch; for each setting,
+whichever was changed last, in the launcher or in game, wins. Player-side setup is
+planned in [the remaster direction](docs/REMASTER_DIRECTION.md).
 
 ## Play the local build
 

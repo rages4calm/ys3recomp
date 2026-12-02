@@ -1,5 +1,28 @@
 # Consumer status - 1 December 2026
 
+## 1 December - In-game options menu (batch 116)
+
+Play selects batch 116 on toolkit [`47e180f`](https://github.com/rages4calm/pcenginerecomp/commit/47e180f5b06d90260e8c473c5ac0ef2a77eba37e),
+which adds the toolkit's in-game menu
+([#172](https://github.com/rages4calm/pcenginerecomp/issues/172)). All 137,640
+identities survive (zero added, zero lost). The fresh opening runs fully native,
+and paced audio accepts 441,882 native PCM frames.
+
+Opening the menu (Esc, or Back+Start on a controller) pauses the game; Ys III draws
+it in the HD frame's art.
+
+The menu was driven through the development hotkey command in a 2,048-pixel
+forest room:
+- The game stays on the same frame while the menu is open and runs again after it
+  closes.
+- Switching the HD frame off applies at once and is saved.
+- An EXP boost change is saved for the next launch.
+- Widescreen changes live between 16:9 and 4:3.
+
+An 18-room sweep publishes 996 of 996 widescreen frames. At 74.97 Hz with nothing
+else running, the game holds 59.8–59.9 fps with 68.3 presents per second and no
+missed refreshes, the same as batch 115.
+
 ## 1 December - Widescreen, HD frame and smooth motion (batch 115)
 
 Play selects batch 115 on toolkit [`3fca49d`](https://github.com/rages4calm/pcenginerecomp/commit/3fca49deb56f3f6078e8c1467497e84d37f4b52a).
