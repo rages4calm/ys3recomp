@@ -8,9 +8,9 @@ The opening fight, fire and blue projectiles are captured; Adol is alive with
 Power Ring, Crystal, Tablet and Plate Mail remain held; Plate Mail and Power Ring
 are equipped.
 
-Play uses the qualified **141,898-identity** build (batch 123) on toolkit
-[`ae2e4aa`](https://github.com/rages4calm/pcenginerecomp/commit/ae2e4aa). The ending and staff roll
-now run fully native (see [STATUS](docs/STATUS.md)). The batch-78 build introduced 227 operand-live
+Play uses the qualified **141,898-identity** build (batch 124) on toolkit
+[`587006d`](https://github.com/rages4calm/pcenginerecomp/commit/587006d). The ending and staff roll
+run fully native (see [STATUS](docs/STATUS.md)). The batch-78 build introduced 227 operand-live
 sites, so runtime-patched operands compile natively even in variants never recorded.
 A first attempt that also dropped the recorded variants fell back 9,334 times in one
 room (toolkit #102) and was not published.
@@ -78,6 +78,12 @@ the game: keep it on the owner's own PC.
 **Player-side setup:** `scripts/make_setup_profile.py` writes a numbers-and-hashes-only
 `pce-port-setup-1` profile for the toolkit's port kit. A kit made from it builds the game
 on another owner's PC from their own disc and System Card, with no shipped game code.
+
+**Playtest mode (local only):** create `diagnostics\on.txt` in the private package folder
+(or `.local\diagnostics\on.txt` in a checkout). While it exists, each session writes a
+crash-safe log of code that ran in the interpreter, and keyboard **B** marks a problem: a
+numbered save state, a screenshot and a log line with the area and HP, with "MARKED N" on
+screen. Play never pauses. Delete the file to turn it off. The logs feed the next build.
 
 **In-game options:** press Esc, or hold Back and press Start on a controller, to pause
 and open the options menu. HD frame, smooth motion, dedither, widescreen and fullscreen

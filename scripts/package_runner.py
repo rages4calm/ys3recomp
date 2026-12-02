@@ -21,7 +21,7 @@ import uuid
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
-from launch_settings import BOOSTS, merge_menu  # noqa: E402
+from launch_settings import BOOSTS, merge_menu, playtest  # noqa: E402
 
 SHADER_CONTROLS = ('scanline', 'mask', 'grid', 'vignette', 'brightness', 'saturation', 'dedither')
 SAVE_BACKUPS = 10
@@ -126,6 +126,10 @@ def arguments(manifest: dict, p: dict) -> list[str]:
         args += ['--menu-settings', str(Path(p['menu_settings']).resolve())]
     if 'fast_forward_speed' in p:
         args += ['--fast-forward-speed', str(int(p['fast_forward_speed']))]
+    if manifest.get('playtest') and 'marks_dir' in p:      # owner playtest mode (toolkit #197)
+        args += ['--marks-dir', str(Path(p['marks_dir']).resolve(strict=True)), '--residual-log', str(Path(p['residual_log']))]
+        for address in p.get('mark_watch', []):
+            args += ['--mark-watch', f'{address:06X}']
     if 'input_profile' in p:
         args += ['--input-profile', str(Path(p['input_profile']).resolve(strict=True))]
     return args
@@ -170,7 +174,10 @@ def main() -> int:
         menu_file = args.settings.resolve().parent / 'menu-settings.json'
         presentation = merge_menu(presentation, menu_file, menu_file.with_name('menu-base.json'))
         presentation['menu_settings'] = str(menu_file)
-    command = [part.replace('{root}', str(ROOT)) for part in manifest['command']] + arguments(manifest, presentation)
+    # Owner playtest mode: on when diagnostics/on.txt sits in the package folder and this build supports it.
+    if manifest.get('playtest'):
+        playtest(presentation, ROOT, datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ'))
+    command =[part.replace('{root}', str(ROOT)) for part in manifest['command']] + arguments(manifest, presentation)
     session = ROOT / 'sessions' / (datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ-') + uuid.uuid4().hex[:8])
     cwd = session / 'cwd'
     cwd.mkdir(parents=True)

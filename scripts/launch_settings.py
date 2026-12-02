@@ -5,6 +5,7 @@ The package build copies this file next to the runner, so it must not import any
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 # In-game options menu (toolkit #172). The boosts and the refresh choice are menu settings by index; the launcher
 # keeps them as multipliers and a present rate.
@@ -57,3 +58,37 @@ def merge_menu(presentation, menu_file, base_file):
             menu.get(section, {}).pop(name, None)
         menu_file.write_text(json.dumps(menu), encoding='utf-8')
     return merged
+
+
+# Owner playtest mode (toolkit #197): off unless `diagnostics/on.txt` exists beside the game. Each session gets a
+# crash-safe log of code that ran in the interpreter and a marks folder; keyboard B saves a numbered state, a
+# screenshot and one log line ("MARKED N" on screen, play never pauses). Room-state bytes logged with each mark:
+# area selector, entrance, area code file, current HP, maximum HP (physical WRAM addresses).
+MARK_WATCH = (0x1F007C, 0x1F007D, 0x1F0F9C, 0x1F0D18, 0x1F0D1E)
+MARK_KEY = 'B'
+
+
+def playtest(presentation, root, stamp):
+    """Add the playtest keys to `presentation` when `root/diagnostics/on.txt` exists; return the diagnostics
+    folder or None. The mark key is added to a copy of the input profile (written beside it) unless B is taken."""
+    folder = Path(root) / 'diagnostics'
+    if not (folder / 'on.txt').is_file():
+        return None
+    marks = folder / 'marks'
+    marks.mkdir(parents=True, exist_ok=True)
+    presentation['residual_log'] = str(folder / f'residual-{stamp}.json')
+    presentation['marks_dir'] = str(marks)
+    presentation['mark_watch'] = list(MARK_WATCH)
+    source = presentation.get('input_profile')
+    if source:
+        source = Path(source)
+        profile = json.loads(source.read_text(encoding='utf-8'))
+        used = {key for slot in profile.get('slots', []) for keys in slot.get('keyboard', {}).values() for key in keys}
+        used |= {key for name, keys in profile.get('hotkeys', {}).get('keyboard', {}).items() if name != 'mark' for key in keys}
+        if MARK_KEY not in used:
+            profile.setdefault('hotkeys', {}).setdefault('keyboard', {})['mark'] = [MARK_KEY]
+            copy = source.with_name(source.stem + '.playtest.json')
+            copy.write_text(json.dumps(profile), encoding='utf-8')
+            presentation['input_profile'] = str(copy)
+    return folder
+

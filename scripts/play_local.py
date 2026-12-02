@@ -17,11 +17,11 @@ import uuid
 if __package__:
     from .package_checks import packaged_environment, verify_package
     from .replay_route import validate_project_binding
-    from .launch_settings import BOOSTS, menu_values, merge_menu
+    from .launch_settings import BOOSTS, menu_values, merge_menu, playtest
 else:
     from package_checks import packaged_environment, verify_package
     from replay_route import validate_project_binding
-    from launch_settings import BOOSTS, menu_values, merge_menu
+    from launch_settings import BOOSTS, menu_values, merge_menu, playtest
 
 ROOT = Path(__file__).resolve().parents[1]
 SELECTION = ROOT / '.local/launcher/selection.json'
@@ -202,6 +202,17 @@ if presentation and presentation.get('input_profile') and 'menu_settings' not in
    if type(v) is dict:v.pop('menu',None)
   plain=source.with_name(source.stem+'.no-menu.json');plain.write_text(json.dumps(profile),encoding='utf-8')
   presentation['input_profile']=str(plain)
+# Owner playtest mode (toolkit #197): older toolkits refuse the marks/residual keys and the mark hotkey.
+if presentation and 'marks_dir' not in inspect.getsource(project._presentation_args):
+ for k in ('marks_dir','mark_watch','residual_log'):presentation.pop(k,None)
+ if presentation.get('input_profile'):
+  source=Path(presentation['input_profile']);profile=json.loads(source.read_text(encoding='utf-8'))
+  hot=profile.get('hotkeys',{})
+  if any(type(v) is dict and 'mark' in v for v in hot.values()):
+   for v in hot.values():
+    if type(v) is dict:v.pop('mark',None)
+   plain=source.with_name(source.stem+'.no-mark.json');plain.write_text(json.dumps(profile),encoding='utf-8')
+   presentation['input_profile']=str(plain)
 # The host requires a menu hotkey with menu_settings.
 if presentation and 'menu_settings' in presentation:
  hot=json.loads(Path(presentation['input_profile']).read_text(encoding='utf-8')).get('hotkeys',{}) if presentation.get('input_profile') else {}
@@ -435,6 +446,9 @@ def main():
             menu_file = args.settings.resolve().parent / 'menu-settings.json'
             presentation = merge_menu(presentation, menu_file, menu_file.with_name('menu-base.json'))
             presentation['menu_settings'] = str(menu_file)
+            # Owner playtest mode, local only: on when .local/diagnostics/on.txt exists (toolkit #197).
+            if playtest(presentation, ROOT / '.local', datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')):
+                print('Playtest mode: B marks a problem; logs in .local/diagnostics')
         selected, module, package, command, environment, isolation, save = prepare(presentation)
         print('Selected native runtime ABI:', selected['runtime_abi'])
         print('Native source folder:', module.parent)

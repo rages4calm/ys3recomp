@@ -110,13 +110,19 @@ def main() -> int:
     manifest = dict(schema=1, kind='ys3-private-package', toolkit=selected.get('revision'),
                     command=template, titles=query['titles'], declared=query['declared'], port_menu=query['menu'],
                     hd_pack='data/ys3-hd.pack' if (staging / 'data' / 'ys3-hd.pack').is_file() else None,
-                    save_identity=save['identity'], files=files)
+                    save_identity=save['identity'], files=files,
+                    # Owner playtest flags (toolkit #197) exist in this build's host.
+                    playtest='--marks-dir' in (Path(save['tool']) / 'pcerecomp' / 'project.py').read_text(encoding='utf-8'))
     (staging / 'runner' / 'package.json').write_text(json.dumps(manifest, indent=1), encoding='utf-8')
     (staging / 'README.txt').write_text(
         'Ys III native PC port: private package for the owner\'s own PC. Do not share it: it contains the game.\n\n'
         'Point the Ys III launcher\'s "Ys III project folder" at this folder, or run:\n'
         '    python runner\\play.py\n', encoding='utf-8')
     if out.exists():
+        # The owner's playtest logs/marks and play-session logs are not package files: carry them over.
+        for keep in ('diagnostics', 'sessions'):
+            if (out / keep).is_dir():
+                shutil.move(str(out / keep), str(staging / keep))
         shutil.rmtree(out)
     staging.rename(out)
     total = sum((out / name).stat().st_size for name in files)
