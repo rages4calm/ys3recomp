@@ -259,11 +259,17 @@ pce::RegisterDesktopBetween register_between(&between);
 #ifdef YS3_HAS_MENU
 // The in-game options menu (toolkit #172): the host owns opening, navigation and values; this draws it in the
 // HD frame's own art and colours over the paused picture.
+template <class V> ys3menu::Input menu_input(const V& view) {
+    if constexpr (requires { view.input; }) return ys3menu::Input(static_cast<std::uint8_t>(view.input));
+    else return ys3menu::Input::keyboard;
+}
 bool draw_menu(const pce::DesktopMenuView& view, pce::VideoFrame& output) {
     ys3menu::View v;
     v.background = &view.background;
     v.title = "YS III  OPTIONS";
     v.tick = view.refresh;
+    // The player's device for button prompts (toolkit #174); toolkits without it keep keyboard prompts.
+    v.input = menu_input(view);
     v.items.reserve(view.items.size());
     for (std::size_t i = 0; i < view.items.size(); ++i) {
         const auto& item = view.items[i];
