@@ -1,4 +1,38 @@
-# Consumer status - 30 November 2026
+# Consumer status - 1 December 2026
+
+## 1 December - Widescreen, HD frame and smooth motion (batch 115)
+
+Play selects batch 115 on toolkit [`3fca49d`](https://github.com/rages4calm/pcenginerecomp/commit/3fca49deb56f3f6078e8c1467497e84d37f4b52a).
+All 137,640 identities of the previous batch survive (zero added, zero lost). The
+fresh opening runs fully native, with zero interpreted steps, and paced audio
+accepts 441,882 native PCM frames.
+
+The port renderer now provides, each as a launcher option:
+
+- **Widescreen:** a 16:9 world view drawn from the game's own room data, with
+  the original view still available.
+- **HD frame and status bar:** a 4x mitred frame. The PLAYER/ENEMY bars, EXP,
+  ring power and gold are read from the game's own tiles and redrawn only on an
+  exact tile and palette match.
+- **Smooth scrolling:** the world is drawn at the game's own camera position
+  instead of in 8-pixel steps.
+- **In-between frames:** on displays faster than 60 Hz, in-between frames down to
+  a quarter pixel, with each parallax layer shifted at its own rate. Frame pairs
+  where nothing moved show the game's own frame without extra work.
+- **EXP and gold boosts:** 2x to 16x through the title adapter, plus hotkeys for
+  quick save, quick load, screenshot and fast forward.
+
+Measured at 74.97 Hz with HD on, with nothing else running, in a 2,048-pixel
+scrolling forest room:
+
+- The game holds 59.8 fps with about 68 presents per second and no freezes, the
+  same as batch 114.
+- An ice room holds 59.9 fps.
+
+An 18-room sweep publishes 996 of 996 widescreen frames with zero fallbacks.
+Display-pacing fixes found here were made upstream:
+[#162](https://github.com/rages4calm/pcenginerecomp/issues/162) and
+[#165](https://github.com/rages4calm/pcenginerecomp/issues/165).
 
 ## 30 November - Numbers-only disc map replaces most capture history (batch 77)
 

@@ -29,8 +29,9 @@ story states, bosses or cutscenes can still fall back to the (correct but slower
 interpreter. Whole-game completion, listening and hardware parity remain unqualified.
 
 Typed checkpoint diagnostics and upstream rendering helpers are available.
-Softness and persistence remain at zero; the original world view remains selected.
-Game-specific widescreen remains future work; the launcher provides settings and persistent saves.
+Softness and persistence remain at zero. The Ys III port renderer adds an optional
+16:9 widescreen view, a 4x HD frame and status bar, smooth scrolling and in-between
+frames; the original view stays available. The launcher provides settings and persistent saves.
 SAVE/LOAD menu exercise does not establish usable saves or cross-process
 persistence. Unseen source variants retain fallback.
 
@@ -63,8 +64,9 @@ and the last 10 are kept. A crash or forced kill never replaces a save. The save
 bound to the exact disc/firmware and to the documented vanilla save-layout contract
 in `scripts/play_local.py`; a mod that changes save interpretation must change it.
 
-An updater, player-side setup, cheats and widescreen are planned in
-[the remaster direction](docs/REMASTER_DIRECTION.md).
+The launcher also offers widescreen, HD, smooth motion and refresh-rate options, EXP
+and gold boosts (Off, 2x, 4x, 8x, 16x) and hotkeys. An updater, player-side setup and
+an in-game options overlay are planned in [the remaster direction](docs/REMASTER_DIRECTION.md).
 
 ## Play the local build
 
