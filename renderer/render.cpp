@@ -158,9 +158,9 @@ const ys3hd::Art* menu_art = nullptr;
 
 // HD layer, when chosen and the pack loads.
 void enhance(const pce::DesktopFrameInput& input, pce::VideoFrame& output, bool playfield_only = false) {
-    if (input.setting("hd").value_or(1) == 0) return;
     const auto* art = ys3hd::art(input.file("hd_pack"));
-    menu_art = art;
+    menu_art = art;   // the menu uses the art even while HD is off
+    if (input.setting("hd").value_or(1) == 0) return;
     const auto* state = input.video_state();
     if (!art || !state || output.height != ys3::guest_height || last_box.width != output.width) return;
     const auto dedither = unsigned(std::clamp<std::int64_t>(input.setting("dedither").value_or(0), 0, 100));
