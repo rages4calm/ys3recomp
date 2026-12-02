@@ -38,6 +38,18 @@ class PackageRunnerTests(unittest.TestCase):
         self.assertNotIn('--port-view', args)
         self.assertNotIn('--present-rate', args)    # display-paced presents need a port view
 
+    def test_playtest_flags_only_when_the_build_supports_them(self):
+        with tempfile.TemporaryDirectory() as d:
+            marks = Path(d) / 'marks'
+            marks.mkdir()
+            p = {'marks_dir': str(marks), 'residual_log': str(Path(d) / 'residual.json'), 'mark_watch': [0x1F007C, 0x1F0D18]}
+            with mock.patch.object(runner, 'ROOT', Path(d)):
+                old = runner.arguments(self.manifest(None), dict(p))
+                new = runner.arguments(dict(self.manifest(None), playtest=True), dict(p))
+        self.assertNotIn('--marks-dir', old)
+        self.assertEqual(new[new.index('--marks-dir') + 1], str(marks.resolve()))
+        self.assertIn('--residual-log', new)
+        self.assertEqual([new[i + 1] for i, a in enumerate(new) if a == '--mark-watch'], ['1F007C', '1F0D18'])
 
 if __name__ == '__main__':
     unittest.main()

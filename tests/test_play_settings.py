@@ -132,8 +132,6 @@ class VerifiedPlanCacheTests(unittest.TestCase):
         self.assertEqual(self.calls, 3)
 
 
-if __name__ == '__main__':
-    unittest.main()
 
 
 class PersistentSaveTests(unittest.TestCase):
@@ -178,3 +176,49 @@ class PersistentSaveTests(unittest.TestCase):
         code, record = self.run_game(3)
         self.assertEqual((code, record['committed']), (3, False))
         self.assertFalse((self.root / 'saves' / 'player-one.bram.json').exists())
+
+
+class PlaytestModeTests(unittest.TestCase):
+    """Owner playtest mode (toolkit #197): local only, off unless diagnostics/on.txt exists."""
+
+    def setUp(self):
+        from scripts import launch_settings
+        self.ls = launch_settings
+        self.tmp = Path(tempfile.mkdtemp())
+        self.profile = self.tmp / 'input.json'
+        self.profile.write_text(json.dumps({'format': 'pce-desktop-input-1', 'schema': 1,
+                                            'slots': [{'port': 0, 'keyboard': {'i': ['Z'], 'ii': ['X']}}],
+                                            'hotkeys': {'keyboard': {'menu': ['Escape']}}}), encoding='utf-8')
+
+    def test_off_without_switch_file(self):
+        p = {'input_profile': str(self.profile)}
+        self.assertIsNone(self.ls.playtest(p, self.tmp, 'T'))
+        self.assertEqual(p, {'input_profile': str(self.profile)})
+
+    def test_on_sets_keys_and_binds_b_in_a_copy(self):
+        (self.tmp / 'diagnostics').mkdir()
+        (self.tmp / 'diagnostics' / 'on.txt').write_text('', encoding='utf-8')
+        p = {'input_profile': str(self.profile)}
+        self.assertEqual(self.ls.playtest(p, self.tmp, 'T'), self.tmp / 'diagnostics')
+        self.assertTrue(Path(p['marks_dir']).is_dir())
+        self.assertEqual(Path(p['residual_log']).name, 'residual-T.json')
+        self.assertEqual(p['mark_watch'], list(self.ls.MARK_WATCH))
+        copy = json.loads(Path(p['input_profile']).read_text(encoding='utf-8'))
+        self.assertEqual(copy['hotkeys']['keyboard']['mark'], ['B'])
+        self.assertEqual(copy['hotkeys']['keyboard']['menu'], ['Escape'])
+        self.assertNotIn('mark', json.loads(self.profile.read_text(encoding='utf-8'))['hotkeys']['keyboard'])
+
+    def test_b_already_bound_is_left_alone(self):
+        (self.tmp / 'diagnostics').mkdir()
+        (self.tmp / 'diagnostics' / 'on.txt').write_text('', encoding='utf-8')
+        profile = json.loads(self.profile.read_text(encoding='utf-8'))
+        profile['slots'][0]['keyboard']['select'] = ['B']
+        self.profile.write_text(json.dumps(profile), encoding='utf-8')
+        p = {'input_profile': str(self.profile)}
+        self.ls.playtest(p, self.tmp, 'T')
+        self.assertEqual(p['input_profile'], str(self.profile))
+        self.assertIn('marks_dir', p)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,5 +1,21 @@
 # Consumer status - 3 December 2026
 
+## 3 December - Owner playtest mode (batch 124)
+
+Play selects batch 124 on toolkit [`587006d`](https://github.com/rages4calm/pcenginerecomp/commit/587006d)
+(built from its identical tree, PR head `5b29296`). It has the same 141,898 identities
+as batch 123, zero added and zero lost. The fresh opening runs native, repeat and
+reference with zero interpreted steps, and paced audio accepts 441,882 native PCM
+frames.
+
+The toolkit's host gains a crash-safe interpreter residual log and a `mark` hotkey
+([#197](https://github.com/rages4calm/pcenginerecomp/issues/197)). Ys III uses them in
+an owner playtest mode that only a local `diagnostics/on.txt` file switches on. Keyboard
+B writes a numbered save state, a screenshot and a log line with the area, entrance,
+area file, HP and maximum HP; play never pauses. In a hidden check, two marks wrote
+their files and lines, a mark restored through quick load, and the residual log was
+published.
+
 ## 3 December - Ending and staff roll run fully native (batch 123)
 
 Play selects batch 123 on toolkit [`ae2e4aa`](https://github.com/rages4calm/pcenginerecomp/commit/ae2e4aa),
