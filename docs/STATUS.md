@@ -1,5 +1,18 @@
 # Consumer status - 3 December 2026
 
+## 3 December - Latest toolkit (batch 121)
+
+Play selects batch 121 on toolkit main [`68999b1`](https://github.com/rages4calm/pcenginerecomp/commit/68999b1d18fe1ee45dd5267be48b20bce40c17b8),
+with **139,387** native identities: all 139,290 of batch 120 plus 97, zero lost. The
+toolkit's opt-in VDC-store continuation ([#187](https://github.com/rages4calm/pcenginerecomp/pull/187))
+extends the two never-run program modules. Because the toolkit changed, the fresh
+opening ran native, repeat and reference: 452,771,480 native and zero interpreted. Paced
+audio accepts 441,882 native PCM frames.
+
+The gameplay module's exit to the next program module was located, but nothing in the
+code files references it directly, so the handoff into the never-run modules is still
+unconfirmed.
+
 ## 3 December - Ending and credits programs declared (batch 120)
 
 Play selects batch 120 on toolkit [`8581805`](https://github.com/rages4calm/pcenginerecomp/commit/85818053d8f2e2789841c0159c75366009e2eece),
