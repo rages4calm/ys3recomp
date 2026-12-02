@@ -1,5 +1,31 @@
 # Consumer status - 3 December 2026
 
+## 3 December - Ending and staff roll run fully native (batch 123)
+
+Play selects batch 123 on toolkit [`ae2e4aa`](https://github.com/rages4calm/pcenginerecomp/commit/ae2e4aa),
+with **141,898** native identities: all of batch 121 plus 2,511, zero lost. The fresh
+opening runs native, repeat and reference with zero interpreted steps, paced audio
+accepts 441,882 native PCM frames, and the in-game options menu check passes.
+
+**The ending used to stop the game.** The ending and staff-roll program modules call
+two System Card display services that card-data builds did not replace. Reaching
+them halted with a bus fault. The toolkit added both
+([#195](https://github.com/rages4calm/pcenginerecomp/issues/195),
+[#196](https://github.com/rages4calm/pcenginerecomp/pull/196)), each verified against
+the real System Card.
+
+**How the ending was run.** The game booted normally, hidden and muted. At the
+resident loader's first "load module" call, one compare-and-set write changed only the
+requested module number. The game's own loader then read the ending module from the
+disc. It ran for about 16,200 frames and handed off to the staff roll by itself.
+No flag, code or other memory was written. The extended code capture from that run
+(2,508 interpreted module identities) is the new history input. On batch 123 the same
+run is **153,407,176 native and zero interpreted steps** over 60,000 frames.
+
+The staff roll ends on a held final screen. The six room-code blocks that no story
+flag reached have no reference anywhere on the disc. They are most likely unused
+handlers, though computed addresses cannot be ruled out completely.
+
 ## 3 December - Latest toolkit (batch 121)
 
 Play selects batch 121 on toolkit main [`68999b1`](https://github.com/rages4calm/pcenginerecomp/commit/68999b1d18fe1ee45dd5267be48b20bce40c17b8),
