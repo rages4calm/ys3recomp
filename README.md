@@ -67,6 +67,17 @@ in `scripts/play_local.py`; a mod that changes save interpretation must change i
 The launcher also offers widescreen, HD, smooth motion and refresh-rate options, EXP
 and gold boosts (Off, 2x, 4x, 8x, 16x) and hotkeys.
 
+**Private package:** `python -B scripts/make_package.py OUT_DIR` copies the selected
+build, its DLLs, the owner's disc image and System Card data, the boot state and the HD
+art into one folder with a small runner (`runner/play.py`, standard library only). Point
+the launcher's project folder at it to play without this checkout, the toolkit or the
+build tools; every file is checked against package.json before each launch. It contains
+the game: keep it on the owner's own PC.
+
+**Player-side setup:** `scripts/make_setup_profile.py` writes a numbers-and-hashes-only
+`pce-port-setup-1` profile for the toolkit's port kit. A kit made from it builds the game
+on another owner's PC from their own disc and System Card, with no shipped game code.
+
 **In-game options:** press Esc, or hold Back and press Start on a controller, to pause
 and open the options menu. HD frame, smooth motion, dedither, widescreen and fullscreen
 change at once. Boosts, the refresh choice and the shader are saved for the next launch
