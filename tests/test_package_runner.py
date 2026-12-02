@@ -51,5 +51,15 @@ class PackageRunnerTests(unittest.TestCase):
         self.assertIn('--residual-log', new)
         self.assertEqual([new[i + 1] for i, a in enumerate(new) if a == '--mark-watch'], ['1F007C', '1F0D18'])
 
+    def test_window_icon_only_when_the_build_supports_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / 'ys3-game.ico').write_bytes(b'\0\0\1\0')
+            with mock.patch.object(runner, 'ROOT', Path(d)):
+                old = runner.arguments(self.manifest(None), {})
+                new = runner.arguments(dict(self.manifest(None), window_icon=True), {})
+        self.assertNotIn('--window-icon', old)
+        self.assertEqual(new[new.index('--window-icon') + 1], str(Path(d) / 'ys3-game.ico'))
+
+
 if __name__ == '__main__':
     unittest.main()

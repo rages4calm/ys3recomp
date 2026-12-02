@@ -126,6 +126,9 @@ def arguments(manifest: dict, p: dict) -> list[str]:
         args += ['--menu-settings', str(Path(p['menu_settings']).resolve())]
     if 'fast_forward_speed' in p:
         args += ['--fast-forward-speed', str(int(p['fast_forward_speed']))]
+    icon = ROOT / 'ys3-game.ico'                            # game window/taskbar icon (toolkit #200)
+    if manifest.get('window_icon') and icon.is_file():
+        args += ['--window-icon', str(icon)]
     if manifest.get('playtest') and 'marks_dir' in p:      # owner playtest mode (toolkit #197)
         args += ['--marks-dir', str(Path(p['marks_dir']).resolve(strict=True)), '--residual-log', str(Path(p['residual_log']))]
         for address in p.get('mark_watch', []):
