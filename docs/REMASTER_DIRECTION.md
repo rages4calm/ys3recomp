@@ -30,22 +30,21 @@ alongside presentation work.
 
 ## Planned launcher and game options
 
-Integrate CompanionLauncher for a consistent startup/settings flow. The owner
-also requests optional doubled post-hit invulnerability and limited EXP/gold
-multiplier cheats. Each multiplier should start at 1x (off), with 2x through 8x
-as the planned choices. These controls are not implemented or exposed in Ys III.
+Integrate CompanionLauncher for a consistent startup/settings flow.
 
-The requested invulnerability target is described as 20 to 40 frames, but the
-actual USA PC Engine CD timer and update cadence remain unverified. Identify
-and independently verify the original damage eligibility, timer initialization
-and expiry before implementing a 2x option. Preserve original behavior when off;
-keep enabled-run evidence distinct from original-program qualification.
+The only gameplay options are the EXP and gold gain boosts: each starts at 1x
+(off) with 2x, 4x, 8x and 16x choices. They are implemented in the Ys III title
+adapter by scaling the reward amount on entry to the game's own add routines,
+saturating as the original does, so totals are never frozen or rewritten.
 
-The selected toolkit now provides the supported
+There will be no infinite HP, god mode or invulnerability option of any kind,
+including a longer post-hit invulnerability window. Changing damage rules could
+break scripted story fights and events, so it is out of scope.
+
+The selected toolkit provides the supported
 [title-adapter and launch-settings API](https://github.com/rages4calm/pcenginerecomp/blob/2143123c0b9fa9fec064c55dad14973dfc6eca5b/docs/TITLE_ADAPTERS.md),
 completing [toolkit issue 47](https://github.com/rages4calm/pcenginerecomp/issues/47).
-Game-specific verified hit and earned-reward rules and CompanionLauncher choices
-remain unimplemented. Keep the vanilla native-coverage package adapter-free;
+Keep the vanilla native-coverage package adapter-free;
 qualify enhancements separately because adapter-bearing packages cannot use
 cross-package continuation in this API version. Initial settings and enhanced
 checkpoint state are bound together; pristine behavior remains the default.
@@ -71,7 +70,14 @@ The selected ABI29 toolkit contains presentation/widescreen callbacks, immutable
 scene-layer composition, tilemap sampling and completed-frame effect helpers.
 Optional softness and persistence default to zero and remain disabled here.
 The burst-border correction and typed checkpoint reports are available; they
-do not constitute a Ys III renderer or options UI. The current game still uses its original world view; a
-Ys III widescreen renderer, unified options interface and persistent saves are
-future implementation work. Bounded native route qualification does not establish
+do not constitute a Ys III options UI.
+
+Implemented in the Ys III port renderer: a 16:9 widescreen world view drawn from
+the game's own room data (the original view stays available), a 4x HD frame and
+status bar whose numbers are read from the game's own tiles, smooth scrolling at
+the game's own camera position, and display-paced in-between frames down to a
+quarter pixel with per-layer parallax. Each falls back to the original image
+whenever the frame cannot be reproduced exactly. Saves persist between
+sessions through the launcher. An in-game options overlay and additional shader
+choices are future implementation work. Bounded native route qualification does not establish
 full-game or campaign completion. Publication to a storefront is a separate task.
