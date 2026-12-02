@@ -40,7 +40,7 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
     private static IEnumerable<OptionDefinition> Options()
     {
         yield return new("game.checkout", "Game", "Ys III project folder", OptionKind.Text,
-            OptionValue.From(DefaultCheckout()), "The ys3recomp folder that holds the qualified native build.");
+            OptionValue.From(DefaultCheckout()), "The ys3recomp folder that holds the qualified native build, or a private Ys III package folder.");
         yield return new("game.python", "Game", "Python", OptionKind.Text, OptionValue.From("python"),
             "Python 3.11+ used to verify the build before each launch.");
 
@@ -132,6 +132,9 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
         return "";
     }
 
+    internal static bool IsPackage(string folder) =>
+        File.Exists(Path.Combine(folder, "runner", "play.py")) && File.Exists(Path.Combine(folder, "runner", "package.json"));
+
     private static string S(IReadOnlyDictionary<string, JsonElement> v, string id) => v[id].GetString() ?? "";
     private static int I(IReadOnlyDictionary<string, JsonElement> v, string id) => v[id].GetInt32();
 
@@ -167,8 +170,11 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
     public override Readiness CheckReady(ProfileDescriptor profile, IReadOnlyDictionary<string, JsonElement> values)
     {
         var checkout = S(values, "game.checkout");
+        // A private package made by scripts/make_package.py plays without the project folder.
+        if (Path.IsPathFullyQualified(checkout) && IsPackage(checkout))
+            return new(true, "Ready (package). Each launch checks the package's files before it starts.");
         if (!Path.IsPathFullyQualified(checkout) || !File.Exists(Path.Combine(checkout, "scripts", "play_local.py")))
-            return new(false, "Set the Ys III project folder under Game, then Apply.");
+            return new(false, "Set the Ys III project folder (or a Ys III package folder) under Game, then Apply.");
         if (!File.Exists(Path.Combine(checkout, ".local", "launcher", "selection.json")))
             return new(false, "No qualified native build is selected in this project folder yet.");
         return new(true, "Ready. The first launch after an update verifies the whole build (about two minutes); later launches start in seconds.");
@@ -314,7 +320,8 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
         presentation["screenshot_dir"] = shots;
         presentation["fast_forward_speed"] = I(values, "hotkey.speed");
         WriteAtomic(settings, new Dictionary<string, object> { ["schema"] = 1, ["presentation"] = presentation });
-        var arguments = new List<string> { Path.Combine(checkout, "scripts", "play_local.py"), "--settings", settings };
+        var script = IsPackage(checkout) ? Path.Combine(checkout, "runner", "play.py") : Path.Combine(checkout, "scripts", "play_local.py");
+        var arguments = new List<string> { script, "--settings", settings };
         if (values["game.saves"].GetBoolean())
         {
             var saves = Path.Combine(ProfileDirectory(profile), "saves");
