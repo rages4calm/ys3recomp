@@ -208,6 +208,10 @@ bool between(const pce::DesktopFrameInput& previous, const pce::DesktopFrameInpu
         sat[4 * i] = std::uint16_t((a[0] & ~0x3FFu) | (unsigned(y) & 0x3FF));
     }
     const int camera_q = quarters(rp->cam_x, rc->cam_x), camera = whole(camera_q), camera_rest = camera_q - 4 * camera;
+    // Nothing moves (camera and every sprite where the previous frame has them): the in-between image is that
+    // frame's own image, so let the host keep it on screen instead of drawing and uploading it again.
+    if (camera == rp->cam_x && !camera_rest && !adol_fx && !adol_fy && std::equal(sat.begin(), sat.end(), sp->satb.begin()))
+        return false;
     const auto kept = last_box;   // the published frame's box belongs to render_desktop_frame
     const Between move{camera, sat.data(), true};
     bool drawn = render_wide(previous, output, &move);
@@ -234,10 +238,8 @@ bool between(const pce::DesktopFrameInput& previous, const pce::DesktopFrameInpu
             // window) minus the whole pixels compose already moved it (ys3::Room::plane_shift, d / 2 at half speed).
             const auto shifts = ys3::quarter_shifts(*rp, wp->world_x0, layer_width, camera - wp->world_x0, camera_rest);
             const int S = int(ys3hd::scale);
-            pce::VideoFrame merged;
             ys3hd::quarter_merge(output, world, layer, layer_width, (box.left + int(ys3::edge)) * S, (box.right - int(ys3::edge)) * S,
-                                 int(ys3::play_top) * S, int(ys3::play_bottom) * S, shifts.layer, shifts.adol_x + adol_fx, adol_fy, merged);
-            output = std::move(merged);
+                                 int(ys3::play_top) * S, int(ys3::play_bottom) * S, shifts.layer, shifts.adol_x + adol_fx, adol_fy);
         }
     }
     last_box = kept;
