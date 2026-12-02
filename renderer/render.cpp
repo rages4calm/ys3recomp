@@ -11,6 +11,11 @@
 #include "pce/desktop_view.hpp"
 #include "ys3_view.hpp"
 #include "ys3_hd.hpp"
+#include "ys3_menu.hpp"
+#if __has_include("pce/desktop_menu.hpp")
+#include "pce/desktop_menu.hpp"
+#define YS3_HAS_MENU 1
+#endif
 #include <cstring>
 
 
@@ -148,10 +153,14 @@ bool render_wide(const pce::DesktopFrameInput& input, pce::VideoFrame& output, c
     return true;
 }
 
+// The art pack last seen by the renderer, for the options menu (which gets no file settings of its own).
+const ys3hd::Art* menu_art = nullptr;
+
 // HD layer, when chosen and the pack loads.
 void enhance(const pce::DesktopFrameInput& input, pce::VideoFrame& output, bool playfield_only = false) {
     if (input.setting("hd").value_or(1) == 0) return;
     const auto* art = ys3hd::art(input.file("hd_pack"));
+    menu_art = art;
     const auto* state = input.video_state();
     if (!art || !state || output.height != ys3::guest_height || last_box.width != output.width) return;
     const auto dedither = unsigned(std::clamp<std::int64_t>(input.setting("dedither").value_or(0), 0, 100));
@@ -244,7 +253,27 @@ bool between(const pce::DesktopFrameInput& previous, const pce::DesktopFrameInpu
     }
     last_box = kept;
     return drawn;
-}pce::RegisterDesktopBetween register_between(&between);
+}
+pce::RegisterDesktopBetween register_between(&between);
+
+#ifdef YS3_HAS_MENU
+// The in-game options menu (toolkit #172): the host owns opening, navigation and values; this draws it in the
+// HD frame's own art and colours over the paused picture.
+bool draw_menu(const pce::DesktopMenuView& view, pce::VideoFrame& output) {
+    ys3menu::View v;
+    v.background = &view.background;
+    v.title = "YS III  OPTIONS";
+    v.tick = view.refresh;
+    v.items.reserve(view.items.size());
+    for (std::size_t i = 0; i < view.items.size(); ++i) {
+        const auto& item = view.items[i];
+        v.items.push_back({item.section, item.label, item.value_text(), item.help, i == view.selected, item.next_launch,
+                           item.kind == pce::DesktopMenuItem::Kind::action});
+    }
+    return ys3menu::draw(v, menu_art, output);
+}
+pce::RegisterDesktopMenu register_menu(&draw_menu);
+#endif
 }   // namespace
 
 bool pce::render_desktop_frame(const pce::DesktopFrameInput& input, pce::VideoFrame& output) {
