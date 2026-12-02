@@ -181,7 +181,7 @@ command=project.command_for(p,binary)
 boost={k:presentation.pop(k) for k in ('exp_boost','gold_boost') if k in presentation}
 # Hotkeys (toolkit #148 part 2): older toolkits refuse the keys and the profile's hotkeys object, so drop both there.
 import inspect
-if 'quick_state_dir' not in inspect.getsource(project._presentation_args):
+if presentation and 'quick_state_dir' not in inspect.getsource(project._presentation_args):
  for k in ('quick_state_dir','screenshot_dir','fast_forward_speed'):presentation.pop(k,None)
  if presentation.get('input_profile'):
   source=Path(presentation['input_profile']);profile=json.loads(source.read_text(encoding='utf-8'))
@@ -189,7 +189,7 @@ if 'quick_state_dir' not in inspect.getsource(project._presentation_args):
    profile.pop('hotkeys');plain=source.with_name(source.stem+'.no-hotkeys.json');plain.write_text(json.dumps(profile),encoding='utf-8')
    presentation['input_profile']=str(plain)
 # VSync / display-paced presents (toolkit #154): older toolkits refuse the keys, so drop them there.
-if 'present_rate' not in inspect.getsource(project._presentation_args):
+if presentation and 'present_rate' not in inspect.getsource(project._presentation_args):
  for k in ('vsync','present_rate'):presentation.pop(k,None)
 command+=project._presentation_args({'desktop':True},presentation,renderer=p['config'].get('port_renderer',False)) if presentation else []
 if any(v!=1 for v in boost.values()) and 'title_adapter' in p['config']:   # builds without the adapter ignore boosts

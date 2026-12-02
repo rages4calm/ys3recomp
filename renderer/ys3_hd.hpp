@@ -255,17 +255,28 @@ inline void draw_bar(Canvas& hd, const pce::VideoFrame& guest, unsigned top, int
 // a foreground edge uncovers, at most 3 HD pixels) the world pixel already there. Adol's pixels (where the two
 // images differ) are then laid over it, moved by his own remaining quarters (fx, fy). Outside the rectangle the
 // image is `full` unchanged.
-inline void quarter_merge(const pce::VideoFrame& full, const pce::VideoFrame& world, const std::vector<std::uint8_t>& layer,
-                          unsigned layer_width, int x0, int x1, int y0, int y1, const std::array<int, 3>& q, int fx, int fy,
-                          pce::VideoFrame& out) {
+inline void quarter_merge(pce::VideoFrame& image, const pce::VideoFrame& world, const std::vector<std::uint8_t>& layer,
+                          unsigned layer_width, int x0, int x1, int y0, int y1, const std::array<int, 3>& q, int fx, int fy) {
+    // In place: `image` is `full` on entry and the merged frame on return (no full-size copy).
     static_assert(scale == 4, "layer lookups use >> 2");
-    out = full;
-    if (full.width != world.width || full.height != world.height || x1 - x0 <= 4 || layer.size() != std::size_t(layer_width) * guest_height) return;
-    const std::size_t stride = std::size_t(full.width) * 3;
+    if (image.width != world.width || image.height != world.height || x1 - x0 <= 4 || layer.size() != std::size_t(layer_width) * guest_height) return;
+    const std::size_t stride = std::size_t(image.width) * 3;
+    // Adol's pixels first (where full and world differ), before the region is overwritten.
+    struct Pixel { int x, y; std::uint8_t c[3]; };
+    static std::vector<Pixel> adol;
+    adol.clear();
+    for (int y = y0; y < y1; ++y) {
+        const std::uint8_t* a = &image.rgb[std::size_t(y) * stride];
+        const std::uint8_t* b = &world.rgb[std::size_t(y) * stride];
+        if (!std::memcmp(a + 3 * x0, b + 3 * x0, std::size_t(x1 - x0) * 3)) continue;
+        for (int x = x0; x < x1; ++x)
+            if (a[3 * x] != b[3 * x] || a[3 * x + 1] != b[3 * x + 1] || a[3 * x + 2] != b[3 * x + 2])
+                adol.push_back({x, y, {a[3 * x], a[3 * x + 1], a[3 * x + 2]}});
+    }
     for (int y = y0; y < y1; ++y) {
         const std::uint8_t* cls = &layer[std::size_t(y >> 2) * layer_width];
         const std::uint8_t* src = &world.rgb[std::size_t(y) * stride];
-        std::uint8_t* dst = &out.rgb[std::size_t(y) * stride];
+        std::uint8_t* dst = &image.rgb[std::size_t(y) * stride];
         for (int x = x0; x < x1; ++x) {
             int from = std::clamp(x + q[0], x0, x1 - 1);
             if (cls[from >> 2] != 0) {
@@ -275,19 +286,9 @@ inline void quarter_merge(const pce::VideoFrame& full, const pce::VideoFrame& wo
             std::memcpy(dst + 3 * x, src + 3 * from, 3);
         }
     }
-    // Adol: only rows where the two images differ (a quick row compare skips the rest).
-    for (int y = y0; y < y1; ++y) {
-        const std::uint8_t* a = &full.rgb[std::size_t(y) * stride];
-        const std::uint8_t* b = &world.rgb[std::size_t(y) * stride];
-        if (!std::memcmp(a + 3 * x0, b + 3 * x0, std::size_t(x1 - x0) * 3)) continue;
-        const int dy = y + fy;
-        if (dy < y0 || dy >= y1) continue;
-        std::uint8_t* dst = &out.rgb[std::size_t(dy) * stride];
-        for (int x = x0; x < x1; ++x) {
-            if (a[3 * x] == b[3 * x] && a[3 * x + 1] == b[3 * x + 1] && a[3 * x + 2] == b[3 * x + 2]) continue;
-            const int dx = x + fx;
-            if (dx >= x0 && dx < x1) std::memcpy(dst + 3 * dx, a + 3 * x, 3);
-        }
+    for (const auto& p : adol) {
+        const int dx = p.x + fx, dy = p.y + fy;
+        if (dx >= x0 && dx < x1 && dy >= y0 && dy < y1) std::memcpy(&image.rgb[std::size_t(dy) * stride + std::size_t(dx) * 3], p.c, 3);
     }
 }
 // Build the 4x frame from the published low-resolution frame. `box_left/right` is the gold frame box.
@@ -300,7 +301,8 @@ inline void enhance(const Art& art, unsigned dedither, const pce::FrameVideoStat
     // status panel per width. Rows of the 4x upscale are built once and copied down.
     const pce::VideoFrame low = dedither ? pce::dedither(output, dedither) : output;
     const unsigned W = low.width * scale, H = low.height * scale;
-    static std::vector<std::uint8_t> rgb;
+    // Drawn straight into the output (the host keeps its buffers between frames, so this does not reallocate).
+    auto& rgb = output.rgb;
     rgb.resize(std::size_t(W) * H * 3);
     for (unsigned y = playfield_only ? 24u : 0u; y < (playfield_only ? 151u : low.height); ++y) {
         const auto* src = &low.rgb[std::size_t(y) * low.width * 3];
@@ -309,7 +311,7 @@ inline void enhance(const Art& art, unsigned dedither, const pce::FrameVideoStat
             for (unsigned k = 0; k < scale; ++k) std::memcpy(first + 3 * (x * scale + k), src + 3 * x, 3);
         for (unsigned k = 1; k < scale; ++k) std::memcpy(first + std::size_t(k) * W * 3, first, std::size_t(W) * 3);
     }
-    if (playfield_only) { output.width = W; output.height = H; output.rgb.assign(rgb.begin(), rgb.end()); return; }
+    if (playfield_only) { output.width = W; output.height = H; return; }
     Canvas hd{W, H, rgb};
     auto find = [&](const char* name) -> const Image* {
         const auto it = art.images.find(name);
@@ -375,6 +377,6 @@ inline void enhance(const Art& art, unsigned dedither, const pce::FrameVideoStat
                 text(name.c_str(), cols[i], hud->digit_top);
             }
     }
-    output.width = W; output.height = H; output.rgb.assign(rgb.begin(), rgb.end());
+    output.width = W; output.height = H;
 }
 }   // namespace ys3hd
