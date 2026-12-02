@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Ys III Companion launcher: gold Roman numeral III inside a knotwork ring (launcher palette). -->
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="70%">
+      <stop offset="0" stop-color="#2A1F2E"/>
+      <stop offset="1" stop-color="#0E0B10"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F6D98B"/>
+      <stop offset="0.45" stop-color="#C9963B"/>
+      <stop offset="1" stop-color="#7A5420"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="44" fill="url(#bg)"/>
+  <rect x="8" y="8" width="240" height="240" rx="44" fill="none" stroke="#C9963B" stroke-opacity="0.55" stroke-width="4"/>
+  <!-- knotwork ring: two interleaved dashed rings over a solid band -->
+  <circle cx="128" cy="128" r="94" fill="none" stroke="#3A2A1A" stroke-width="18"/>
+  <circle cx="128" cy="128" r="94" fill="none" stroke="url(#gold)" stroke-width="5" stroke-dasharray="22 8" transform="rotate(4 128 128)"/>
+  <circle cx="128" cy="128" r="88" fill="none" stroke="#C9963B" stroke-width="2.5" stroke-dasharray="10 20" transform="rotate(-6 128 128)"/>
+  <circle cx="128" cy="128" r="100" fill="none" stroke="#C9963B" stroke-width="2.5" stroke-dasharray="10 20" transform="rotate(12 128 128)"/>
+  <!-- III: three columns with serif caps -->
+  <g fill="url(#gold)" stroke="#2A1A0C" stroke-width="2">
+    <g transform="translate(90 128)"><rect x="-9" y="-50" width="18" height="100"/><rect x="-17" y="-58" width="34" height="11" rx="2"/><rect x="-17" y="47" width="34" height="11" rx="2"/></g>
+    <g transform="translate(128 128)"><rect x="-9" y="-50" width="18" height="100"/><rect x="-17" y="-58" width="34" height="11" rx="2"/><rect x="-17" y="47" width="34" height="11" rx="2"/></g>
+    <g transform="translate(166 128)"><rect x="-9" y="-50" width="18" height="100"/><rect x="-17" y="-58" width="34" height="11" rx="2"/><rect x="-17" y="47" width="34" height="11" rx="2"/></g>
+  </g>
+</svg>

@@ -60,8 +60,9 @@ def main() -> int:
         print(__doc__)
         return 2
     out = Path(sys.argv[1]).resolve()
-    if out.exists() and not (out / 'runner' / 'package.json').is_file():
-        raise SystemExit(f'{out} exists and is not an earlier package; choose a new folder.')
+    # An earlier package, or the Companion launcher's install folder (ys3.Companion.exe) to install the game into.
+    if out.exists() and not ((out / 'runner' / 'package.json').is_file() or (out / 'ys3.Companion.exe').is_file()):
+        raise SystemExit(f'{out} exists and is neither an earlier package nor a Ys III Companion install; choose a new folder.')
     selected, module, package, command, environment, isolation, save = play_local.prepare(None)
     binary = Path(command[0]).resolve(strict=True)
 
@@ -118,13 +119,17 @@ def main() -> int:
         'Ys III native PC port: private package for the owner\'s own PC. Do not share it: it contains the game.\n\n'
         'Point the Ys III launcher\'s "Ys III project folder" at this folder, or run:\n'
         '    python runner\\play.py\n', encoding='utf-8')
-    if out.exists():
-        # The owner's playtest logs/marks and play-session logs are not package files: carry them over.
-        for keep in ('diagnostics', 'sessions'):
-            if (out / keep).is_dir():
-                shutil.move(str(out / keep), str(staging / keep))
-        shutil.rmtree(out)
-    staging.rename(out)
+    # Replace only the package's own entries; everything else in the folder (the Companion launcher and its files,
+    # the owner's playtest logs and marks, play-session logs, saves) is left exactly as it is.
+    out.mkdir(parents=True, exist_ok=True)
+    for entry in sorted(staging.iterdir()):
+        target = out / entry.name
+        if target.is_dir():
+            shutil.rmtree(target)
+        elif target.exists():
+            target.unlink()
+        shutil.move(str(entry), str(target))
+    staging.rmdir()
     total = sum((out / name).stat().st_size for name in files)
     print(f'Package written: {out} ({len(files)} files, {total / 2**20:.0f} MB)')
     return 0

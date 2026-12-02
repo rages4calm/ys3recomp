@@ -10,6 +10,14 @@
     <Version>0.1.0</Version>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
+  <!-- Icons are rendered from launcher-icon.svg / game-icon.svg by scripts/make_icons.py (build outputs, untracked). -->
+  <PropertyGroup Condition="Exists('icons\launcher.ico')">
+    <ApplicationIcon>icons\launcher.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="icons\launcher.ico" Condition="Exists('icons\launcher.ico')" CopyToOutputDirectory="PreserveNewest" Link="ys3-launcher.ico" />
+    <None Include="icons\game.ico" Condition="Exists('icons\game.ico')" CopyToOutputDirectory="PreserveNewest" Link="ys3-game.ico" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Companion.Launcher.Core" Version="[0.3.0]" />
     <PackageReference Include="Companion.Launcher.Windows" Version="[0.3.0]" />
