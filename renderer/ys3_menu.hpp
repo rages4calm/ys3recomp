@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -17,11 +18,14 @@ struct Item {
     std::string section, label, value, help;
     bool selected = false, next_launch = false, action = false;
 };
+// The device the player is using, for button prompts (toolkit #174).
+enum class Input : std::uint8_t { keyboard, xbox, playstation, nintendo, gamepad };
 struct View {
     const pce::VideoFrame* background = nullptr;   // the last presented image
     std::vector<Item> items;
     std::string title;
     std::uint64_t tick = 0;                         // refresh counter (cursor blink); 0 = steady
+    Input input = Input::keyboard;
 };
 
 // The game's own frame colours (ys3hd::frame_exact) plus two text tones between them.
@@ -31,7 +35,7 @@ constexpr Rgb gold{0xFF, 0xB6, 0x00}, light{0xFF, 0xFF, 0x6D}, brown{0x91, 0x48,
 }
 
 // Authored 5x7 capitals, digits and punctuation (rows top to bottom, bit 4 = leftmost). Lower case draws as
-// capitals. \x01-\x04 are arrows up/down/left/right, \x05 the cursor.
+// capitals. \x01-\x04 are arrows up/down/left/right, \x05 the cursor, \x06 / \x07 the PlayStation cross / circle.
 inline const std::array<std::uint8_t, 7>* glyph(char c) {
     struct G { char c; std::array<std::uint8_t, 7> rows; };
     static constexpr G table[] = {
@@ -66,6 +70,7 @@ inline const std::array<std::uint8_t, 7>* glyph(char c) {
         {'\x01', {0x04, 0x0E, 0x15, 0x04, 0x04, 0x04, 0x04}}, {'\x02', {0x04, 0x04, 0x04, 0x04, 0x15, 0x0E, 0x04}},
         {'\x03', {0x00, 0x04, 0x08, 0x1F, 0x08, 0x04, 0x00}}, {'\x04', {0x00, 0x04, 0x02, 0x1F, 0x02, 0x04, 0x00}},
         {'\x05', {0x10, 0x18, 0x1C, 0x1E, 0x1C, 0x18, 0x10}},
+        {'\x06', {0x00, 0x11, 0x0A, 0x04, 0x0A, 0x11, 0x00}}, {'\x07', {0x00, 0x0E, 0x11, 0x11, 0x11, 0x0E, 0x00}},
     };
     if (c >= 'a' && c <= 'z') c = char(c - 'a' + 'A');
     for (const auto& g : table) if (g.c == c) return &g.rows;
@@ -108,6 +113,26 @@ inline std::vector<std::string> wrap(const std::string& s, std::size_t chars) {
     return lines;
 }
 
+// The frame art is drawn 4 screen pixels per game pixel. On a smaller picture (HD off: 1 or 2 per game pixel) it is
+// box-averaged down by 4 / u so the knotwork keeps its look at the game's own pixel size. Cached per art and size.
+inline const ys3hd::Image& shrink(const ys3hd::Image& img, int u) {
+    if (u >= 4) return img;
+    static std::map<std::pair<const ys3hd::Image*, int>, ys3hd::Image> cache;
+    auto& out = cache[{&img, u}];
+    if (out.w) return out;
+    const unsigned k = unsigned(4 / u);
+    out.w = img.w / k; out.h = img.h / k; out.rgba.assign(std::size_t(out.w) * out.h * 4, 0);
+    for (unsigned y = 0; y < out.h; ++y)
+        for (unsigned x = 0; x < out.w; ++x)
+            for (unsigned c = 0; c < 4; ++c) {
+                unsigned sum = 0;
+                for (unsigned j = 0; j < k; ++j)
+                    for (unsigned i = 0; i < k; ++i) sum += img.rgba[((std::size_t(y) * k + j) * img.w + x * k + i) * 4 + c];
+                out.rgba[(std::size_t(y) * out.w + x) * 4 + c] = std::uint8_t((sum + k * k / 2) / (k * k));
+            }
+    return out;
+}
+
 // Draw the whole menu image into `output` (same size as the background). `art` may be null: the frame is then
 // drawn as plain rules in the frame colours.
 inline bool draw(const View& view, const ys3hd::Art* art, pce::VideoFrame& output) {
@@ -131,7 +156,7 @@ inline bool draw(const View& view, const ys3hd::Art* art, pce::VideoFrame& outpu
     const auto& current = view.items[selected];
 
     // Panel geometry (game pixels): frame F thick, a tab column on the left, the section's rows on the right.
-    const bool framed_art = art && u == 4 && art->images.count("band") && art->images.count("side");
+    const bool framed_art = art && 4 % std::min(u, 4) == 0 && art->images.count("band") && art->images.count("side");
     const int F = framed_art ? 16 : 6;
     const int pw = std::min(320, gw - 8), ph = std::min(216, gh - 8);
     const int x0 = (gw - pw) / 2, y0 = (gh - ph) / 2, x1 = x0 + pw, y1 = y0 + ph;
@@ -140,7 +165,7 @@ inline bool draw(const View& view, const ys3hd::Art* art, pce::VideoFrame& outpu
     // Panel fill: the frame's darkest tone (the status bar's texture has rules that would cross the rows).
     p.rect(ix0, iy0, ix1, iy1, colour::ink);
     if (framed_art) {
-        const auto& band = art->images.at("band"); const auto& side = art->images.at("side");
+        const auto& band = shrink(art->images.at("band"), u); const auto& side = shrink(art->images.at("side"), u);
         canvas.frame(band, side, x0 * u, x1 * u, y0 * u, y1 * u, F * u, F * u);
     } else {
         p.rect(x0, y0, x1, y0 + 1, colour::light); p.rect(x0, y1 - 1, x1, y1, colour::brown);
@@ -193,7 +218,16 @@ inline bool draw(const View& view, const ys3hd::Art* art, pce::VideoFrame& outpu
     if (current.next_launch) help += (help.empty() ? "" : " ") + std::string("* Applies next launch.");
     const auto lines = wrap(help, std::size_t((ix1 - ix0 - 8) / advance));
     for (std::size_t i = 0; i < std::min<std::size_t>(3, lines.size()); ++i) p.text(ix0 + 4, iy1 - 41 + int(i) * 9, lines[i], colour::help);
-    const std::string keys = "\x01\x02 SELECT  \x03\x04 CHANGE  OK CONFIRM  BACK RESUME";
+    // Prompts for the device in hand. The host's confirm is the south face button and back the east one, so
+    // Nintendo pads read B / A.
+    const char* confirm = "ENTER"; const char* back = "ESC";
+    switch (view.input) {
+    case Input::keyboard: break;
+    case Input::playstation: confirm = "\x06"; back = "\x07"; break;
+    case Input::nintendo: confirm = "B"; back = "A"; break;
+    case Input::xbox: case Input::gamepad: confirm = "A"; back = "B"; break;
+    }
+    const std::string keys = std::string("\x01\x02 SELECT  \x03\x04 CHANGE  ") + confirm + " OK  " + back + " RESUME";
     p.rect(ix0 + 4, iy1 - 13, ix1 - 4, iy1 - 12, colour::red);
     p.text((ix0 + ix1 - Painter::width(keys)) / 2, iy1 - 9, keys, colour::dim, false);
     return true;
