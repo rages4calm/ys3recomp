@@ -68,6 +68,11 @@ in `scripts/play_local.py`; a mod that changes save interpretation must change i
 The launcher also offers widescreen, HD, smooth motion and refresh-rate options, EXP
 and gold boosts (Off, 2x, 4x, 8x, 16x) and hotkeys.
 
+**Companion install (local only):** `dotnet publish launcher -c Release -o "%USERPROFILE%\Games\Ys III Companion\v<version>"`,
+then `python -B scripts/make_package.py` with the same folder installs the game beside the launcher (the
+launcher plays from its own folder; refreshing replaces only the game's files). Icons are hand-drawn SVGs (`launcher/*-icon.svg`); run
+`python -B scripts/make_icons.py` before publishing to render the `.ico` files.
+
 **Private package:** `python -B scripts/make_package.py OUT_DIR` copies the selected
 build, its DLLs, the owner's disc image and System Card data, the boot state and the HD
 art into one folder with a small runner (`runner/play.py`, standard library only). Point

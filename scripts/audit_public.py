@@ -35,7 +35,7 @@ def allowed_path(name: str) -> bool:
         or (directory == "src" and path.suffix in {".cpp", ".in"})
         or (directory == "renderer" and path.suffix in {".cpp", ".hpp"})
         or (directory == "adapter" and path.name in {"adapter.cpp", "adapter.json"})
-        or (directory == "launcher" and path.suffix in {".cs", ".csproj", ".md", ".config"})
+        or (directory == "launcher" and path.suffix in {".cs", ".csproj", ".md", ".config", ".svg"})
         or name == "launcher/packages.lock.json"
     )
 

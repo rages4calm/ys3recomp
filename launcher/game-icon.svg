@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Ys III game: an adventurer's sword over a crimson sun (original art, launcher palette). -->
+  <defs>
+    <radialGradient id="sun" cx="50%" cy="45%" r="60%">
+      <stop offset="0" stop-color="#F08A3C"/>
+      <stop offset="0.55" stop-color="#B8322A"/>
+      <stop offset="1" stop-color="#4A0F14"/>
+    </radialGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8E8A86"/>
+      <stop offset="0.5" stop-color="#F3ECE0"/>
+      <stop offset="1" stop-color="#9C958D"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F6D98B"/>
+      <stop offset="1" stop-color="#8A6024"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="44" fill="#0E0B10"/>
+  <circle cx="128" cy="118" r="92" fill="url(#sun)"/>
+  <circle cx="128" cy="118" r="92" fill="none" stroke="#C9963B" stroke-width="4"/>
+  <!-- horizon -->
+  <path d="M20 182 Q128 160 236 182 L236 204 Q236 248 192 248 L64 248 Q20 248 20 204 Z" fill="#1C1520"/>
+  <!-- sword, tilted -->
+  <g transform="translate(128 124) scale(0.82) rotate(-28) translate(-128 -128)">
+    <path d="M128 22 L141 52 L141 168 L115 168 L115 52 Z" fill="url(#blade)" stroke="#2A1A0C" stroke-width="3" stroke-linejoin="round"/>
+    <line x1="128" y1="40" x2="128" y2="164" stroke="#B9B1A6" stroke-width="2"/>
+    <rect x="84" y="166" width="88" height="15" rx="6" fill="url(#gold)" stroke="#2A1A0C" stroke-width="3"/>
+    <rect x="119" y="181" width="18" height="40" rx="4" fill="#5A2E1A" stroke="#2A1A0C" stroke-width="3"/>
+    <circle cx="128" cy="228" r="11" fill="url(#gold)" stroke="#2A1A0C" stroke-width="3"/>
+  </g>
+</svg>

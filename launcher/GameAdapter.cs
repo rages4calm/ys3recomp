@@ -125,6 +125,8 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
 
     internal static string DefaultCheckout()
     {
+        // Installed beside a private package (Games\Ys III Companion\<version>): play from its own folder.
+        if (IsPackage(AppContext.BaseDirectory)) return Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
         // launcher/bin/<configuration>/net8.0-windows -> repository root.
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         for (var i = 0; i < 6 && dir != null; i++, dir = dir.Parent)
