@@ -37,72 +37,36 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
         ["rightshoulder"] = "Right bumper (RB / R1)", ["dpup"] = "D-pad up", ["dpright"] = "D-pad right", ["dpdown"] = "D-pad down", ["dpleft"] = "D-pad left",
     };
 
+    // Kept short on purpose, like the other Companion launchers: the in-game options menu (Esc) holds the finer
+    // display choices (HD frame, smooth motion, dedither, refresh). Defaults are the full modern presentation.
     private static IEnumerable<OptionDefinition> Options()
     {
-        yield return new("game.checkout", "Game", "Ys III project folder", OptionKind.Text,
-            OptionValue.From(DefaultCheckout()), "The ys3recomp folder that holds the qualified native build, or a private Ys III package folder.");
-        yield return new("game.python", "Game", "Python", OptionKind.Text, OptionValue.From("python"),
-            "Python 3.11+ used to verify the build before each launch.");
-
         yield return new("game.saves", "Game", "Keep saves between sessions", OptionKind.Boolean, OptionValue.From(true),
-            "In-game saves are kept after you quit (the last 10 are backed up). A new slot starts with formatted backup memory.");
+            "Your saves are kept after you quit, and the last 10 are backed up.");
         var boosts = new[] { C("1", "Off"), C("2", "2x"), C("4", "4x"), C("8", "8x"), C("16", "16x") };
         yield return new("game.exp_boost", "Game", "EXP boost", OptionKind.Choice, OptionValue.From("1"),
-            "Multiplies EXP earned from enemies. Off plays the original game exactly.", Choices: boosts);
+            "Multiplies EXP from enemies. Off plays the original game.", Choices: boosts);
         yield return new("game.gold_boost", "Game", "Gold boost", OptionKind.Choice, OptionValue.From("1"),
-            "Multiplies gold earned from enemies and chests; shop prices are unchanged.", Choices: boosts);
+            "Multiplies gold from enemies and chests. Shop prices are unchanged.", Choices: boosts);
 
-        yield return new("display.mode", "Display", "Picture", OptionKind.Choice, OptionValue.From("integer"),
-            "Sharp keeps square pixels at a whole-number size. Fill keeps square pixels and fills the window. 4:3 and 16:9 stretch.",
-            Choices: new[] { C("integer", "Sharp (whole-number scale)"), C("square", "Fill, square pixels"), C("4:3", "Stretch 4:3"), C("16:9", "Stretch 16:9") });
         yield return new("display.view", "Display", "Widescreen", OptionKind.Choice, OptionValue.From("auto"),
-            "Shows more of each room using the game's own scenery; menus, cutscenes and one-screen rooms keep the original frame.",
-            Choices: new[] { C("auto", "Fit the window"), C("16:9", "16:9"), C("21:9", "21:9"), C("4:3", "4:3 (square pixels)"), C("guest", "Off (original picture)") });
-        yield return new("display.hd", "Display", "HD frame & HUD", OptionKind.Boolean, OptionValue.From(true),
-            "Redraws the gold frame and status bar in high resolution (with Widescreen on). Fades, menus and cutscenes keep the original pixels.");
-        yield return new("display.smooth", "Display", "Smooth scrolling", OptionKind.Boolean, OptionValue.From(true),
-            "Scrolls the world 2 pixels every frame, as the camera moves, instead of the original 8-pixel steps (with Widescreen on). Off is the original motion.");
-        yield return new("display.refresh", "Display", "Match display refresh", OptionKind.Boolean, OptionValue.From(true),
-            "Shows a frame on every refresh of your screen (75, 120, 144 Hz...) with the world drawn between game frames, so motion stays even. Needs Widescreen; the game itself still runs at its own 60 Hz.");
-        yield return new("display.vsync", "Display", "VSync", OptionKind.Boolean, OptionValue.From(true),
-            "Tear-free frames at the game's own rate when Match display refresh is off or Widescreen is off.");
-        yield return new("display.filter", "Display", "Scaling filter", OptionKind.Choice, OptionValue.From("nearest"),
-            "Nearest keeps every pixel crisp; Linear softens scaled edges.",
-            Choices: new[] { C("nearest", "Nearest (crisp)"), C("linear", "Linear (soft)") });
-        yield return new("display.fullscreen", "Display", "Fullscreen", OptionKind.Boolean, OptionValue.From(false), "F11 also toggles fullscreen in game.");
-        yield return new("display.scale", "Display", "Window size", OptionKind.Integer, OptionValue.From(4), "Window scale, 1 to 6 times the original picture.", 1, 6);
-        yield return new("display.shader", "Display", "Shader", OptionKind.Choice, OptionValue.From("off"),
-            "GPU finishing shader (needs Direct3D 12 or Vulkan).",
-            Choices: new[] { C("off", "Off"), C("sharp", "Sharp"), C("crt", "CRT"), C("crt-mask", "CRT with aperture mask"), C("smooth", "Smooth"), C("lcd", "LCD grid"), C("mono", "Monochrome") });
-        yield return new("display.scanline", "Shader", "Scanlines", OptionKind.Integer, OptionValue.From(24), "CRT scanline strength, 0 to 100.", 0, 100);
-        yield return new("display.mask", "Shader", "Aperture mask", OptionKind.Integer, OptionValue.From(22), "CRT mask strength, 0 to 100.", 0, 100);
-        yield return new("display.grid", "Shader", "LCD grid", OptionKind.Integer, OptionValue.From(26), "LCD grid strength, 0 to 100.", 0, 100);
-        yield return new("display.vignette", "Shader", "Vignette", OptionKind.Integer, OptionValue.From(8), "Darkened corners, 0 to 100.", 0, 100);
-        yield return new("display.brightness", "Shader", "Brightness", OptionKind.Integer, OptionValue.From(100), "100 is unchanged; 0 to 200.", 0, 200);
-        yield return new("display.saturation", "Shader", "Saturation", OptionKind.Integer, OptionValue.From(100), "100 is unchanged; 0 to 200.", 0, 200);
-        yield return new("display.dedither", "Shader", "Dedither", OptionKind.Integer, OptionValue.From(100),
-            "Blends the art's one-pixel dithering into the shade a CRT showed, keeping outlines sharp. 0 is off; uses the Sharp shader when Shader is Off.", 0, 100);
-        yield return new("display.softness", "Shader", "Softness", OptionKind.Integer, OptionValue.From(0), "Horizontal blend like a composite TV; 0 is off.", 0, 100);
-        yield return new("display.persistence", "Shader", "Phosphor persistence", OptionKind.Integer, OptionValue.From(0), "Bright trails between frames; 0 is off.", 0, 100);
+            "Shows more of each room. Menus and cutscenes keep the original frame.",
+            Choices: new[] { C("auto", "Fit the window"), C("16:9", "16:9"), C("21:9", "21:9"), C("4:3", "4:3"), C("guest", "Off (original picture)") });
+        yield return new("display.shader", "Display", "Shader", OptionKind.Choice, OptionValue.From("sharp"),
+            "The look of the picture. Sharp is clean and modern; CRT and LCD imitate old screens.",
+            Choices: new[] { C("sharp", "Sharp"), C("smooth", "Smooth"), C("crt", "CRT"), C("crt-mask", "CRT with aperture mask"), C("lcd", "LCD"), C("mono", "Monochrome"), C("off", "Off") });
+        yield return new("display.fullscreen", "Display", "Fullscreen", OptionKind.Boolean, OptionValue.From(true), "F11 also switches in game.");
+        yield return new("display.scale", "Display", "Window size", OptionKind.Choice, OptionValue.From("4"),
+            "Size of the window when not fullscreen.",
+            Choices: new[] { C("2", "Small"), C("3", "Medium"), C("4", "Large"), C("5", "Extra large") });
 
         foreach (var (action, label, keys, _) in Actions)
             yield return new($"key.{action}", "Keyboard", label, OptionKind.Text, OptionValue.From(keys),
-                "Up to four SDL key names separated by commas. Esc, Space and F11 stay reserved for quit, pause and fullscreen.");
+                "Key names separated by commas, such as Z or Left Shift.");
 
-        yield return new("pad.index", "Controller", "Controller number", OptionKind.Integer, OptionValue.From(0),
-            "0 is the first connected controller.", 0, 15);
-        yield return new("pad.deadzone", "Controller", "Stick deadzone", OptionKind.Integer, OptionValue.From(16000),
-            "Left stick movement needed before Adol moves (0 to 32767).", 0, 32767);
         var buttons = PadButtons.Select(b => C(b, PadLabels[b])).ToArray();
         foreach (var (action, label, _, pad) in Actions)
             yield return new($"pad.{action}", "Controller", label, OptionKind.Choice, OptionValue.From(pad), "Controller button for this action.", Choices: buttons);
-
-        foreach (var (action, label, key, _) in Hotkeys)
-            yield return new($"hotkey.{action}", "Hotkeys", label, OptionKind.Text, OptionValue.From(key),
-                "SDL key name (leave empty to disable). A hotkey key cannot also be a game key.");
-        yield return new("hotkey.speed", "Hotkeys", "Fast-forward speed", OptionKind.Integer, OptionValue.From(4), "How many times faster while fast-forward is held (2 to 16).", 2, 16);
-        yield return new("hotkey.pad", "Hotkeys", "Controller hotkeys", OptionKind.Boolean, OptionValue.From(true),
-            "Hold Back and press Start (options menu), RB (quick save), LB (quick load), RT (fast-forward) or Y (screenshot). Back alone is still Select.");
     }
 
     // Hotkey action, label, default key, controller button (held with Back).
@@ -171,12 +135,14 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
 
     public override Readiness CheckReady(ProfileDescriptor profile, IReadOnlyDictionary<string, JsonElement> values)
     {
-        var checkout = S(values, "game.checkout");
+        var checkout = DefaultCheckout();
+        if (!Path.IsPathFullyQualified(ResolvePython()))
+            return new(false, "Python 3.11 or newer is needed to check the game before it starts; install it from python.org.");
         // A private package made by scripts/make_package.py plays without the project folder.
         if (Path.IsPathFullyQualified(checkout) && IsPackage(checkout))
             return new(true, "Ready (package). Each launch checks the package's files before it starts.");
         if (!Path.IsPathFullyQualified(checkout) || !File.Exists(Path.Combine(checkout, "scripts", "play_local.py")))
-            return new(false, "Set the Ys III project folder (or a Ys III package folder) under Game, then Apply.");
+            return new(false, "The game files are missing beside the launcher; reinstall the Ys III Companion.");
         if (!File.Exists(Path.Combine(checkout, ".local", "launcher", "selection.json")))
             return new(false, "No qualified native build is selected in this project folder yet.");
         return new(true, "Ready. The first launch after an update verifies the whole build (about two minutes); later launches start in seconds.");
@@ -194,18 +160,17 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
         var slot = new Dictionary<string, object>
         {
             ["port"] = 0, ["keyboard"] = keyboard,
-            ["gamepad"] = new Dictionary<string, object> { ["index"] = I(values, "pad.index"), ["deadzone"] = I(values, "pad.deadzone"), ["buttons"] = buttons },
+            ["gamepad"] = new Dictionary<string, object> { ["index"] = 0, ["deadzone"] = 16000, ["buttons"] = buttons },
         };
         var hotKeyboard = new Dictionary<string, List<string>>();
-        var hotPad = new Dictionary<string, object> { ["index"] = I(values, "pad.index"), ["modifier"] = "back" };
-        foreach (var (action, _, _, pad) in Hotkeys)
+        var hotPad = new Dictionary<string, object> { ["index"] = 0, ["modifier"] = "back" };
+        foreach (var (action, _, key, pad) in Hotkeys)
         {
-            var keys = SplitKeys(S(values, $"hotkey.{action}"));
-            if (keys.Count > 0) hotKeyboard[action] = keys;
+            hotKeyboard[action] = new List<string> { key };
             hotPad[action] = pad;
         }
         var hotkeys = new Dictionary<string, object> { ["keyboard"] = hotKeyboard };
-        if (values["hotkey.pad"].GetBoolean()) hotkeys["gamepad"] = hotPad;
+        hotkeys["gamepad"] = hotPad;
         return new() { ["format"] = "pce-desktop-input-1", ["schema"] = 1, ["slots"] = new[] { slot }, ["hotkeys"] = hotkeys };
     }
 
@@ -213,27 +178,26 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
     {
         var p = new Dictionary<string, object>
         {
-            ["mode"] = S(values, "display.mode"), ["filter"] = S(values, "display.filter"),
-            ["fullscreen"] = values["display.fullscreen"].GetBoolean(), ["scale"] = I(values, "display.scale"),
-            ["softness"] = I(values, "display.softness"), ["persistence"] = I(values, "display.persistence"),
+            ["mode"] = "integer", ["filter"] = "nearest",
+            ["fullscreen"] = values["display.fullscreen"].GetBoolean(), ["scale"] = int.Parse(S(values, "display.scale")),
             ["input_profile"] = inputProfile,
         };
         p["exp_boost"] = int.Parse(S(values, "game.exp_boost"));
         p["gold_boost"] = int.Parse(S(values, "game.gold_boost"));
         var view = S(values, "display.view");
         if (view != "guest") p["port_view"] = view;
-        if (view != "guest" && values["display.hd"].GetBoolean()) p["hd"] = true;
-        if (view != "guest" && values["display.smooth"].GetBoolean()) p["smooth"] = true;
-        if (view != "guest" && values["display.refresh"].GetBoolean()) p["present_rate"] = "display";
-        else if (values["display.vsync"].GetBoolean()) p["vsync"] = true;
+        // HD frame, smooth motion and display-rate presents are on; the in-game menu can change them.
+        if (view != "guest") { p["hd"] = true; p["smooth"] = true; p["present_rate"] = "display"; }
+        else p["vsync"] = true;
         var shader = S(values, "display.shader");
-        var dedither = I(values, "display.dedither");
+        const int dedither = 100;   // full; the in-game menu can change it
         // Dedither runs inside the GPU shader, so with Shader off it uses Sharp (crisp scaling, the same picture otherwise).
         if (shader == "off" && dedither > 0) shader = "sharp";
         if (shader != "off")
         {
+            // Each shader uses the host's own tuned strengths; only the dedither amount is chosen here.
             p["shader"] = shader;
-            foreach (var k in new[] { "scanline", "mask", "grid", "vignette", "brightness", "saturation", "dedither" }) p[k] = I(values, $"display.{k}");
+            p["dedither"] = dedither;
         }
         return p;
     }
@@ -278,10 +242,6 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
                 if (p.Value.ValueKind != JsonValueKind.Number || !p.Value.TryGetInt32(out var n)) continue;
                 switch (p.Name)
                 {
-                    case "hd": yield return ("display.hd", n != 0); break;
-                    case "smooth": yield return ("display.smooth", n != 0); break;
-                    case "dedither": yield return ("display.dedither", Math.Clamp(n, 0, 100)); break;
-                    case "present_rate": yield return ("display.refresh", n != 0); break;
                     case "exp_boost" when n is >= 0 and < 5: yield return ("game.exp_boost", boosts[n]); break;
                     case "gold_boost" when n is >= 0 and < 5: yield return ("game.gold_boost", boosts[n]); break;
                 }
@@ -307,7 +267,7 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
 
     public override LaunchPlan BuildLaunchPlan(ProfileDescriptor profile, IReadOnlyDictionary<string, JsonElement> values, bool resume)
     {
-        var checkout = S(values, "game.checkout");
+        var checkout = DefaultCheckout();
         var directory = Path.Combine(ProfileDirectory(profile), "launch");
         Directory.CreateDirectory(directory);
         var input = Path.Combine(directory, "input-profile.json");
@@ -320,7 +280,7 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
         Directory.CreateDirectory(shots);
         presentation["quick_state_dir"] = states;
         presentation["screenshot_dir"] = shots;
-        presentation["fast_forward_speed"] = I(values, "hotkey.speed");
+        presentation["fast_forward_speed"] = 4;
         WriteAtomic(settings, new Dictionary<string, object> { ["schema"] = 1, ["presentation"] = presentation });
         var script = IsPackage(checkout) ? Path.Combine(checkout, "runner", "play.py") : Path.Combine(checkout, "scripts", "play_local.py");
         var arguments = new List<string> { script, "--settings", settings };
@@ -330,6 +290,32 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
             Directory.CreateDirectory(saves);
             arguments.AddRange(new[] { "--save-dir", saves });
         }
-        return new(S(values, "game.python"), checkout, arguments);
+        return new(ResolvePython(), checkout, arguments);
+    }
+
+    /// <summary>The launcher library starts only an existing absolute executable: resolve a bare name such as
+    /// "python" through PATH (skipping the Microsoft Store's zero-byte "python" aliases).</summary>
+    internal static string ResolvePython()
+    {
+        var python = ResolveExecutable("python");
+        return Path.IsPathFullyQualified(python) ? python : ResolveExecutable("py");
+    }
+
+    internal static string ResolveExecutable(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return name;
+        if (Path.IsPathFullyQualified(name)) return name;
+        var file = Path.HasExtension(name) ? name : name + ".exe";
+        foreach (var dir in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+        {
+            try
+            {
+                var candidate = Path.Combine(dir.Trim().Trim('"'), file);
+                var info = new FileInfo(candidate);
+                if (info.Exists && info.Length > 0) return info.FullName;
+            }
+            catch (ArgumentException) { }
+        }
+        return name;
     }
 }
