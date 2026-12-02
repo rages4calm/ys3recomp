@@ -8,8 +8,8 @@ The opening fight, fire and blue projectiles are captured; Adol is alive with
 Power Ring, Crystal, Tablet and Plate Mail remain held; Plate Mail and Power Ring
 are equipped.
 
-Play uses the qualified **139,290-identity** build (batch 120) on toolkit
-[`8581805`](https://github.com/rages4calm/pcenginerecomp/commit/85818053d8f2e2789841c0159c75366009e2eece). It adds code
+Play uses the qualified **139,387-identity** build (batch 121) on toolkit
+[`68999b1`](https://github.com/rages4calm/pcenginerecomp/commit/68999b1d18fe1ee45dd5267be48b20bce40c17b8). It adds code
 declared for the two never-run program modules (likely the ending and staff roll; see
 [STATUS](docs/STATUS.md)). The batch-78 build introduced 227 operand-live
 sites, so runtime-patched operands compile natively even in variants never recorded.
