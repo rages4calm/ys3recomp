@@ -1,4 +1,39 @@
-# Consumer status - 1 December 2026
+# Consumer status - 3 December 2026
+
+## 3 December - Ending and credits programs declared (batch 120)
+
+Play selects batch 120 on toolkit [`8581805`](https://github.com/rages4calm/pcenginerecomp/commit/85818053d8f2e2789841c0159c75366009e2eece),
+with **139,290** native identities: all 137,640 of batch 119 plus 1,650 new, zero lost.
+The fresh opening runs fully native (452,771,480 native, zero interpreted), and paced
+audio accepts 441,441 native PCM frames.
+
+**Where the remaining code lives.** Offline analysis of every CD read in the native
+code shows that all CPU code comes from the game's fixed 77-slot file table. The rest
+of the data track is streamed voice played straight into ADPCM memory. Two of the six
+program modules had never been loaded in any recorded run. They hand off to each
+other and then to the title screen, which fits the ending and the staff roll; this is
+not yet confirmed by play.
+
+**How they were declared.** The program modules start their code from a shared
+scene-script interpreter. Its command format was decoded from the disc bytes. An
+exact walk of each module's scripts gives the native routines the scripts call or
+start as tasks. The toolkit's CD-load traversal then derives code from those entries,
+with its new System Card return contract and state join
+([#185](https://github.com/rages4calm/pcenginerecomp/issues/185),
+[#186](https://github.com/rages4calm/pcenginerecomp/pull/186)). On the two modules
+that already ran, this recovers 24% and 38% of their executed code with no misaligned
+decoding. The two never-run modules gain 795 and 91 declared instructions.
+
+**Story flags.** The game's 256 story flags and their test/set/clear routines were
+found in the disc code. 292 of the 298 flag checks in room code already have native
+code on both branch sides. A muted 39-room sweep with the checked flags set, each value
+taken from the game's own test, ran 1,587,634,668 native and zero interpreted steps.
+It did not reach the six remaining event-only handlers.
+
+Not yet covered: most of the two never-run modules, the six event-only handlers, and
+whole-game play. The toolkit's opt-in VDC-store continuation
+([#187](https://github.com/rages4calm/pcenginerecomp/pull/187)) adds more of both
+modules in the next batch.
 
 ## 1 December - In-game options menu (batch 116)
 
