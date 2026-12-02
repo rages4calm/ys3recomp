@@ -230,6 +230,66 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
         return p;
     }
 
+    // In-game options menu (toolkit #172): the game saves choices made in its menu to launch/menu-settings.json.
+    // When that file is newer than the launcher's own settings, adopt it so this screen shows what the game uses;
+    // an older one (the launcher was changed since) is dropped. scripts/play_local.py applies the same file per key
+    // for launches made before the launcher reads it.
+    public override SettingsSnapshot ReadSettings(ProfileDescriptor profile)
+    {
+        var snapshot = base.ReadSettings(profile);
+        var launch = Path.Combine(ProfileDirectory(profile), "launch");
+        var menu = Path.Combine(launch, "menu-settings.json");
+        if (!File.Exists(menu)) return snapshot;
+        try
+        {
+            var settings = Path.Combine(ProfileDirectory(profile), "settings.json");
+            if (!File.Exists(settings) || File.GetLastWriteTimeUtc(menu) > File.GetLastWriteTimeUtc(settings))
+            {
+                using var document = JsonDocument.Parse(File.ReadAllText(menu));
+                var values = new Dictionary<string, JsonElement>(snapshot.Values, StringComparer.Ordinal);
+                foreach (var (id, value) in MenuValues(document.RootElement)) values[id] = JsonSerializer.SerializeToElement(value);
+                Store(profile).Write(values, snapshot.Revision);
+            }
+            File.Delete(menu);
+            File.Delete(Path.Combine(launch, "menu-base.json"));
+            return base.ReadSettings(profile);
+        }
+        catch (Exception error) when (error is IOException or JsonException or InvalidDataException or SettingsConflictException or UnauthorizedAccessException)
+        {
+            return snapshot;
+        }
+    }
+
+    // Launcher option values for a saved menu file (port settings by index, host presentation by name).
+    internal static IEnumerable<(string Id, object Value)> MenuValues(JsonElement menu)
+    {
+        string[] boosts = { "1", "2", "4", "8", "16" };
+        if (menu.TryGetProperty("port_settings", out var ports) && ports.ValueKind == JsonValueKind.Object)
+            foreach (var p in ports.EnumerateObject())
+            {
+                if (p.Value.ValueKind != JsonValueKind.Number || !p.Value.TryGetInt32(out var n)) continue;
+                switch (p.Name)
+                {
+                    case "hd": yield return ("display.hd", n != 0); break;
+                    case "smooth": yield return ("display.smooth", n != 0); break;
+                    case "dedither": yield return ("display.dedither", Math.Clamp(n, 0, 100)); break;
+                    case "present_rate": yield return ("display.refresh", n != 0); break;
+                    case "exp_boost" when n is >= 0 and < 5: yield return ("game.exp_boost", boosts[n]); break;
+                    case "gold_boost" when n is >= 0 and < 5: yield return ("game.gold_boost", boosts[n]); break;
+                }
+            }
+        if (menu.TryGetProperty("presentation", out var host) && host.ValueKind == JsonValueKind.Object)
+            foreach (var p in host.EnumerateObject())
+            {
+                if (p.Name == "fullscreen" && p.Value.ValueKind is JsonValueKind.True or JsonValueKind.False)
+                    yield return ("display.fullscreen", p.Value.GetBoolean());
+                else if (p.Name == "port_view" && p.Value.GetString() is { } view && view is "guest" or "auto" or "4:3" or "16:9" or "21:9")
+                    yield return ("display.view", view);
+                else if (p.Name == "shader" && p.Value.GetString() is { } shader && shader is "off" or "sharp" or "crt" or "crt-mask" or "smooth" or "lcd" or "mono")
+                    yield return ("display.shader", shader);
+            }
+    }
+
     private static void WriteAtomic(string path, object value)
     {
         var temporary = path + ".tmp";
