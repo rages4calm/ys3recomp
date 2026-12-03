@@ -56,7 +56,8 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
             "The look of the picture. Sharp is clean and modern; CRT and LCD imitate old screens.",
             Choices: new[] { C("sharp", "Sharp"), C("smooth", "Smooth"), C("crt", "CRT"), C("crt-mask", "CRT with aperture mask"), C("lcd", "LCD"), C("mono", "Monochrome"), C("off", "Off") });
         yield return new("display.fullscreen", "Display", "Fullscreen", OptionKind.Boolean, OptionValue.From(true), "F11 also switches in game.");
-        yield return new("display.scale", "Display", "Window size", OptionKind.Choice, OptionValue.From("4"),
+        // "display.window", not the old numeric "display.scale": settings saved by earlier launchers keep that number.
+        yield return new("display.window", "Display", "Window size", OptionKind.Choice, OptionValue.From("4"),
             "Size of the window when not fullscreen.",
             Choices: new[] { C("2", "Small"), C("3", "Medium"), C("4", "Large"), C("5", "Extra large") });
 
@@ -179,7 +180,7 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
         var p = new Dictionary<string, object>
         {
             ["mode"] = "integer", ["filter"] = "nearest",
-            ["fullscreen"] = values["display.fullscreen"].GetBoolean(), ["scale"] = int.Parse(S(values, "display.scale")),
+            ["fullscreen"] = values["display.fullscreen"].GetBoolean(), ["scale"] = int.Parse(S(values, "display.window")),
             ["input_profile"] = inputProfile,
         };
         p["exp_boost"] = int.Parse(S(values, "game.exp_boost"));
