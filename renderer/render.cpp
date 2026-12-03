@@ -108,9 +108,11 @@ bool render_wide(const pce::DesktopFrameInput& input, pce::VideoFrame& output, c
         return true;
     }
 
-    // Check at original geometry. Exact frames are published as drawn; a frame that differs only locally
-    // (a glyph typed or a tile changed during display: at most 2% of the playfield) is published with the
-    // guest's own middle, so only the side extension comes from the model for that frame.
+    // Check at original geometry. Exact frames are published as drawn; a frame that differs only partly
+    // (text boxes, a tile changed during display, or columns the game left from an earlier scroll in a
+    // half-speed parallax layer: up to 15% of the playfield) is published with the guest's own middle, so
+    // only the side extension comes from the model for that frame. Falling back to the original picture on
+    // such frames made the view flash between widescreen and 4:3 (owner playtest, Redmont town, B124).
     // The check depends only on the frame, so the in-between renderer reuses the result its publication stored.
     struct Checked { std::uint64_t sequence = ~0ull; bool ok = false; unsigned differ = 0; };
     static std::array<Checked, 4> checked;
@@ -131,7 +133,7 @@ bool render_wide(const pce::DesktopFrameInput& input, pce::VideoFrame& output, c
                     const auto* g = &guest.rgb[(line * guest.width + x) * 3];
                     differ += c[0] != g[0] || c[1] != g[1] || c[2] != g[2];
                 }
-        ok = ok && differ * 50 <= playfield;
+        ok = ok && differ * 100 <= playfield * 15;
         checked[input.sequence % checked.size()] = {input.sequence, ok, differ};
         if (!ok) return !between && hold_box(guest, width, output);
     }
