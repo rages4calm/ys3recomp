@@ -134,9 +134,7 @@ bool render_wide(const pce::DesktopFrameInput& input, pce::VideoFrame& output, c
                     differ += c[0] != g[0] || c[1] != g[1] || c[2] != g[2];
                 }
         ok = ok && differ * 100 <= playfield * 15;
-        // A few dozen pixels (a letter typed into a text box mid-frame, a sprite-priority detail on the bridge) do not
-        // make a near-miss: treating them as one switched smooth scrolling and in-between frames off for that frame
-        // only, a visible hitch every time (owner playtest B128). Up to 64 px the model's picture is published as is.
+        // Up to 64 px (a letter typed mid-frame) is not a near-miss: it turned smooth off for a frame, a hitch (B128).
         if (differ <= 64) differ = 0;
         checked[input.sequence % checked.size()] = {input.sequence, ok, differ};
         if (!ok) return !between && hold_box(guest, width, output);

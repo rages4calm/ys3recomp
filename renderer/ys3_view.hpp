@@ -77,18 +77,14 @@ struct Room {
         else if (f24 & 0x02) { add = c >> 1; wrap = 0x7F; }
         else if (f24 & 0x40) { base = (tl & 1) ? 0 : 0x20; add = tl >> 1; }
         else if (f54 & 0x10) {   // half-speed parallax over a 128-column layer
-            // The tile as a signed number: at a room's west end the window starts at tile -2 (byte 254), where the
-            // game's (254 >> 1) + 1 wraps to column 0. Read as 254, the window's own column 31 looked like a column
-            // past the layer's end and took the tail rule below: 851 playfield pixels unlike the original on every
-            // west-end frame, which then showed the original's middle against the model's sides (owner playtest B128:
-            // the left side fading in and out on the plain and in Redmont).
+            // Signed tile: at a west end the window is at tile -2, and read as 254 its own column 31 took the tail rule
+            // (851 px unlike the original, B128 fading left side).
             int k = (tx_ref >> 1) + 1 + screen_col;
             // Short of a room's east end the wide view shows the last room columns, which at half speed need layer
             // columns past 127 that the game never draws (its own window, columns 0..30, stops at 126 or 127).
             // Wrapping showed the layer's start there (the slanted west wall in Redmont); repeat its last stretch.
             if (screen_col > 30 && k >= 128) k = 128 - b_tail + (k - 128) % b_tail;
-            // Near the west end the view needs columns before the layer's first one; wrapping showed its last columns
-            // (the plain's brown wall art beside the sky). Repeat its first stretch instead.
+            // Before column 0 repeat the first stretch (wrapping showed the plain's brown wall).
             else if (screen_col < 0 && k < 0) k = (k % b_head + b_head) % b_head;
             return unsigned(brow * 0x100 + (k % 128 + 128) % 128) & 0xFFF;
         }
@@ -108,9 +104,8 @@ struct Room {
         return unsigned(page * 0x100 + 32 * brow + ((screen_col + add) & 0x1F)) & 0x7FF;
     }
 
-    // Screen-locked planes (no camera or counter term in b_offset / strip_offset): a 32-column picture fixed to the
-    // game's window. The wider view needs more of it than the 32 columns exist; repeating it showed a hard seam at both
-    // edges of the original picture (the plain's clouds), so columns outside 0..31 mirror it instead.
+    // Screen-locked planes (no camera or counter term): outside their 32 columns they mirror, since repeating showed
+    // seams at the original picture's edges (the plain's clouds).
     bool b_locked() const {
         if (f24 & (0x20 | 0x02 | 0x40 | 0x04)) return false;
         return !(f54 & (0x10 | 0x08));
@@ -270,13 +265,10 @@ inline void draw_sprite(SpriteLayer& layer, const Video& v, int x, int y, std::u
     }
 }
 
-// Scenery built from sprites (the bridge gate's pillars and railing). The game keeps sprites in the SAT only while
-// they are inside its own window, so the wider view lost them the moment they scrolled past the original picture's
-// edge (owner playtests B127/B128: "the bridge disappears when walking left and right"). A sprite seen at one world
-// place for 3 game frames running counts as scenery; when it leaves the SAT within 24 px of the window's edge (it
-// scrolled out, it was not destroyed) it is kept at that world place and drawn outside the original picture only,
-// until the room changes or the game draws it again. Moving sprites (enemies) never qualify: the game does not say
-// where they are once off its screen.
+// Sprite-built scenery (bridge railing, gate): the game lists sprites only inside its window, so the wide view lost
+// them past the original picture's edge (B127/B128 "the bridge disappears"). A sprite at one world place for 3 frames
+// that leaves the SAT within 24 px of the window edge is kept there and drawn outside the original picture until the
+// room changes or the game draws it again. Moving sprites (enemies) never qualify.
 struct WorldSprite { int wx = 0, wy = 0; std::uint16_t pattern = 0, attr = 0; int seen = 0, last_sx = 0; std::uint64_t last = 0; bool kept = false; };
 struct Scenery {
     std::vector<WorldSprite> items;
@@ -508,8 +500,7 @@ inline std::optional<Output> compose(Room& room, const Video& v, unsigned width,
                std::vector<std::uint8_t>(exact_only ? 0 : width * guest_height)};
     const auto spr = sprites(v, width, shift, !exact_only, frame_left, frame_right, fine, adol, exact_only ? nullptr : scenery,
                              win->world_x0, win->world_y0);
-    // Wide pictures always take the layered path (cells in front, planes behind sampled on their own), so screen-locked
-    // planes mirror past their 32 columns with smooth off too; the reference check keeps the game's own cell rule.
+    // Wide pictures always take the layered path (so planes mirror with smooth off too); the reference keeps the cell rule.
     const bool layered = !exact_only || fine || plane_b || plane_s || stop;
     auto shown = [&](int wxx, int row, std::uint16_t& word) {   // the game's own cell, inside the displayed window
         const int j = (wxx >> 3) - win->tx, r = row - win->ty;
@@ -550,9 +541,8 @@ inline std::optional<Output> compose(Room& room, const Video& v, unsigned width,
                 }
                 if (behind) {
                     const int coarse = wx - pfine, wb = coarse + plane_b, ws = coarse + plane_s;
-                    // The game's own cell is the plane only while the view's tile is the window's tile. Past a tile
-                    // (fine 8 or below 0) the window cell is one tile off, and a screen-locked sky took it for one
-                    // frame in eight: an 8 px jump and back while walking (owner playtest B128, mountain plain).
+                    // Only while the view's tile is the window's: one tile off, a screen-locked sky jumped 8 px and
+                    // back every 8 frames (B128 plain).
                     if (!stop && ptx == win->tx && !plane_b && !plane_s && shown(coarse, row, word) && !foreground(word)) {
                         bg = bg_index(v.vram, word, unsigned(coarse & 7), unsigned(wy & 7)); cls = plane(word);
                     } else {
