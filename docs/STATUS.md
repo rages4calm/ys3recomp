@@ -1,5 +1,36 @@
 # Consumer status - 5 December 2026
 
+## 5 December - Steady widescreen motion and the HD frame in play (batch 128)
+
+After batch 127 the owner reported the Redmont background and the opening walk with
+Dogi bouncing, the bridge flickering while walking, and the mountain plain looking wrong
+even when standing still, with every display setting off. Compared frame by frame
+against the toolkit's original 288x240 picture, three causes were found, all in the
+widescreen composer:
+
+- **Back layers keyed to the wrong camera.** Near the end of a room the wide view stops
+  but the game camera keeps going. The half-speed layers followed the game camera, so the
+  sky and mountains jumped back 8 px every 4 frames while the view stood still. They now
+  follow the camera the wide view actually shows.
+- **A 4 px half-step in plain mode.** A layer offset meant for smooth motion was also
+  used on odd tiles with smooth off. Every other frame then differed from the original,
+  was replaced by the 4:3 middle, and alternated with the wide picture. On the opening
+  Redmont walk, mismatched frames fell from 72 of 150 to 0.
+- **Bridge railing pinned to the frame.** Sprites in the border columns were all treated
+  as the gold frame posts. Only the 16 px palette-15 posts are pinned now; the bridge
+  railing stays in the world.
+
+The HD frame also never drew during play, only in the Esc menu: its check ran on the
+picture after the 4x upscale, which never matches. The check now runs on the game's own
+picture first.
+
+Batch 128 (toolkit `7e59e51`, renderer only) keeps all 141,907 identities with zero added
+and zero lost, runs the fresh opening with zero interpreted steps and accepts 441,441
+native PCM frames. On its binary, frame-stepped against the original picture with smooth
+off: the mountain plain matches on all 71 frames; walking through Redmont, every layer
+moves 2 px per frame with the original once the view leaves the west-end stop; the HD
+frame draws in play. Smooth motion at display rate is not covered by this check.
+
 ## 5 December - In-between frame fixes and full-screen picture (batch 126)
 
 The owner's first play on a 75 Hz screen found two widescreen glitches that frame
