@@ -28,13 +28,18 @@ audio accepts 441,441 native PCM frames. On the batch-126 binary the opening tow
 the five rooms worst affected in batch 125 (40, 66, 22, 18 and 14 bad images) show no
 misplaced frame posts.
 
-Fixed after batch 126 (not yet in a build): short of the east end of a room with a
+Fixed in batch 127: short of the east end of a room with a
 half-speed back layer, the wider view needs back-layer columns the game never draws, and the
 128-column layer wrapped to its start (Redmont's slanted west wall at the east end). Those
 columns now repeat the layer's last stretch (the period that best matches its last 16
 columns: 7 in Redmont, the wall posts), only outside the game's own 31 window columns. On
 the saved Redmont east-end states the original-picture check is unchanged and only the
 east-end extension pixels differ.
+Batch 127 (toolkit `7e59e51`, renderer only) keeps all 141,907 identities with zero added
+and zero lost, runs the fresh opening with zero interpreted steps and accepts 441,882 native
+PCM frames. On its binary, warping to Redmont's east entrance and walking west shows the
+wall and posts to the east end in the auto and 21:9 views, where batch 125 showed the
+slanted west wall.
 
 ## 3 December - Owner playtest mode (batch 124)
 
