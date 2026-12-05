@@ -152,6 +152,17 @@ inline bool frame_exact(const pce::VideoFrame& low, int left, int right) {
     return true;
 }
 
+// A frame box shown before: its rows still lit (at least 80%, whatever their colours this frame) and the black rows
+// the HD frame grows into still black (at least 90%).
+inline bool frame_still_there(const pce::VideoFrame& low, int left, int right) {
+    unsigned lit = 0, dark = 0, n = 0, m = 0;
+    for (unsigned line : {16u, 17u, 18u, 19u, 20u, 21u, 22u, 23u, 152u, 153u, 154u, 155u, 156u, 157u, 158u, 159u})
+        for (int x = left; x < right; ++x, ++n) lit += pixel(low, unsigned(x), line) != Rgb{0, 0, 0};
+    for (unsigned line : {8u, 9u, 10u, 11u, 12u, 13u, 14u, 15u, 160u, 161u, 162u, 163u, 164u, 165u, 166u})
+        for (int x = left; x < right; ++x, ++m) dark += pixel(low, unsigned(x), line) == Rgb{0, 0, 0};
+    return lit * 10 >= n * 8 && dark * 10 >= m * 9;
+}
+
 // Status-area geometry in guest coordinates (the HUD row is the guest row centred in the output).
 struct Cell { unsigned col; unsigned tile; };
 struct Hud {
@@ -303,7 +314,18 @@ inline void enhance(const Art& art, unsigned dedither, const pce::FrameVideoStat
     // upscale (and `low` may be dedithered, which blends the frame's colours), so testing either afterwards failed on
     // every game frame and the HD frame never replaced the original one (owner playtest B127; the menu, which draws
     // its frame without this test, showed the HD frame).
-    const bool frame_ok = !playfield_only && box_right - box_left >= 64 && frame_exact(output, box_left, box_right);
+    // Held while the frame stays: one inexact frame (a hit flash, a sprite over the frame rows) used to drop the HD
+    // frame for that frame only, and the thinner original frame showing for a frame shook the whole picture (owner
+    // playtest B128: "every time I hit an enemy the entire UI bounces"). Once the exact test passed for this box, the
+    // HD frame stays while the frame rows are still lit and the rows outside them still black.
+    static struct { bool on = false; int left = 0, right = 0; } held_frame;
+    bool frame_ok = false;
+    if (!playfield_only && box_right - box_left >= 64) {
+        if (frame_exact(output, box_left, box_right)) { held_frame = {true, box_left, box_right}; frame_ok = true; }
+        else if (held_frame.on && held_frame.left == box_left && held_frame.right == box_right && frame_still_there(output, box_left, box_right))
+            frame_ok = true;
+        else held_frame.on = false;
+    }
     const pce::VideoFrame low = dedither ? pce::dedither(output, dedither) : output;
     const unsigned W = low.width * scale, H = low.height * scale;
     // Drawn straight into the output (the host keeps its buffers between frames, so this does not reallocate).
@@ -350,8 +372,16 @@ inline void enhance(const Art& art, unsigned dedither, const pce::FrameVideoStat
         }
     }
 
-    // Status area.
-    if (const auto hud = read_hud(s, guest)) {
+    // Status area. A reading that fails for a moment (a flash while hitting an enemy) keeps the last one for up to 30
+    // images (about a quarter second at 75 Hz with in-between images): dropping to the original status rows, which sit
+    // 12 px higher in another font, for a frame made the bottom UI jump (owner playtest B128). Bars are read live.
+    static std::optional<Hud> held_hud;
+    static unsigned hud_misses = 0;
+    auto hud = read_hud(s, guest);
+    if (hud) { held_hud = hud; hud_misses = 0; }
+    else if (held_hud && ++hud_misses <= 30) hud = held_hud;
+    else held_hud.reset();
+    if (hud) {
         const int ox = int(low.width - guest_width) / 2 * S;
         // The HD frame's bottom band reaches line 166, so the status area starts at line 167 and its rows move
         // down by dy (the redrawn status area is free to; only its contents must match the game).
