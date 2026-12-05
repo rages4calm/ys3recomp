@@ -1,4 +1,29 @@
-# Consumer status - 3 December 2026
+# Consumer status - 5 December 2026
+
+## 5 December - In-between frame fixes and full-screen picture (not yet in a build)
+
+The owner's first play on a 75 Hz screen found two widescreen glitches that frame
+stepping never shows, because both come from the in-between images drawn between game
+frames:
+
+- **Widescreen/4:3 flicker while scrolling.** The in-between renderer moved every
+  non-Adol sprite with the world, including the two gold frame posts, which are fixed to
+  the screen. Moved out of the border columns, they were drawn where the 4:3 frame has
+  its posts. Posts now stay put. On the opening town walk, images with misplaced posts
+  dropped from 210 to 0 (the remaining detector hits are the gold title logo).
+- **One-frame jumps of sprite-built scenery.** The game reshuffles which sprite slot
+  holds which piece of a stack (the bridge gate's pillars and railing), and slots were
+  paired, not pieces. A piece that the next frame still has, unchanged and in the same
+  place, now does not move. Offline, over all 169 bridge frame pairs at three phases, the
+  old rules jump at exactly the three frames a reviewer found; the new rules jump at none.
+
+The launcher now scales the picture to fill the screen at its own shape (`square`)
+instead of whole multiples, which on a 1080p screen stopped at 1704x960 with borders on
+every side.
+
+Known, not fixed: at the east end of a room with a half-speed back layer, the wider view
+needs back-layer columns the game never draws, so the 128-column layer wraps and shows
+its start (a slanted wall where the town gate was).
 
 ## 3 December - Owner playtest mode (batch 124)
 

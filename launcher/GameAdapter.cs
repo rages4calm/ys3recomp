@@ -179,7 +179,9 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
     {
         var p = new Dictionary<string, object>
         {
-            ["mode"] = "integer", ["filter"] = "nearest",
+            // "square" fills the screen at the picture's own shape. "integer" stopped at a whole multiple (4x =
+            // 1704x960 on a 1080p screen) and left black borders on every side (owner playtest, B125).
+            ["mode"] = "square", ["filter"] = "nearest",
             ["fullscreen"] = values["display.fullscreen"].GetBoolean(), ["scale"] = int.Parse(S(values, "display.window")),
             ["input_profile"] = inputProfile,
         };
