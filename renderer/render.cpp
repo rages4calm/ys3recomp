@@ -211,9 +211,32 @@ bool between(const pce::DesktopFrameInput& previous, const pce::DesktopFrameInpu
         const auto* a = &sp->satb[4 * i];
         const auto* b = &sc->satb[4 * i];
         if ((a[3] & 0x310F) != (b[3] & 0x310F)) continue;   // palette and size must agree
+        // Frame posts (sprites wholly inside the guest's 16-px border columns in both frames) are fixed to the screen,
+        // not the world: moving them by the window step took them out of the border columns, so compose drew them
+        // where the original 4:3 frame has its posts, on every in-between image of a scroll (owner playtest, B125:
+        // the picture flickered between widescreen and 4:3 while Adol followed Dogi into Redmont at 75 Hz).
+        const int w = 16 * int((a[3] >> 8 & 1) + 1);
+        auto in_border = [&](const std::uint16_t* e) {
+            const int sx = int(e[1] & 0x3FF) - 32;
+            return (sx >= 0 && sx + w <= int(ys3::edge)) || (sx >= int(ys3::guest_width - ys3::edge) && sx + w <= int(ys3::guest_width));
+        };
+        if (in_border(a) && in_border(b)) continue;   // kept where the previous frame has it
         const bool adol = (a[3] & 15) == 13;
         const int ax = int(a[1] & 0x3FF), ay = int(a[0] & 0x3FF);
         const int bx = int(b[1] & 0x3FF) + (adol ? 0 : window_move), by = int(b[0] & 0x3FF);
+        // Slots are not objects: the game reshuffles which slot holds which piece of a sprite stack (the bridge gate's
+        // pillars and railing are 16x16 pieces drawn over the characters). A piece that the next frame still has, with
+        // the same pattern and attributes at the same place in the world, has not moved; pairing it with whatever the
+        // slot holds next drew it half a piece away for one image (owner playtest, B125, bridge before Redmont).
+        if (a[0] != b[0] || a[1] != b[1] || a[2] != b[2]) {
+            bool still = false;
+            for (unsigned j = 0; j < 64 && !still; ++j) {
+                const auto* n = &sc->satb[4 * j];
+                const int nx = int(n[1] & 0x3FF) + ((n[3] & 15) == 13 ? 0 : window_move);
+                still = n[2] == a[2] && n[3] == a[3] && int(n[0] & 0x3FF) == ay && nx == ax;
+            }
+            if (still) continue;
+        }
         if (std::abs(bx - ax) > 16 || std::abs(by - ay) > 16) continue;
         int x = whole(quarters(ax, bx) + 2), y = whole(quarters(ay, by) + 2);   // nearest whole pixel
         if (adol) {   // whole pixel here, the rest moves his HD pixels; all his pieces move together
