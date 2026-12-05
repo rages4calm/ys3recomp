@@ -134,6 +134,10 @@ bool render_wide(const pce::DesktopFrameInput& input, pce::VideoFrame& output, c
                     differ += c[0] != g[0] || c[1] != g[1] || c[2] != g[2];
                 }
         ok = ok && differ * 100 <= playfield * 15;
+        // A few dozen pixels (a letter typed into a text box mid-frame, a sprite-priority detail on the bridge) do not
+        // make a near-miss: treating them as one switched smooth scrolling and in-between frames off for that frame
+        // only, a visible hitch every time (owner playtest B128). Up to 64 px the model's picture is published as is.
+        if (differ <= 64) differ = 0;
         checked[input.sequence % checked.size()] = {input.sequence, ok, differ};
         if (!ok) return !between && hold_box(guest, width, output);
     }
@@ -142,9 +146,19 @@ bool render_wide(const pce::DesktopFrameInput& input, pce::VideoFrame& output, c
     // Smooth scrolling (setting smooth, ys3_view.hpp compose): not on a near-miss frame, whose middle is the guest's
     // own (coarse) pixels.
     const bool smooth = input.setting("smooth").value_or(1) != 0;
+    // Sprite-built scenery kept past the window's edge (ys3::Scenery): learned once per game frame.
+    static ys3::Scenery scenery;
+    static std::uint64_t scenery_sequence = ~0ull;
+    if (!between && input.sequence != scenery_sequence) {
+        auto probe = *room;
+        if (const auto w = ys3::displayed_window(probe, video))
+            scenery.update(video, w->world_x0, w->world_y0,
+                           std::uint32_t(room->tiles[0]) ^ std::uint32_t(room->tiles[1]) << 12 ^ std::uint32_t(room->right) << 20 ^ room->f54);
+        scenery_sequence = input.sequence;
+    }
     const ys3::Video wide_video{video.vram, video.palette, between ? between->satb : video.satb, video.scroll_x, video.scroll_y};
     const auto wide = ys3::compose(*room, wide_video, width, shift, false, smooth && !differ,
-                                   between ? std::optional<int>(between->camera) : std::nullopt, !between || between->adol);
+                                   between ? std::optional<int>(between->camera) : std::nullopt, !between || between->adol, &scenery);
     if (!wide) return false;
     if (between && between->layer) *between->layer = wide->layer;
     output.width = width;
