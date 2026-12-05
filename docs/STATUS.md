@@ -1,6 +1,6 @@
 # Consumer status - 5 December 2026
 
-## 5 December - In-between frame fixes and full-screen picture (not yet in a build)
+## 5 December - In-between frame fixes and full-screen picture (batch 126)
 
 The owner's first play on a 75 Hz screen found two widescreen glitches that frame
 stepping never shows, because both come from the in-between images drawn between game
@@ -20,6 +20,13 @@ frames:
 The launcher now scales the picture to fill the screen at its own shape (`square`)
 instead of whole multiples, which on a 1080p screen stopped at 1704x960 with borders on
 every side.
+
+Play selects batch 126 on toolkit [`7e59e51`](https://github.com/rages4calm/pcenginerecomp/commit/7e59e51)
+with the same 141,907 identities as batch 125, zero added and zero lost; only the port
+renderer changed. The fresh opening runs native with zero interpreted steps and paced
+audio accepts 441,441 native PCM frames. On the batch-126 binary the opening town walk and
+the five rooms worst affected in batch 125 (40, 66, 22, 18 and 14 bad images) show no
+misplaced frame posts.
 
 Known, not fixed: at the east end of a room with a half-speed back layer, the wider view
 needs back-layer columns the game never draws, so the 128-column layer wraps and shows
