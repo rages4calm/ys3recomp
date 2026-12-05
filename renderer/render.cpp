@@ -220,7 +220,8 @@ bool between(const pce::DesktopFrameInput& previous, const pce::DesktopFrameInpu
             const int sx = int(e[1] & 0x3FF) - 32;
             return (sx >= 0 && sx + w <= int(ys3::edge)) || (sx >= int(ys3::guest_width - ys3::edge) && sx + w <= int(ys3::guest_width));
         };
-        if (in_border(a) && in_border(b)) continue;   // kept where the previous frame has it
+        // Only the posts themselves (ys3::is_post): scenery pieces passing the border columns move with the world.
+        if (ys3::is_post(a[3], w) && in_border(a) && in_border(b)) continue;   // kept where the previous frame has it
         const bool adol = (a[3] & 15) == 13;
         const int ax = int(a[1] & 0x3FF), ay = int(a[0] & 0x3FF);
         const int bx = int(b[1] & 0x3FF) + (adol ? 0 : window_move), by = int(b[0] & 0x3FF);

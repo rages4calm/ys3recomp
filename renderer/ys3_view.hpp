@@ -208,6 +208,9 @@ inline unsigned bg_index(const std::uint16_t* vram, std::uint16_t word, unsigned
     return ci ? ((word >> 12) * 16 + ci) : 0;
 }
 
+// The gold frame's post sprites: palette 15, one 16-px cell wide (measured: x 0 and 272, 64 px tall, every room).
+constexpr bool is_post(unsigned attr, int w) { return (attr & 15) == 15 && w == 16; }
+
 struct SpriteLayer {   // one candidate per pixel, SAT index 0 on top
     unsigned width = 0;
     std::vector<std::uint16_t> index;  // 0 or 256+pal*16+ci
@@ -229,10 +232,13 @@ inline SpriteLayer sprites(const Video& v, unsigned width, int shift, bool hide_
         const unsigned attr = e[3], cgx = attr >> 8 & 1, cgy = attr >> 12 & 3;
         const int w = 16 * int(cgx + 1), h = 16 * (cgy == 0 ? 1 : cgy == 1 ? 2 : 4);
         if (!adol && (attr & 15) == 13) continue;
-        // Frame posts: sprites entirely inside the guest's 16-px border columns move to the frame box edges.
+        // Frame posts (palette 15, 16 px wide, entirely inside the guest's 16-px border columns) move to the frame box
+        // edges. Scenery passing through those columns stays in the world: matching by place alone pulled the bridge
+        // railing's 16-px pieces to the frame edges as Adol walked (owner playtest B127, bridge before Redmont).
         int place = (attr & 15) == 13 ? shift + fine : shift;
-        if (hide_edges && x >= 0 && x + w <= int(edge)) place = frame_left;
-        else if (hide_edges && x >= int(guest_width - edge) && x + w <= int(guest_width)) place = frame_right - int(guest_width);
+        const bool post = hide_edges && is_post(attr, w);
+        if (post && x >= 0 && x + w <= int(edge)) place = frame_left;
+        else if (post && x >= int(guest_width - edge) && x + w <= int(guest_width)) place = frame_right - int(guest_width);
         unsigned p = e[2] >> 1 & 0x3FF;
         if (cgx) p &= ~1u;
         if (cgy == 1) p &= ~2u;
@@ -314,9 +320,12 @@ inline QuarterShift quarter_shifts(const Room& room, int world_x0, unsigned widt
     };
     const auto [rate_b, rate_s] = room.plane_rates();
     const double real = d + rest / 4.0;
-    auto offset = [&](double f, int rate, bool whole) {   // fine - plane(fine) - view_left: the layer's screen offset
-        const double plane = rate == 8 ? f : rate == 0 ? 0.0 : whole ? double(int(f) / 2) : f / 2.0;
-        return f - plane - view(f);
+    auto offset = [&](double f, int rate, bool whole) {   // fv - plane(fv) - view_left: the layer's screen offset
+        // fv: the camera the view stands for (the game's own fine offset, except at a room end, where the view stops
+        // and the planes stop with it; compose draws them from the same camera)
+        const double fv = view(f) - world_x0 + side;
+        const double plane = rate == 8 ? fv : rate == 0 ? 0.0 : whole ? double(int(std::floor(fv)) / 2) : fv / 2.0;
+        return fv - plane - view(f);
     };
     QuarterShift q;
     const int rates[3] = {8, rate_b, rate_s};
@@ -344,7 +353,6 @@ inline std::optional<Output> compose(Room& room, const Video& v, unsigned width,
     // Measured: -2..8 at a frame, up to 2 more between frames. Anything else is not the scroll relation we measured:
     // draw the window as the game did.
     if (fine < -16 || fine > 16) fine = 0;
-    const auto [plane_b, plane_s] = room.plane_shift(fine);
     // Runtime substitutions (animated cells): rule word -> shown word, learned from the window.
     std::unordered_map<std::uint16_t, std::uint16_t> subst;
     for (int r = 0; r < 16; ++r)
@@ -354,11 +362,26 @@ inline std::optional<Output> compose(Room& room, const Video& v, unsigned width,
             if (rule != shown) subst.emplace(rule, shown);
         }
     const int side = (int(width) - int(guest_width)) / 2;
-    int view_left = win->world_x0 + fine - side;
+    const int free_left = win->world_x0 + fine - side;
+    int view_left = free_left;
     // At a room end the view stops one post-width past the scenery, as the original frame does: the post covers
     // the empty margin, never a column the original shows.
     if (!exact_only && room.right + 2 * int(edge) >= int(width))
         view_left = std::clamp(view_left, -int(edge), room.right + int(edge) - int(width));
+    // The planes behind the foreground (layer B, the strip) are drawn for the camera the view stands for. Away from
+    // room ends that is the game's own (tile tx, fine offset). At a room end the view stops while the game's camera
+    // goes on; planes keyed to the game's camera then slid 8 px with every tile step while the scenery stood still
+    // (owner playtest B127: town, bridge and plain backgrounds bouncing even with every setting off).
+    const int stop = view_left - free_left;
+    const int camera_px = 8 * win->tx + fine + stop;
+    const int ptx = (camera_px >= 0 ? camera_px : camera_px - 7) / 8, pfine = camera_px - 8 * ptx;
+    // Half-step plane offsets (plane_shift) belong to smooth scrolling only. A coarse picture shows the planes where
+    // the game drew them: the half-speed layer adds 4 px on odd tiles only for the smooth camera, so adding it to a
+    // coarse frame shook that layer 4 px back and forth every tile and failed the exactness check on every other step.
+    const int base_tx = room.tx_ref;
+    room.tx_ref = ptx;
+    const auto [plane_b, plane_s] = smooth && !exact_only ? room.plane_shift(pfine) : std::pair<int, int>{0, 0};
+    room.tx_ref = base_tx;
     // shift: output column of guest x = 0 in the game's (coarse) window, where every sprite but Adol is placed.
     const int shift = win->world_x0 - view_left;
     shift_out = shift;
@@ -370,7 +393,7 @@ inline std::optional<Output> compose(Room& room, const Video& v, unsigned width,
     Output out{width, std::vector<std::uint16_t>(width * guest_height), frame_left, frame_right,
                std::vector<std::uint8_t>(exact_only ? 0 : width * guest_height)};
     const auto spr = sprites(v, width, shift, !exact_only, frame_left, frame_right, fine, adol);
-    const bool layered = fine || plane_b || plane_s;
+    const bool layered = fine || plane_b || plane_s || stop;
     auto shown = [&](int wxx, int row, std::uint16_t& word) {   // the game's own cell, inside the displayed window
         const int j = (wxx >> 3) - win->tx, r = row - win->ty;
         if (j < 2 || j >= 33 || r < 0 || r >= 16) return false;
@@ -409,12 +432,14 @@ inline std::optional<Output> compose(Room& room, const Video& v, unsigned width,
                     else behind = true;
                 }
                 if (behind) {
-                    const int coarse = wx - fine, wb = coarse + plane_b, ws = coarse + plane_s;
-                    if (!plane_b && !plane_s && shown(coarse, row, word) && !foreground(word)) {
+                    const int coarse = wx - pfine, wb = coarse + plane_b, ws = coarse + plane_s;
+                    if (!stop && !plane_b && !plane_s && shown(coarse, row, word) && !foreground(word)) {
                         bg = bg_index(v.vram, word, unsigned(coarse & 7), unsigned(wy & 7)); cls = plane(word);
                     } else {
                         bool strip = false;
-                        word = substituted(room.under(row, win->ty, (wb >> 3) - win->tx - 2, (ws >> 3) - win->tx - 2, strip));
+                        room.tx_ref = ptx;
+                        word = substituted(room.under(row, win->ty, (wb >> 3) - ptx - 2, (ws >> 3) - ptx - 2, strip));
+                        room.tx_ref = base_tx;
                         bg = bg_index(v.vram, word, unsigned((strip ? ws : wb) & 7), unsigned(wy & 7)); cls = strip ? 2 : 1;
                     }
                 }

@@ -299,6 +299,11 @@ inline void enhance(const Art& art, unsigned dedither, const pce::FrameVideoStat
     // Display-paced presents call this for every new and every in-between image (about 135 a second at 75 Hz),
     // so everything that does not change between frames is drawn once and copied: the frame art per box, the
     // status panel per width. Rows of the 4x upscale are built once and copied down.
+    // The frame test reads the published frame as it arrived: below, `output` is overwritten in place by the 4x
+    // upscale (and `low` may be dedithered, which blends the frame's colours), so testing either afterwards failed on
+    // every game frame and the HD frame never replaced the original one (owner playtest B127; the menu, which draws
+    // its frame without this test, showed the HD frame).
+    const bool frame_ok = !playfield_only && box_right - box_left >= 64 && frame_exact(output, box_left, box_right);
     const pce::VideoFrame low = dedither ? pce::dedither(output, dedither) : output;
     const unsigned W = low.width * scale, H = low.height * scale;
     // Drawn straight into the output (the host keeps its buffers between frames, so this does not reallocate).
@@ -324,7 +329,7 @@ inline void enhance(const Art& art, unsigned dedither, const pce::FrameVideoStat
     // strips use one art scale: the top band grows up into lines 8..15, the bottom band down into 160..166 (15
     // lines, the band squeezed 64 -> 60), the sides keep their place. The playfield is never covered.
     const auto* band = find("band"); const auto* side = find("side");
-    if (band && side && band->h == 64 && side->w == 64 && box_right - box_left >= 64 && frame_exact(output, box_left, box_right)) {
+    if (band && side && band->h == 64 && side->w == 64 && frame_ok) {
         const int L = box_left * S, R = box_right * S, top = 8 * S, bottom = 167 * S, T = 16 * S;
         static struct { const Art* art = nullptr; unsigned W = 0; int L = 0, R = 0; std::vector<std::uint8_t> rgb; } cache;
         if (cache.art != &art || cache.W != W || cache.L != L || cache.R != R) {   // draw the art once per box
