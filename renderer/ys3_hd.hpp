@@ -314,10 +314,7 @@ inline void enhance(const Art& art, unsigned dedither, const pce::FrameVideoStat
     // upscale (and `low` may be dedithered, which blends the frame's colours), so testing either afterwards failed on
     // every game frame and the HD frame never replaced the original one (owner playtest B127; the menu, which draws
     // its frame without this test, showed the HD frame).
-    // Held while the frame stays: one inexact frame (a hit flash, a sprite over the frame rows) used to drop the HD
-    // frame for that frame only, and the thinner original frame showing for a frame shook the whole picture (owner
-    // playtest B128: "every time I hit an enemy the entire UI bounces"). Once the exact test passed for this box, the
-    // HD frame stays while the frame rows are still lit and the rows outside them still black.
+    // Held through inexact frames (a hit flash): the thinner original frame for one frame shook the picture (B128).
     static struct { bool on = false; int left = 0, right = 0; } held_frame;
     bool frame_ok = false;
     if (!playfield_only && box_right - box_left >= 64) {
@@ -372,9 +369,8 @@ inline void enhance(const Art& art, unsigned dedither, const pce::FrameVideoStat
         }
     }
 
-    // Status area. A reading that fails for a moment (a flash while hitting an enemy) keeps the last one for up to 30
-    // images (about a quarter second at 75 Hz with in-between images): dropping to the original status rows, which sit
-    // 12 px higher in another font, for a frame made the bottom UI jump (owner playtest B128). Bars are read live.
+    // Status area. A failed reading keeps the last one for up to 30 images: the original rows, 12 px higher, made the
+    // bottom UI jump on hits (B128). Bars are read live.
     static std::optional<Hud> held_hud;
     static unsigned hud_misses = 0;
     auto hud = read_hud(s, guest);
