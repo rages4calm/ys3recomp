@@ -48,6 +48,7 @@ struct Room {
     std::array<std::uint8_t, 128> flag{};
     std::array<std::uint8_t, 2048> strip{};   // 16 rows of 32, plus the pages the $24 strip modes step into
     std::vector<std::uint8_t> a, b;
+    int b_tail = 128;   // half-speed layer: period of its last columns, repeated past column 127 (read_room)
     int right = 0, bottom = 0;
     int tx_ref = 0;    // tile camera of the displayed window (parallax origin)
     int ctr = 0;       // $37B5 animation counter as read; ctr_ref is the value the displayed window was built with
@@ -73,8 +74,14 @@ struct Room {
         if (f24 & 0x20) { base = 32 * (c & 3); add = tl >> 1; }
         else if (f24 & 0x02) { add = c >> 1; wrap = 0x7F; }
         else if (f24 & 0x40) { base = (tl & 1) ? 0 : 0x20; add = tl >> 1; }
-        else if (f54 & 0x10)   // half-speed parallax; the wide view wraps by the 128-column layer
-            return unsigned(brow * 0x100 + (((tl >> 1) + 1 + screen_col) % 128 + 128) % 128) & 0xFFF;
+        else if (f54 & 0x10) {   // half-speed parallax over a 128-column layer
+            int k = (tl >> 1) + 1 + screen_col;
+            // Short of a room's east end the wide view shows the last room columns, which at half speed need layer
+            // columns past 127 that the game never draws (its own window, columns 0..30, stops at 126 or 127).
+            // Wrapping showed the layer's start there (the slanted west wall in Redmont); repeat its last stretch.
+            if (screen_col > 30 && k >= 128) k = 128 - b_tail + (k - 128) % b_tail;
+            return unsigned(brow * 0x100 + (k % 128 + 128) % 128) & 0xFFF;
+        }
         else if (f24 & 0x04) { add = c >> 1; }
         else if (f54 & 0x20) { base = 32 * (c & 3); }
         else if (f54 & 0x40) { base = 32 * (c & 7); }
@@ -179,6 +186,15 @@ template <class Peek> std::optional<Room> read_room(Peek&& peek) {
     if (!no_strip) bytes(area_file + std::uint32_t(strip_ptr - 0x8000), r.strip);
     r.a.resize(r.mask + 1); bytes(plane_a, r.a);
     r.b.resize(0x1000); bytes(plane_b, r.b);
+    if (r.f54 & 0x10) {   // the period (2..24 columns) that best repeats the layer's last 16 columns, byte by byte
+        int best = 1 << 30;
+        for (int p = 2; p <= 24; ++p) {
+            int miss = 0;
+            for (int i = 112; i < 128; ++i)
+                for (int row = 0; row < 16; ++row) miss += r.b[unsigned(row * 0x100 + i)] != r.b[unsigned(row * 0x100 + i - p)];
+            if (miss < best) { best = miss; r.b_tail = p; }
+        }
+    }
     r.right = std::min(int(w8(0xD33) + 1) * 128, int(r.stride) * 8);
     r.bottom = std::min(int(w8(0xD34)) * 128, int(r.rows) * 8);
     if (fail || r.right <= 0 || r.bottom <= 0) return std::nullopt;
