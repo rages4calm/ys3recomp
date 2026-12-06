@@ -1,5 +1,18 @@
 # Consumer status - 5 December 2026
 
+## Batch 130: 4:3 picture, steady smooth motion
+
+Widescreen is removed. The game creates actors only inside its 256-px view, so the
+sides showed scenery without its characters, and holding sprites past the edge cloned
+Redmont's townsfolk (owner marks 11-15). YsRecomp dropped widescreen for the same
+reason. The picture is the game's own 288 x 240 with the optional HD frame. Smooth
+motion draws the playfield at the game's camera only where the rebuilt playfield
+matches the guest frame (up to 64 px may differ). Redmont scrolls with the VDC fine
+scroll (6, 4, 2, 0), and the background planes now follow it: the static sky and
+half-speed houses no longer slide and snap back every 4 frames. A 75 Hz harness over
+consecutive captured frames of the plain, Redmont, the bridge and the cave measured no
+band moving against the walk and no jump over 3 px outside fades.
+
 ## Batch 129: widescreen margins
 
 Owner marks 7-10 fixed in the renderer: no smooth-mode sky jumps, exact west ends (no

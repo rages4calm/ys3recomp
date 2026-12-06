@@ -265,55 +265,6 @@ inline void draw_sprite(SpriteLayer& layer, const Video& v, int x, int y, std::u
     }
 }
 
-// Sprite-built scenery (bridge railing, gate): the game lists sprites only inside its window, so the wide view lost
-// them past the original picture's edge (B127/B128 "the bridge disappears"). A sprite at one world place for 3 frames
-// that leaves the SAT within 24 px of the window edge is kept there and drawn outside the original picture until the
-// room changes or the game draws it again. Moving sprites (enemies) never qualify.
-struct WorldSprite { int wx = 0, wy = 0; std::uint16_t pattern = 0, attr = 0; int seen = 0, last_sx = 0; std::uint64_t last = 0; bool kept = false; };
-struct Scenery {
-    std::vector<WorldSprite> items;
-    std::uint64_t frame = 0;
-    std::uint32_t key = 0;
-    int x0 = 0, y0 = 0;
-    void update(const Video& v, int world_x0, int world_y0, std::uint32_t room_key) {
-        ++frame;
-        if (room_key != key || std::abs(world_x0 - x0) > 64 || std::abs(world_y0 - y0) > 64) items.clear();
-        key = room_key; x0 = world_x0; y0 = world_y0;
-        for (int i = 0; i < 64; ++i) {
-            const std::uint16_t* e = v.satb + 4 * i;
-            const int y = int(e[0] & 0x3FF) - 64, x = int(e[1] & 0x3FF) - 32;
-            const unsigned attr = e[3], cgx = attr >> 8 & 1, cgy = attr >> 12 & 3;
-            const int w = 16 * int(cgx + 1), h = 16 * (cgy == 0 ? 1 : cgy == 1 ? 2 : 4);
-            if ((attr & 15) == 13 || is_post(attr, w)) continue;
-            if (y + h <= int(play_top) || y >= int(play_bottom) || x + w <= 0 || x >= int(guest_width)) continue;
-            const int wx = x + world_x0, wy = y - int(play_top) + world_y0;
-            auto it = std::find_if(items.begin(), items.end(), [&](const WorldSprite& s) {
-                return s.wx == wx && s.wy == wy && s.pattern == e[2] && s.attr == e[3];
-            });
-            if (it == items.end()) {
-                if (items.size() < 256) items.push_back({wx, wy, e[2], e[3], 1, x, frame, false});
-            } else if (it->last != frame) {
-                it->seen = it->last + 1 == frame || it->kept ? it->seen + 1 : 1;
-                it->last = frame; it->last_sx = x; it->kept = false;
-            }
-        }
-        std::erase_if(items, [&](WorldSprite& s) {
-            if (s.last == frame) return false;
-            const unsigned cgx = s.attr >> 8 & 1;
-            const int w = 16 * int(cgx + 1), sx = s.wx - world_x0;
-            if (!s.kept) {
-                // Gone this frame: keep it only if it was scenery and it went by the window's edge.
-                if (s.last + 1 != frame || s.seen < 3) return true;
-                const bool by_edge = s.last_sx <= int(edge) + 24 || s.last_sx + w >= int(guest_width - edge) - 24;
-                if (!by_edge) return true;
-                s.kept = true;
-            }
-            // Back fully inside the window but not drawn by the game: it is really gone.
-            return sx >= int(edge) && sx + w <= int(guest_width - edge);
-        });
-    }
-};
-
 // Sprites in guest screen space placed at output x = shift + screen_x. For wide views (hide_edges)
 // the frame-post sprites inside the guest's 16-px border columns go to the frame box edges instead.
 // Smooth scrolling (`fine` = px the view is drawn past the coarse camera): the game places Adol (the one sprite
@@ -321,16 +272,8 @@ struct Scenery {
 // window, so only Adol moves with the view; the others keep their place in the world.
 // `adol` false leaves Adol out (the in-between renderer draws him on his own, at quarter-pixel positions).
 inline SpriteLayer sprites(const Video& v, unsigned width, int shift, bool hide_edges, int frame_left, int frame_right, int fine = 0,
-                           bool adol = true, const Scenery* scenery = nullptr, int world_x0 = 0, int world_y0 = 0) {
+                           bool adol = true) {
     SpriteLayer layer{width, std::vector<std::uint16_t>(width * guest_height), std::vector<std::uint8_t>(width * guest_height)};
-    // Kept scenery first (under every live sprite), only outside the original picture's columns.
-    if (scenery)
-        for (const auto& s : scenery->items) {
-            if (!s.kept) continue;
-            const int x = s.wx - world_x0, y = s.wy - world_y0 + int(play_top);
-            draw_sprite(layer, v, x, y, s.pattern, s.attr, shift, frame_left, shift + int(edge));
-            draw_sprite(layer, v, x, y, s.pattern, s.attr, shift, shift + int(guest_width - edge), frame_right);
-        }
     for (int i = 63; i >= 0; --i) {
         const std::uint16_t* e = v.satb + 4 * i;
         const int y = int(e[0] & 0x3FF) - 64, x = int(e[1] & 0x3FF) - 32;
@@ -451,8 +394,7 @@ struct Output { unsigned width = 0; std::vector<std::uint16_t> index; int frame_
 // is 0 whenever the camera rests, so a still frame is the original picture.
 // `camera` (display-paced presents): a camera between this frame's and the next one's, used instead of the frame's own.
 inline std::optional<Output> compose(Room& room, const Video& v, unsigned width, int& shift_out, bool exact_only = false,
-                                     bool smooth = false, std::optional<int> camera = std::nullopt, bool adol = true,
-                                     const Scenery* scenery = nullptr) {
+                                     bool smooth = false, std::optional<int> camera = std::nullopt, bool adol = true) {
     const auto win = displayed_window(room, v);
     if (!win) return std::nullopt;
     int fine = smooth && !exact_only ? camera.value_or(room.cam_x) - win->world_x0 : 0;
@@ -479,7 +421,9 @@ inline std::optional<Output> compose(Room& room, const Video& v, unsigned width,
     // goes on; planes keyed to the game's camera then slid 8 px with every tile step while the scenery stood still
     // (owner playtest B127: town, bridge and plain backgrounds bouncing even with every setting off).
     const int stop = view_left - free_left;
-    const int camera_px = 8 * win->tx + fine + stop;
+    // From the window's own pixel (tile and the VDC fine scroll): Redmont scrolls with the fine scroll (6,4,2,0), and
+    // keyed to the tile alone its sky and half-speed houses slid with it and snapped back every 4 frames (B130).
+    const int camera_px = win->world_x0 + fine + stop;
     const int ptx = (camera_px >= 0 ? camera_px : camera_px - 7) / 8, pfine = camera_px - 8 * ptx;
     // Half-step plane offsets (plane_shift) belong to smooth scrolling only. A coarse picture shows the planes where
     // the game drew them: the half-speed layer adds 4 px on odd tiles only for the smooth camera, so adding it to a
@@ -498,8 +442,7 @@ inline std::optional<Output> compose(Room& room, const Video& v, unsigned width,
     const int frame_right = std::clamp(std::max(shift + int(guest_width), content_right + int(edge)), frame_left, int(width));
     Output out{width, std::vector<std::uint16_t>(width * guest_height), frame_left, frame_right,
                std::vector<std::uint8_t>(exact_only ? 0 : width * guest_height)};
-    const auto spr = sprites(v, width, shift, !exact_only, frame_left, frame_right, fine, adol, exact_only ? nullptr : scenery,
-                             win->world_x0, win->world_y0);
+    const auto spr = sprites(v, width, shift, !exact_only, frame_left, frame_right, fine, adol);
     // Wide pictures always take the layered path (so planes mirror with smooth off too); the reference keeps the cell rule.
     const bool layered = !exact_only || fine || plane_b || plane_s || stop;
     auto shown = [&](int wxx, int row, std::uint16_t& word) {   // the game's own cell, inside the displayed window
@@ -618,51 +561,4 @@ void present(const std::uint8_t* guest_rgb, const Output& wide, Rgb&& rgb, std::
     }
 }
 
-// One-screen rooms: the guest frame already holds every column the room has, so the wide view is the guest frame
-// centred in its original 288-px box. Outside the box, on the frame and playfield rows (8..162), an ambient glow:
-// each line's average colour of the 32 playfield columns nearest that side, blurred vertically and dimmed with
-// distance and eased out above and below the frame, so the gold frame stays the border and the sides only echo
-// the scene. HUD rows stay black.
-inline void ambient_one_screen(const std::uint8_t* guest_rgb, unsigned width, std::vector<std::uint8_t>& out) {
-    out.assign(std::size_t(width) * guest_height * 3, 0);
-    const int box = (int(width) - int(guest_width)) / 2;
-    for (unsigned line = 0; line < guest_height; ++line)
-        std::memcpy(&out[(std::size_t(line) * width + unsigned(box)) * 3], guest_rgb + std::size_t(line) * guest_width * 3, guest_width * 3);
-    if (box <= 0) return;
-    constexpr unsigned top = 0, bottom = play_bottom + 24, strip = 32, radius = 12, soft = 20;   // soft: vertical fade-out rows
-    std::array<std::array<float, 3>, guest_height> left{}, right{};
-    auto strip_avg = [&](unsigned line, unsigned from) {
-        std::array<float, 3> c{};
-        for (unsigned x = from; x < from + strip; ++x)
-            for (unsigned k = 0; k < 3; ++k) c[k] += guest_rgb[(std::size_t(line) * guest_width + x) * 3 + k];
-        for (auto& v : c) v /= float(strip);
-        return c;
-    };
-    std::array<std::array<float, 3>, guest_height> l0{}, r0{};
-    for (unsigned line = play_top; line < play_bottom; ++line) { l0[line] = strip_avg(line, edge); r0[line] = strip_avg(line, guest_width - edge - strip); }
-    for (unsigned line = top; line < bottom; ++line) {
-        std::array<float, 3> a{}, b{}; unsigned n = 0;
-        for (int d = -int(radius); d <= int(radius); ++d) {
-            const int s = std::clamp(int(line) + d, int(play_top), int(play_bottom) - 1);   // frame rows borrow the nearest playfield rows
-            for (unsigned k = 0; k < 3; ++k) { a[k] += l0[unsigned(s)][k]; b[k] += r0[unsigned(s)][k]; }
-            ++n;
-        }
-        for (unsigned k = 0; k < 3; ++k) { left[line][k] = a[k] / float(n); right[line][k] = b[k] / float(n); }
-    }
-    for (unsigned line = top; line < bottom; ++line) {
-        // Full strength beside the framed playfield (lines 8..162), easing out above and below it.
-        const float above = line < 8 ? float(8 - line) / float(soft) : 0.0f, below = line >= play_bottom + 12 ? float(line - (play_bottom + 12) + 1) / float(soft) : 0.0f;
-        const float v = std::clamp(1.0f - std::max(above, below), 0.0f, 1.0f), vertical = v * v * (3.0f - 2.0f * v);
-        for (int i = 0; i < box; ++i) {
-            const float t = 1.0f - float(i) / float(box);   // 1 at the frame, 0 at the screen edge
-            const float fade = vertical * (0.05f + 0.55f * t * std::sqrt(t));
-            auto* lp = &out[(std::size_t(line) * width + unsigned(box - 1 - i)) * 3];
-            auto* rp = &out[(std::size_t(line) * width + unsigned(box + int(guest_width) + i)) * 3];
-            for (unsigned k = 0; k < 3; ++k) {
-                lp[k] = std::uint8_t(std::min(255.0f, left[line][k] * fade));
-                rp[k] = std::uint8_t(std::min(255.0f, right[line][k] * fade));
-            }
-        }
-    }
-}
 } // namespace ys3

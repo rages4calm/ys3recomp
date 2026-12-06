@@ -49,9 +49,11 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
         yield return new("game.gold_boost", "Game", "Gold boost", OptionKind.Choice, OptionValue.From("1"),
             "Multiplies gold from enemies and chests. Shop prices are unchanged.", Choices: boosts);
 
-        yield return new("display.view", "Display", "Widescreen", OptionKind.Choice, OptionValue.From("auto"),
-            "Shows more of each room. Menus and cutscenes keep the original frame.",
-            Choices: new[] { C("auto", "Fit the window"), C("16:9", "16:9"), C("21:9", "21:9"), C("4:3", "4:3"), C("guest", "Off (original picture)") });
+        // No widescreen: the game creates characters only inside its own picture, so wider views showed scenery without
+        // them (B129 playtest). "auto" (the old default) keeps its key, so saved settings carry over.
+        yield return new("display.view", "Display", "Picture", OptionKind.Choice, OptionValue.From("auto"),
+            "Enhanced adds the HD frame and smooth scrolling to the original 4:3 picture.",
+            Choices: new[] { C("auto", "Enhanced"), C("guest", "Original") });
         yield return new("display.shader", "Display", "Shader", OptionKind.Choice, OptionValue.From("sharp"),
             "The look of the picture. Sharp is clean and modern; CRT and LCD imitate old screens.",
             Choices: new[] { C("sharp", "Sharp"), C("smooth", "Smooth"), C("crt", "CRT"), C("crt-mask", "CRT with aperture mask"), C("lcd", "LCD"), C("mono", "Monochrome"), C("off", "Off") });
@@ -188,6 +190,7 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
         p["exp_boost"] = int.Parse(S(values, "game.exp_boost"));
         p["gold_boost"] = int.Parse(S(values, "game.gold_boost"));
         var view = S(values, "display.view");
+        if (view != "guest") view = "auto";   // settings saved with a widescreen choice
         if (view != "guest") p["port_view"] = view;
         // HD frame, smooth motion and display-rate presents are on; the in-game menu can change them.
         if (view != "guest") { p["hd"] = true; p["smooth"] = true; p["present_rate"] = "display"; }
@@ -255,7 +258,7 @@ public sealed class GameAdapter : JsonGameAdapterBase, IUpdatableGame
                 if (p.Name == "fullscreen" && p.Value.ValueKind is JsonValueKind.True or JsonValueKind.False)
                     yield return ("display.fullscreen", p.Value.GetBoolean());
                 else if (p.Name == "port_view" && p.Value.GetString() is { } view && view is "guest" or "auto" or "4:3" or "16:9" or "21:9")
-                    yield return ("display.view", view);
+                    yield return ("display.view", view == "guest" ? "guest" : "auto");   // old widescreen views: Enhanced
                 else if (p.Name == "shader" && p.Value.GetString() is { } shader && shader is "off" or "sharp" or "crt" or "crt-mask" or "smooth" or "lcd" or "mono")
                     yield return ("display.shader", shader);
             }
