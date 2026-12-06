@@ -30,9 +30,9 @@ story states, bosses or cutscenes can still fall back to the (correct but slower
 interpreter. Whole-game completion, listening and hardware parity remain unqualified.
 
 Typed checkpoint diagnostics and upstream rendering helpers are available.
-Softness and persistence remain at zero. The Ys III port renderer adds an optional
-16:9 widescreen view, a 4x HD frame and status bar, smooth scrolling and in-between
-frames; the original view stays available. The launcher provides settings and persistent saves.
+Softness and persistence remain at zero. The Ys III port renderer adds a 4x HD
+frame and status bar, smooth scrolling and in-between frames to the original 4:3
+picture (no widescreen: the game creates characters only inside its own view). The launcher provides settings and persistent saves.
 SAVE/LOAD menu exercise does not establish usable saves or cross-process
 persistence. Unseen source variants retain fallback.
 
@@ -65,7 +65,7 @@ and the last 10 are kept. A crash or forced kill never replaces a save. The save
 bound to the exact disc/firmware and to the documented vanilla save-layout contract
 in `scripts/play_local.py`; a mod that changes save interpretation must change it.
 
-The launcher also offers widescreen, HD, smooth motion and refresh-rate options, EXP
+The launcher also offers an Enhanced or Original picture, HD, smooth motion and refresh-rate options, EXP
 and gold boosts (Off, 2x, 4x, 8x, 16x) and hotkeys.
 
 **Companion install (local only):** `dotnet publish launcher -c Release -o "%USERPROFILE%\Games\Ys III Companion\v<version>"`,
@@ -91,7 +91,7 @@ numbered save state, a screenshot and a log line with the area and HP, with "MAR
 screen. Play never pauses. Delete the file to turn it off. The logs feed the next build.
 
 **In-game options:** press Esc, or hold Back and press Start on a controller, to pause
-and open the options menu. HD frame, smooth motion, dedither, widescreen and fullscreen
+and open the options menu. HD frame, smooth motion, dedither and fullscreen
 change at once. Boosts, the refresh choice and the shader are saved for the next launch
 (marked `*`). Choices made in game are applied at the next launch; for each setting,
 whichever was changed last, in the launcher or in game, wins. Player-side setup is
