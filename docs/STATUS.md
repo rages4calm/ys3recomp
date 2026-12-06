@@ -1,5 +1,12 @@
 # Consumer status - 5 December 2026
 
+## Batch 129: widescreen margins
+
+Owner marks 7-10 fixed in the renderer: no smooth-mode sky jumps, exact west ends (no
+fading left side or wall), mirrored screen-locked skies, sprite scenery kept past the
+window edge, HD frame and status bar held through hit flashes. 141,907 identities, zero
+added or lost, zero interpreted steps.
+
 ## 5 December - Steady widescreen motion and the HD frame in play (batch 128)
 
 After batch 127 the owner reported the Redmont background and the opening walk with
