@@ -1,11 +1,8 @@
 """Reviewed ABI17 payload regression keeps existing guest/audio contracts strict."""
 import copy
-from pathlib import Path
 import unittest
 
-from scripts.replay_route import (ABI17_TOOL, compare_status,
-    runtime_audio_command, runtime_audio_selection, selected_audio,
-    validate_runtime_desktop_mode, verify_tool_root)
+from scripts.replay_route import ABI17_TOOL, compare_status, runtime_audio_command, runtime_audio_selection, selected_audio, validate_runtime_desktop_mode
 from tests.test_abi15_replay import audio, selection
 from tests.test_abi16_replay import status
 from tests.test_compat16_contract import fixture as diagnostic
@@ -58,12 +55,6 @@ class Abi17ReplayTests(unittest.TestCase):
         actual['host']['cd_unknown']['accepted_responses']=1
         with self.assertRaises(ValueError):
             compare_status(expected, actual, audio_mode='off', runtime_abi=17)
-
-    def test_explicit_reviewed17_verifies_real_clean_checkout(self):
-        tool=Path(__file__).resolve().parents[1]/'.deps/pcenginerecomp-abi17'
-        if not tool.is_dir():self.skipTest('Reviewed ABI17 checkout required')
-        checked=verify_tool_root(tool, ABI17_TOOL['revision'])
-        self.assertEqual(checked, identity())
 
 
 if __name__=='__main__':

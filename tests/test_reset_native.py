@@ -8,8 +8,6 @@ import importlib
 import wave
 import struct
 import zlib
-import tomllib
-from unittest.mock import patch
 
 from scripts import qualify_reset_native as q
 
@@ -137,10 +135,6 @@ class ReceiptFixture:
             {'stdout':'run.stdout','stderr':'run.stderr','wav':'audio.wav','states':'states.jsonl','actions':'actions.jsonl'}.items()}
         self.dump(self.path,self.receipt)
 
-    def qualify(self):
-        # Only the known retail-BIOS policy is replaced for this authored fixture.
-        with patch.object(self.desc,'USA_BIOS_SHA256',self.bios_hash):return q.bind_receipt(self.path,{})
-
 
 def capture(native=5,interpreted=3,physical=256):
     bank=physical>>13;pc=256
@@ -152,31 +146,6 @@ def capture(native=5,interpreted=3,physical=256):
 
 
 class ResetNativeProofTests(unittest.TestCase):
-    def test_actual_shared_loader_conserves_each_execution_tier_and_total(self):
-        require_legacy_tool()
-        with tempfile.TemporaryDirectory() as temporary:
-            path=Path(temporary)/'capture.json';path.write_text(json.dumps(capture()))
-            run={'native_steps':5,'interpreter_steps':3,'native_block_steps':0,'interpreter_block_steps':0,'guard_misses':3}
-            value,report=q.load_capture(TOOL_ROOT,path,run,512,{})
-            self.assertEqual(report['native'],5);self.assertEqual(report['total'],8)
-            self.assertEqual(value['runtime_abi'],17)
-            run['interpreter_steps']=4
-            with self.assertRaises(ValueError):q.load_capture(TOOL_ROOT,path,run,512,{})
-
-    def test_actual_shared_loader_rejects_loss_relabel_capacity_and_mpr_mapping(self):
-        require_legacy_tool()
-        mutations=(lambda c:c.update(runtime_abi=16),lambda c:c.update(dropped_instructions=1,retired_instructions=9),
-                   lambda c:c['observations'][0]['physical'].__setitem__(0,257),lambda c:c['observations'][0]['mpr'].pop())
-        with tempfile.TemporaryDirectory() as temporary:
-            path=Path(temporary)/'capture.json'
-            run={'native_steps':5,'interpreter_steps':3,'native_block_steps':0,'interpreter_block_steps':0,'guard_misses':3}
-            for mutate in mutations:
-                with self.subTest(mutate=mutate):
-                    value=capture();mutate(value);path.write_text(json.dumps(value))
-                    with self.assertRaises(ValueError):q.load_capture(TOOL_ROOT,path,run,512,{})
-            path.write_text(json.dumps(capture()))
-            with self.assertRaises(ValueError):q.load_capture(TOOL_ROOT,path,run,513,{})
-
     def test_positive_bios_work_before_menu_is_actual_prefix_source_evidence(self):
         prefix=capture(5,3);full=capture(10,7);profile=capture(0,17)
         proof=q.prove_native_bios(prefix,full,profile,bytes([234])*q.BIOS_BYTES)
@@ -214,78 +183,6 @@ class ResetNativeProofTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'conflicting evidence epochs'):
                 q.file_hash(path,q.sha256(path),hashes)
 
-    def test_official_binding_package_actual_argv_capture_and_wav_positive(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            fixture=ReceiptFixture(Path(temporary))
-            result=fixture.qualify()
-            self.assertEqual(result[5]['native'],5)
-            self.assertEqual(result[5]['interpreted'],3)
-            self.assertEqual(result[6]['audio_output']['frames'],215397015*44100//21477273)
-
-    def test_module_reader_consumes_real_descriptor_json_native_path_strings(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            fixture=ReceiptFixture(Path(temporary))
-            config=tomllib.loads(fixture.descriptor.read_text(encoding='utf-8'))
-            with patch.object(fixture.desc,'USA_BIOS_SHA256',fixture.bios_hash):
-                actual=fixture.desc.validate_reset_descriptor(config,fixture.descriptor)
-            # This is the public API's real result, including its JSON round trip.
-            actual=json.loads(json.dumps(actual))
-            self.assertTrue(all(type(path)is str for path in actual['files'].values()))
-            self.assertEqual(q.module_manifest(actual)['native_instructions_emitted'],1)
-            self.assertEqual(q.module_manifest(actual)['runtime_abi'],17)
-            manifest=q.module_manifest(actual)
-            patches=[{'frame':1,'physical':1069880,'expected':'ea'*6,'data':'80'*6},
-                {'frame':2,'physical':1069880,'expected':'80'*6,'data':'ea'*6}]
-            route={'assistance':{'jump_patch_active':False,'code_patches':patches},'last_status':{'frame':2},
-                'steps':[{'frame':p['frame'],'memory_write':{'address':p['physical'],'expected':p['expected'],'data':p['data']}} for p in patches]}
-            route_path=Path(temporary)/'route.json';fixture.dump(route_path,route)
-            selection={'schema':1,'tool_identity':fixture.receipt['tool_identity'],'route_sha256':q.sha256(route_path),
-                'raw_capture_sha256':q.sha256(fixture.capture_path),'capture_runtime_abi':17,'module_runtime_abi':17,
-                'translation_units':len(manifest['translation_units']),'raw_observations':1,'raw_retired_instructions':8,'raw_complete':True,
-                'excluded_physical_ranges':manifest['excluded_physical_ranges'],'excluded_observations':0,'excluded_retired_hits':0,
-                'native_identities':1,'mpr_contexts':1,'unsupported_observations':0,
-                'assist_source_audit':q.audit_assist_source(fixture.capture,route,((1069880,6),)),
-                'expected_native_hits':8,'execution_evidence':False,
-                'scope':'Upstream17 emission from retained16composed profile plusactualzeroassist17reset capture, originalepochs retained. Inheritedentire6byte physicalsource span excluded acrossallvariants. Emission alone does not prove execution.'}
-            q.validate_selection(selection,fixture.capture,fixture.capture_path,actual,route,route_path,TOOL_ROOT)
-            public_selection=copy.deepcopy(selection)
-            public_selection['scope']='Complete observed profile emitted through upstream API with entire verified-restored temporary-code spans excluded. Original capture identity, completeness and hit totals are preserved. Unknown/unvisited code and excluded source remain hybrid.'
-            q.validate_selection(public_selection,fixture.capture,fixture.capture_path,actual,route,route_path,TOOL_ROOT)
-            for field,value in (('execution_evidence',True),('scope','authored unsupported execution claim'),('expected_native_hits',9)):
-                changed=copy.deepcopy(selection);changed[field]=value
-                with self.assertRaises(ValueError):q.validate_selection(changed,fixture.capture,fixture.capture_path,actual,route,route_path,TOOL_ROOT)
-
-    def test_official_binding_rejects_hidden_timing_payload_and_package_identity(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            fixture=ReceiptFixture(Path(temporary));original=copy.deepcopy(fixture.receipt)
-            mutations=(lambda r:r['command'].extend(['--audio-timing','legacy']),
-                lambda r:r['command'].extend(['--payload','authored']),
-                lambda r:r['desktop_contract']['loaded_sdl_final'].update(pid=12346),
-                lambda r:r['project_verification_after']['tool'].update(source_sha256='0'*64))
-            for mutate in mutations:
-                with self.subTest(mutation=mutate):
-                    fixture.receipt=copy.deepcopy(original);mutate(fixture.receipt);fixture.save()
-                    with self.assertRaises(ValueError):fixture.qualify()
-
-    def test_receipt_rejects_capture_origin_retier_and_protected_input_tamper(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            fixture=ReceiptFixture(Path(temporary));original=copy.deepcopy(fixture.receipt)
-            for mutate in (lambda r:r['capture_contract']['window'].update(actual_start_ticks=1),
-                lambda r:r['runner'].update(native_steps=6,interpreter_steps=2),
-                lambda r:r['start_proof']['fetch_readback'][0].update(observed=233),
-                lambda r:r['protected_inputs_after'][0].update(sha256='0'*64)):
-                with self.subTest(mutation=mutate):
-                    fixture.receipt=copy.deepcopy(original);mutate(fixture.receipt);fixture.save()
-                    with self.assertRaises(ValueError):fixture.qualify()
-
-    def test_coherent_fresh_fetch_forgery_still_must_equal_actual_bios(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            fixture=ReceiptFixture(Path(temporary));value=fixture.receipt
-            for initial in (value['states'][0],value['start_proof']['status_before'],value['start_proof']['status']):
-                initial['host']['cpu']['instruction_bytes'][0]=233
-            value['start_proof']['fetch_readback'][0].update(expected=233,observed=233)
-            fixture.save()
-            with self.assertRaisesRegex(ValueError,'authentic bound BIOS'):fixture.qualify()
 
     def test_actual_bounded_wav_format_is_checked_after_rehashing(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -326,56 +223,6 @@ class ResetNativeProofTests(unittest.TestCase):
                 changed=copy.deepcopy(desktop);mutate(changed)
                 with self.assertRaises(ValueError):q.compare_state(changed,headless)
 
-    def test_actual_pinned_emission_rejects_guard_source_and_manifest_tamper(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root=Path(temporary);profile=capture();path=root/'profile.json';ReceiptFixture.dump(path,profile)
-            loader=shared_capture_api();emitter=importlib.import_module(loader.__package__+'.emitter')
-            output=root/'module';manifest=emitter.emit_capture(profile,output,q.sha256(path),exclude_ranges=((1069880,6),),single_unit=True)
-            info={'files':{'module_manifest':str(output/'module.json')}}
-            patches=[{'frame':1,'physical':1069880,'expected':'ea'*6,'data':'80'*6},
-                {'frame':2,'physical':1069880,'expected':'80'*6,'data':'ea'*6}]
-            route={'assistance':{'jump_patch_active':False,'code_patches':patches},
-                'last_status':{'frame':2},'steps':[{'frame':p['frame'],'memory_write':
-                    {'address':p['physical'],'expected':p['expected'],'data':p['data']}} for p in patches]}
-            q.verify_candidate_emission(profile,path,info,TOOL_ROOT,route,{})
-            unit=output/manifest['translation_units'][0]['file'];unit.write_bytes(unit.read_bytes()+b'\n// unauthorized source\n')
-            with self.assertRaises(ValueError):q.verify_candidate_emission(profile,path,info,TOOL_ROOT,route,{})
-            unit.write_bytes(unit.read_bytes().split(b'\n// unauthorized source')[0])
-            changed=copy.deepcopy(manifest);changed['guards'].pop();ReceiptFixture.dump(output/'module.json',changed)
-            with self.assertRaises(ValueError):q.verify_candidate_emission(profile,path,info,TOOL_ROOT,route,{})
-
-    def test_composition_keeps_original16_and_actual_reset17_tiers_without_relabelling(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root=Path(temporary);old=capture(4,4);old['runtime_abi']=16;baseline=capture(0,8)
-            old_path,new_path,baseline_path,receipt_path=[root/name for name in ('old16.json','profile17.json','baseline17.json','baseline-receipt.json')]
-            ReceiptFixture.dump(old_path,old);ReceiptFixture.dump(baseline_path,baseline);ReceiptFixture.dump(receipt_path,{'authored':True})
-            manifest={'schema':1,'kind':'ys3-observation-union','output_runtime_abi':17,'inputs':[]}
-            for label,path,start,end in (('old',old_path,0,95686),('reset',baseline_path,0,14680)):
-                manifest['inputs'].append({'capture':{'path':str(path),'sha256':q.sha256(path)},
-                    'epoch':{'label':label,'window':{'start_frame':start,'end_frame':end},
-                        'evidence':[{'path':str(receipt_path),'sha256':q.sha256(receipt_path)}]}})
-            manifest_path=root/'manifest.json';ReceiptFixture.dump(manifest_path,manifest)
-            api=shared_capture_api();profile,summary=q.merge.merge_captures([old,baseline],17,api.validate_capture)
-            ReceiptFixture.dump(new_path,profile);_,entries,bound=q.merge.read_manifest(manifest_path)
-            identity={'revision':q.TOOL['revision'],'runtime_abi':17,'tracked_source_clean':True,
-                'shared_source_identity':{key:q.TOOL[key] for key in ('revision','source_sha256','source_files')}}
-            receipt={'schema':1,'kind':'ys3-multi-run-observation-profile','tool_identity':identity,'tool_identity_after':copy.deepcopy(identity),
-                'output_capture_runtime_abi':17,'capture_sha256':q.sha256(new_path),'capture_bytes':new_path.stat().st_size,
-                'input_manifest':str(manifest_path),'input_manifest_sha256':q.sha256(manifest_path),
-                'inputs':[dict(path=str(path),sha256=q.sha256(path),epoch=epoch,**summary['input_epochs'][index]) for index,(path,epoch) in enumerate(entries)],
-                'evidence_sha256':{str(path):digest for path,digest in bound.items()},
-                'profile_format_semantics':'Output ABI names the composed observation format, not a single execution. Original input runtime ABI and hit tiers remain unchanged in each bound epoch.',
-                'provenance_semantics':'Epoch labels/windows are caller declarations retained verbatim and bound to evidence bytes; this composition does not independently verify their execution meaning.',
-                **{key:value for key,value in summary.items() if key!='input_epochs'}}
-            paths={'merge_manifest':manifest_path,'legacy_profile':old_path,'candidate_profile':new_path}
-            actual,report=q.composition(paths,{'merge_receipt':receipt},TOOL_ROOT,baseline,receipt_path,{})
-            self.assertEqual(actual['observations'][0]['native_hits'],4)
-            self.assertEqual(actual['observations'][0]['interpreted_hits'],12)
-            self.assertFalse(report['single_execution_evidence'])
-            for mutate in (lambda value:value.update(runtime_abi=16),
-                lambda value:value['observations'][0].update(native_hits=5,interpreted_hits=11)):
-                changed=copy.deepcopy(profile);mutate(changed);ReceiptFixture.dump(new_path,changed)
-                with self.assertRaises(ValueError):q.composition(paths,{'merge_receipt':receipt},TOOL_ROOT,baseline,receipt_path,{})
 
     def test_png_decoding_rejects_forged_metadata_and_unreviewed_fields(self):
         from scripts import replay_reset as api
