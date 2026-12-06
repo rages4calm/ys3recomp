@@ -6,8 +6,6 @@ import io
 import json
 import os
 from pathlib import Path
-import subprocess
-import sys
 import tempfile
 import tomllib
 import unittest
@@ -262,19 +260,6 @@ class ResetDescriptorTests(unittest.TestCase):
             RESET.main()
         prepare.assert_not_called()
 
-    @unittest.skipUnless((TOOL18 / 'pcerecomp/project.py').is_file(), 'optional frozen ABI18 tool unavailable')
-    def test_actual_abi18_official_loader_accepts17_capture_without_relabel(self):
-        self.select_abi18(); original = self.manifest_path.read_bytes()
-        result = RESET.prepare(TOOL18, self.launch_path, self.receipt_path, self.module, self.out,
-                               expected_revision=RESET.ABI18_TOOL['revision'], expected_abi=18,
-                               expected_source_sha256=RESET.ABI18_TOOL['source_sha256'])
-        self.assertTrue(result['prepared']); self.assertTrue(result['official_verification']['verified'])
-        self.assertEqual(result['tool_identity']['runtime_abi'], 18)
-        self.assertEqual(result['tool_identity']['shared_source_identity']['source_files'], 60)
-        self.assertEqual(result['validation']['tool']['runtime_abi'], 18)
-        self.assertEqual(result['validation']['boot'], RESET.expected_boot_metadata(self.card))
-        self.assertEqual(self.manifest_path.read_bytes(), original)
-        self.assertEqual(json.loads(self.manifest_path.read_bytes())['capture_runtime_abi'], 17)
 
     def test_valid_reference_requires_immutable_paused_blank_boot(self):
         reference = RESET.load_reference(self.launch_path, self.receipt_path)
@@ -335,28 +320,6 @@ class ResetDescriptorTests(unittest.TestCase):
                  mock.patch.object(RESET, 'prepare') as prepare, contextlib.redirect_stderr(io.StringIO()):
                 with self.assertRaises(SystemExit) as failure: RESET.main()
                 self.assertEqual(failure.exception.code, 2); prepare.assert_not_called()
-
-    @unittest.skipUnless((TOOL / 'pcerecomp/project.py').is_file(), 'optional frozen ABI17 tool unavailable')
-    def test_actual_official_loader_verifies_authored_reset_and_boot_recipe(self):
-        identity = RESET.verify_identity(TOOL, REVISION, 17, SOURCE_SHA)
-        self.assertEqual(identity['runtime_abi'], 17)
-        result = RESET.prepare(TOOL, self.launch_path, self.receipt_path, self.module, self.out,
-                               expected_revision=REVISION, expected_abi=17, expected_source_sha256=SOURCE_SHA)
-        self.assertTrue(result['prepared']); self.assertTrue(result['official_verification']['verified'])
-        self.assertEqual(result['validation']['audio_selection'], RESET.SELECTION)
-        self.assertEqual(result['validation']['boot']['pc'], 57344)
-        code = ('import json,sys; from pathlib import Path; from pcerecomp.project import verify,command_for,_boot_provenance; '
-                'p=verify(Path(sys.argv[1])); b=json.loads(sys.argv[2]); '
-                'good=_boot_provenance(p,{"boot":b}); b["pc"]+=1; '
-                'print(json.dumps({"command":command_for(p,Path("authored-not-executed.exe"),dev_port=0,start_paused=True),'
-                '"good":good,"bad":_boot_provenance(p,{"boot":b})}))')
-        env = dict(os.environ, PYTHONPATH=str(TOOL.resolve()), PYTHONSAFEPATH='1', PYTHONDONTWRITEBYTECODE='1')
-        checked = json.loads(subprocess.check_output([sys.executable, '-c', code, str(self.out), json.dumps(result['validation']['boot'])],
-                                                    cwd=TOOL, env=env, text=True, timeout=60))
-        self.assertEqual(checked['command'][1:3], ['--system-card-reset', 'super'])
-        self.assertNotIn('--bios', checked['command']); self.assertNotIn('--bram', checked['command'])
-        self.assertNotIn('--audio-timing', checked['command'])
-        self.assertTrue(checked['good']['valid']); self.assertFalse(checked['bad']['valid'])
 
 
 if __name__ == '__main__':

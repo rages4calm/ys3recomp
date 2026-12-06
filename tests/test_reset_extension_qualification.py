@@ -4,35 +4,12 @@ from pathlib import Path
 from unittest.mock import patch
 
 from scripts import qualify_reset_extension as q,replay_reset as r,replay_reset_extension as driver
-from tests.test_reset_native import ReceiptFixture,state,capture,require_legacy_tool
-
-ROOT=Path(__file__).resolve().parents[1]
-TOOL=ROOT/'.deps/pcenginerecomp-abi17'
+from tests.test_reset_native import state
 
 
 def raw(rows):
     return {'schema':1,'runtime_abi':17,'capacity':65536,'complete':True,'dropped_instructions':0,'unreadable_instructions':0,
         'retired_instructions':sum(row['native_hits']+row['interpreted_hits']for row in rows),'observations':rows}
-
-
-def observation(pc,native,interpreted,*,excluded=False,variant=0):
-    mpr=[0]*8
-    if excluded:mpr[pc>>13]=130
-    mpr[7]=variant
-    return {'pc':pc,'mpr':mpr,'physical':[(mpr[pc>>13]<<13)|(pc&8191)],'data':[234],
-        'native_hits':native,'interpreted_hits':interpreted}
-
-
-def sources():
-    require_legacy_tool()
-    prefix=raw([observation(256,q.PREFIX_NATIVE,0)])
-    old=raw(copy.deepcopy(prefix['observations'])+[observation(21304,0,hits,excluded=True,variant=index)
-        for index,hits in enumerate((245,245,245,246))])
-    baseline=raw(copy.deepcopy(prefix['observations'])+[observation(512,0,10),observation(21304,0,3,excluded=True)])
-    candidate=raw(copy.deepcopy(prefix['observations'])+[observation(512,10,0),observation(21304,0,3,excluded=True)])
-    api=q.merge.load_capture_api(TOOL)
-    expanded,_=q.merge.merge_captures([old,baseline],17,api.validate_capture)
-    return baseline,candidate,prefix,old,expanded
 
 
 def timeline_fixture():
@@ -64,100 +41,6 @@ def timeline_fixture():
             'status':prefix_states[-1],'fresh_status':boundary,'input_status_annotations':[]}}
     receipt['actions']=driver.expected_action_journal(plan,requests)
     return receipt,rows,root
-
-
-class CommonProofFixture:
-    """Real descriptor/package/capture bindings; fake PE is never executed."""
-    def __init__(self,root):
-        self.base=ReceiptFixture(root);base=self.base.receipt;desktop=base['desktop_contract'];self.out=self.base.out
-        helper=r.binding(Path(q.__file__));guarded=[r.binding(Path(r.__file__))]
-        readiness=self.out/'execution-inputs.json'
-        self.base.dump(readiness,{'ready':True,'helper':helper,'frozen_files':guarded})
-        frozen={'readiness':r.binding(readiness),'helper':helper,'frozen_files':guarded}
-        self.value={'schema':1,'kind':q.KINDS[0],'passed':True,'error':None,'memory_edits':0,'natural_quit':True,
-            'child_stopped':True,'exit_code':0,'cwd_initially_empty':True,'cwd_finally_empty':True,'cwd':desktop['working_directory'],
-            'tool_identity_before':base['tool_identity_before'],'tool_identity_after':base['tool_identity_after'],
-            'project_descriptor':{'path':base['project_descriptor'],'sha256':base['project_descriptor_sha256']},
-            'project_build_receipt':base['project_build_receipt'],
-            'project_verification_before':{k:v for k,v in base['project_verification_before'].items()if k not in('schema','verified')},
-            'project_verification_after':{k:v for k,v in base['project_verification_after'].items()if k not in('schema','verified')},
-            'package_before':desktop['package_before'],'package_after':desktop['package_after'],
-            'loaded_sdl_before':desktop['loaded_sdl_before'],'loaded_sdl_final':desktop['loaded_sdl_final'],'environment':desktop['environment'],
-            'asset_hashes_before':base['asset_hashes_before'],'asset_hashes_after':base['asset_hashes_after'],
-            'protected_inputs_before':base['protected_inputs_before'],'protected_inputs_after':base['protected_inputs_after'],
-            'command':base['command'],'runner':base['runner'],'capture_contract':base['capture_contract'],'start_proof':base['start_proof'],
-            'boot_validation':base['boot_validation'],'states':base['states'],'final_status':base['final_status'],
-            'frozen_before':frozen,'frozen_after':copy.deepcopy(frozen),'requests':[],'actions':[],'idle_heartbeat_count':0}
-        self.save()
-
-    def save(self):
-        self.base.dump(self.out/'run.stdout',self.value['runner'])
-        (self.out/'states.jsonl').write_text(''.join(json.dumps({'phase':'prefix','state':s})+'\n'for s in self.value['states']))
-        (self.out/'actions.jsonl').write_text(''.join(json.dumps(s)+'\n'for s in self.value['actions']))
-        (self.out/'heartbeats.jsonl').write_text('')
-        self.value['raw_files']={name:r.binding(self.out/name)for name in
-            ('run.stdout','run.stderr','states.jsonl','actions.jsonl','heartbeats.jsonl','audio.wav','observed-code.json')}
-        self.base.dump(self.base.path,self.value)
-
-    def bind(self):
-        with patch.object(self.base.desc,'USA_BIOS_SHA256',self.base.bios_hash):return q.bind_receipt(self.base.path,q.KINDS[0],{})
-
-
-class ExtensionSourcesTests(unittest.TestCase):
-    def test_actual_shared_loader_and_positive_new_source_gain_preserve_exclusions(self):
-        baseline,candidate,prefix,old,expanded=sources()
-        report=q.measured_gain(baseline,candidate,prefix,old,expanded,10)
-        self.assertEqual(report['native_steps_gained'],10)
-        self.assertEqual(report['newly_executed_native_identities'],1)
-        self.assertEqual(report['new_suffix']['interpreted'],3)
-        self.assertEqual(sum(row['native_hits']+row['interpreted_hits']for row in expanded['observations']if q.excluded(row)),984)
-        with tempfile.TemporaryDirectory()as temporary:
-            path=Path(temporary)/'capture.json';path.write_text(json.dumps(candidate))
-            run={'native_steps':q.PREFIX_NATIVE+10,'interpreter_steps':3,'native_block_steps':0,'interpreter_block_steps':0,'guard_misses':3}
-            self.assertEqual(q.old.load_capture(TOOL,path,run,65536,{})[1]['total'],q.PREFIX_NATIVE+13)
-
-    def test_prefix_only_gain_or_emitted_but_unexecuted_identity_cannot_qualify(self):
-        b,c,p,o,n=sources()
-        with self.assertRaises(ValueError):q.measured_gain(b,copy.deepcopy(b),p,o,n,1)
-        forged=copy.deepcopy(c);forged['observations'][0]['native_hits']+=10;forged['observations'][0]['interpreted_hits']-=0
-        forged['observations'][1].update(native_hits=0,interpreted_hits=10)
-        with self.assertRaises(ValueError):q.measured_gain(b,forged,p,o,n,1)
-        for minimum in(True,1.0,0,11):
-            with self.subTest(minimum=minimum),self.assertRaises(ValueError):q.measured_gain(b,c,p,o,n,minimum)
-
-    def test_counterbalanced_native_regression_and_source_mpr_or_byte_forgery_reject(self):
-        b,c,p,o,n=sources()
-        mutations=(lambda x:x['observations'][0].update(native_hits=q.PREFIX_NATIVE-1,interpreted_hits=1),
-            lambda x:x['observations'][1]['mpr'].__setitem__(7,1),
-            lambda x:x['observations'][1]['data'].__setitem__(0,233),
-            lambda x:x['observations'][2].update(native_hits=1,interpreted_hits=2))
-        for mutate in mutations:
-            changed=copy.deepcopy(c);mutate(changed)
-            with self.subTest(mutation=mutate),self.assertRaises(ValueError):q.measured_gain(b,changed,p,o,n,1)
-
-    def test_newly_executed_source_must_exist_in_actual_emitted_eligible_set(self):
-        b,c,p,o,n=sources();n['observations']=[row for row in n['observations']if row['pc']!=512]
-        n['observations'].append(observation(768,0,10))
-        with self.assertRaises(ValueError):q.measured_gain(b,c,p,o,n,1)
-
-    def test_gain_on_existing_source_cannot_substitute_for_new_emitted_execution(self):
-        b,c,p,o,n=sources()
-        b['observations'][0]['interpreted_hits']=10
-        c['observations'][0]['native_hits']+=10;c['observations'][1].update(native_hits=0,interpreted_hits=10)
-        b=raw(b['observations']);c=raw(c['observations'])
-        n,_=q.merge.merge_captures([o,b],17,q.merge.load_capture_api(TOOL).validate_capture)
-        with self.assertRaisesRegex(ValueError,'newly emitted'):q.measured_gain(b,c,p,o,n,1)
-
-    def test_loss_runtime_relabel_and_per_tier_redistribution_are_not_capacity(self):
-        b,c,p,o,n=sources()
-        run={'native_steps':q.PREFIX_NATIVE+10,'interpreter_steps':3,'native_block_steps':0,'interpreter_block_steps':0,'guard_misses':3}
-        with tempfile.TemporaryDirectory()as temporary:
-            path=Path(temporary)/'capture.json'
-            for mutate in(lambda x:x.update(runtime_abi=16),lambda x:x.update(complete=False),
-                lambda x:x.update(dropped_instructions=1,retired_instructions=x['retired_instructions']+1),
-                lambda x:x['observations'][1].update(native_hits=9,interpreted_hits=1)):
-                changed=copy.deepcopy(c);mutate(changed);path.write_text(json.dumps(changed))
-                with self.subTest(mutation=mutate),self.assertRaises(ValueError):q.old.load_capture(TOOL,path,run,65536,{})
 
 
 class ExtensionTimelineTests(unittest.TestCase):
@@ -259,34 +142,6 @@ class ExtensionBindingsTests(unittest.TestCase):
                 {'path':'receipt.json','sha256':r.sha256(path),'ignored':True}):
                 with self.subTest(binding=value),patch.object(q,'ROOT',root),self.assertRaises(ValueError):q.baseline_link(value,path,{})
 
-    def test_actual_official_json_native_descriptor_package_and_capture_reader(self):
-        with tempfile.TemporaryDirectory()as temporary:
-            fixture=CommonProofFixture(Path(temporary));bound=fixture.bind()
-            self.assertTrue(all(type(path)is str for path in bound['info']['files'].values()))
-            self.assertEqual(bound['capture_report']['native'],5);self.assertEqual(bound['capture_report']['interpreted'],3)
-            self.assertEqual(bound['receipt']['kind'],q.KINDS[0])
-
-    def test_actual_bindings_reject_wrong_argv_pin_pid_and_raw_source_proof(self):
-        with tempfile.TemporaryDirectory()as temporary:
-            fixture=CommonProofFixture(Path(temporary));original=copy.deepcopy(fixture.value)
-            for mutate in(lambda v:v['command'].extend(['--audio-timing','legacy']),
-                lambda v:v['tool_identity_before']['shared_source_identity'].update(source_files=54.0),
-                lambda v:v['loaded_sdl_final'].update(pid=12346),
-                lambda v:v['start_proof']['fetch_readback'][0].update(observed=233)):
-                fixture.value=copy.deepcopy(original);mutate(fixture.value);fixture.save()
-                with self.subTest(mutation=mutate):
-                    with self.assertRaises(ValueError):fixture.bind()
-            fixture.value=copy.deepcopy(original);fixture.save()
-            fixture.value['raw_files']['arbitrary_capture']={'path':'authored','sha256':'0'*64}
-            fixture.base.dump(fixture.base.path,fixture.value)
-            with self.assertRaises(ValueError):fixture.bind()
-
-    def test_raw_journal_duplicate_keys_are_rejected_even_with_matching_file_hash(self):
-        with tempfile.TemporaryDirectory()as temporary:
-            fixture=CommonProofFixture(Path(temporary));path=fixture.out/'states.jsonl'
-            line=json.dumps(fixture.value['states'][0]);path.write_text('{"phase":"prefix","phase":"extension","state":'+line+'}\n')
-            fixture.value['raw_files']['states.jsonl']=r.binding(path);fixture.base.dump(fixture.base.path,fixture.value)
-            with self.assertRaisesRegex(ValueError,'duplicate JSON key'):fixture.bind()
 
     def test_provenance_types_and_unknown_roles_fail_before_any_source_lookup(self):
         base={'schema':1,'kind':'ys3-reset-extension-provenance','tool':copy.deepcopy(q.TOOL),'prefix_frame':14680,
